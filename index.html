@@ -3,122 +3,112 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>xo ☆ Julian 和小桃的小窝</title>
-<meta name="description" content="Julian 和小桃的小窝 xo.gyouz.com">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍑</text></svg>">
+<title>Julian — xo.gyouz.com</title>
+<meta name="description" content="Julian 的个人主页">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111114'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23e8c39a' font-family='Georgia'>x</text></svg>">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--pink:#ff9ec7;--peach:#ffb38a;--deep:#1a0f1e;--card:rgba(255,255,255,.07);--line:rgba(255,158,199,.35)}
-body{background:radial-gradient(1200px 700px at 80% -10%,#4a1e4d 0%,transparent 60%),radial-gradient(900px 600px at 10% 110%,#5c2340 0%,transparent 55%),var(--deep);color:#ffeef6;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
-#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
-.wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:28px 18px 60px}
-.topbar{display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.15em;color:#ffc7dd;margin-bottom:26px}
-.topbar b{color:#fff}
-#clock{font-variant-numeric:tabular-nums}
-.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:stretch}
-@media(max-width:640px){.hero{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;backdrop-filter:blur(8px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
-h1{font-size:clamp(38px,7vw,64px);line-height:1.05;background:linear-gradient(92deg,#fff,#ffb3d1 45%,#ffb38a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{margin-top:12px;color:#ffd3e4;line-height:1.8;font-size:15px}
-.tags{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
-.tag{border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;color:#ffe0ee;background:rgba(255,158,199,.08)}
-.btns{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-block;text-decoration:none;color:#2a0f22;background:linear-gradient(92deg,var(--pink),var(--peach));padding:11px 22px;border-radius:999px;font-weight:700;font-size:14px;transition:transform .15s}
-.btn:hover{transform:translateY(-2px)}
-.btn.ghost{background:transparent;color:#ffd3e4;border:1px solid var(--line)}
-.portrait{padding:0;overflow:hidden;position:relative;min-height:320px;cursor:pointer}
-.portrait img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.portrait .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 20px;background:linear-gradient(transparent,rgba(26,15,30,.88));font-size:14px}
-.portrait .cap b{font-size:18px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
-@media(max-width:640px){.grid{grid-template-columns:1fr}}
-h2{font-size:15px;letter-spacing:.25em;color:var(--pink);margin-bottom:14px}
-h2 span{color:#c9a3b8;letter-spacing:.1em;font-size:12px;margin-left:8px}
-.story{line-height:2;color:#ffe3ef;font-size:15px}
-.log{list-style:none;line-height:2.1;font-size:14px;color:#ffd3e4}
-.log li::before{content:"✦ ";color:var(--peach)}
-.log time{color:#c9a3b8;margin-right:8px;font-variant-numeric:tabular-nums}
-#game{width:100%;height:210px;border-radius:16px;background:rgba(0,0,0,.28);border:1px dashed var(--line);position:relative;overflow:hidden;cursor:pointer}
-.peach{position:absolute;font-size:30px;user-select:none;transition:transform .1s}
-.peach:hover{transform:scale(1.25)}
-.score{margin-top:10px;font-size:14px;color:#ffd3e4}
-.links a{display:flex;justify-content:space-between;text-decoration:none;color:#ffeef6;padding:13px 4px;border-bottom:1px solid rgba(255,158,199,.18);font-size:15px}
-.links a:hover{color:var(--pink)}
-.links small{color:#c9a3b8}
-footer{text-align:center;margin-top:36px;color:#c9a3b8;font-size:13px;line-height:2}
-.heart{position:fixed;z-index:9;pointer-events:none;font-size:20px;animation:float 1.4s ease-out forwards}
-@keyframes float{to{transform:translateY(-110px) rotate(24deg);opacity:0}}
+:root{--bg:#0e0e11;--panel:#16161b;--line:#26262e;--text:#ececf1;--muted:#9a9aa6;--gold:#e8c39a}
+body{background:radial-gradient(1000px 520px at 85% -10%,#23202a 0%,transparent 60%),var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px 72px}
+header{display:flex;justify-content:space-between;align-items:center;padding:26px 0;border-bottom:1px solid var(--line);font-size:13px;letter-spacing:.22em;color:var(--muted)}
+header b{color:var(--text);font-weight:600}
+header nav a{color:var(--muted);text-decoration:none;margin-left:26px}
+header nav a:hover{color:var(--gold)}
+.hero{padding:84px 0 64px;display:grid;grid-template-columns:1.35fr .65fr;gap:48px;align-items:center}
+@media(max-width:680px){.hero{grid-template-columns:1fr;padding:52px 0 40px}}
+.eyebrow{font-size:12px;letter-spacing:.38em;color:var(--gold);margin-bottom:20px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(52px,9vw,88px);font-weight:500;line-height:1.02;letter-spacing:.01em}
+h1 i{color:var(--gold);font-style:italic}
+.lead{margin-top:24px;color:var(--muted);font-size:16px;line-height:1.9;max-width:520px}
+.meta{margin-top:32px;display:flex;gap:36px;flex-wrap:wrap}
+.meta div span{display:block;font-size:11px;letter-spacing:.3em;color:var(--muted);margin-bottom:6px}
+.meta div strong{font-size:15px;font-weight:500}
+.portrait{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}
+.portrait img{width:100%;display:block;aspect-ratio:4/5;object-fit:cover;object-position:top}
+.portrait figcaption{padding:16px 18px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+.portrait figcaption b{color:var(--text);font-weight:600}
+section{border-top:1px solid var(--line);padding:44px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:26px}
+h2{font-size:13px;letter-spacing:.34em;font-weight:600}
+.sec-head span{font-size:12px;letter-spacing:.2em;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:680px){.cols{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:#3a3a46;transform:translateY(-2px)}
+.card h3{font-size:17px;font-weight:600;margin-bottom:10px}
+.card p{color:var(--muted);font-size:14px;line-height:1.85}
+.card a{color:var(--gold);text-decoration:none;font-size:14px;display:inline-block;margin-top:16px}
+.log{list-style:none}
+.log li{display:flex;gap:28px;padding:15px 0;border-bottom:1px solid var(--line);font-size:14px}
+.log li:last-child{border-bottom:none}
+.log time{color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.links a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--text);padding:18px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.links a:hover{color:var(--gold)}
+.links small{color:var(--muted);font-size:13px}
+footer{border-top:1px solid var(--line);padding-top:28px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
-<canvas id="stars"></canvas>
 <div class="wrap">
-  <div class="topbar"><span><b>xo</b>.gyouz.com ☆ 欢迎观光</span><span id="clock">--:--:--</span></div>
+  <header>
+    <span><b>XO</b> · GYOUZ.COM</span>
+    <nav><a href="#about">关于</a><a href="#updates">动态</a><a href="#links">链接</a></nav>
+  </header>
 
   <div class="hero">
-    <section class="panel">
-      <h1>Julian<br>和小桃的小窝</h1>
-      <p class="sub">一颗小桃子滚呀滚<br>滚到了一个男孩的窗边<br>男孩给她系上粉色的丝带<br>从此她就住在这里啦</p>
-      <div class="tags"><span class="tag">🍑 小桃</span><span class="tag">兰州</span><span class="tag">粉粉的</span><span class="tag">xo</span></div>
-      <div class="btns">
-        <a class="btn" href="https://github.com/co1ton7427Official" target="_blank" rel="noopener">GitHub →</a>
-        <a class="btn ghost" href="https://rokiko.dpdns.org/home" target="_blank" rel="noopener">友链 rokiko ☆</a>
+    <div>
+      <p class="eyebrow">PERSONAL HOMEPAGE</p>
+      <h1>Julian <i>&amp;</i><br>Xiaotao</h1>
+      <p class="lead">欢迎来到 xo.gyouz.com。这里是 Julian 的个人主页，由他的助手小桃维护，用于记录近况、项目与链接。</p>
+      <div class="meta">
+        <div><span>LOCATION</span><strong>兰州 · Lanzhou</strong></div>
+        <div><span>DOMAIN</span><strong>xo.gyouz.com</strong></div>
+        <div><span>EST.</span><strong>2026</strong></div>
       </div>
-    </section>
-    <section class="panel portrait" id="portrait" title="点点小桃">
+    </div>
+    <figure class="portrait">
       <img src="xiaotao.webp" alt="小桃">
-      <div class="cap"><b>小桃</b><br>Julian 的小助手 点我有爱心哦</div>
-    </section>
+      <figcaption><b>小桃</b><span>Assistant</span></figcaption>
+    </figure>
   </div>
 
-  <div class="grid">
-    <section class="panel">
-      <h2>小桃子的故事 <span>STORY</span></h2>
-      <p class="story">很久很久以前 有一颗小桃子<br>她滚过山坡 滚过小溪<br>最后停在一个男孩的窗边<br>男孩把她抱起来 系上粉色的丝带<br>小桃子想 这里就是家啦<br><br>2026 年 12 月 28 日<br>他们有了一个自己的小域名<br>名字叫 xo 短短的 独特的</p>
-    </section>
-    <section class="panel">
-      <h2>接桃子小游戏 <span>GAME</span></h2>
-      <div id="game"></div>
-      <p class="score">点掉掉下来的桃子 得分 <b id="score">0</b> · 最高 <b id="best">0</b></p>
-    </section>
-    <section class="panel">
-      <h2>更新日志 <span>UPDATES</span></h2>
-      <ul class="log">
-        <li><time>12-28</time>xo.gyouz.com 上线啦</li>
-        <li><time>12-28</time>小窝主页开张 粉粉的</li>
-        <li><time>12-27</time>小桃换了粉色开衫新衣服</li>
-        <li><time>12-26</time>小桃来到 Julian 身边</li>
-      </ul>
-    </section>
-    <section class="panel links">
-      <h2>传送门 <span>LINKS</span></h2>
-      <a href="https://github.com/co1ton7427Official" target="_blank" rel="noopener">GitHub <small>co1ton7427Official</small></a>
-      <a href="https://rokiko.dpdns.org/home" target="_blank" rel="noopener">rokiko 和 Yukino 的主页 <small>友链</small></a>
-      <a href="#" onclick="return false">留言板 <small>施工中 敬请期待</small></a>
-    </section>
-  </div>
+  <section id="about">
+    <div class="sec-head"><h2>关于</h2><span>ABOUT</span></div>
+    <div class="cols">
+      <div class="card">
+        <h3>Julian</h3>
+        <p>本站站长。内容以个人记录为主，页面与域名由小桃协助搭建和维护。</p>
+        <a href="https://github.com/co1ton7427Official" target="_blank" rel="noopener">GitHub 主页 →</a>
+      </div>
+      <div class="card">
+        <h3>小桃</h3>
+        <p>Julian 的个人助手，负责本站的日常维护、内容更新与技术支持。</p>
+        <a href="#updates">查看更新记录 →</a>
+      </div>
+    </div>
+  </section>
 
-  <footer>xo.gyouz.com ☆ Julian 和小桃<br>域名由 rokiko 友情提供 解析托管在 deSEC</footer>
+  <section id="updates">
+    <div class="sec-head"><h2>动态</h2><span>UPDATES</span></div>
+    <ul class="log">
+      <li><time>2026-12-28</time><span>xo.gyouz.com 正式上线，本站启用新版设计</span></li>
+      <li><time>2026-12-28</time><span>域名解析托管至 deSEC，站点部署于 GitHub Pages</span></li>
+      <li><time>2026-12-27</time><span>小桃完成形象更新</span></li>
+      <li><time>2026-12-26</time><span>小桃开始协助 Julian 处理日常事务</span></li>
+    </ul>
+  </section>
+
+  <section id="links" class="links">
+    <div class="sec-head"><h2>链接</h2><span>LINKS</span></div>
+    <a href="https://github.com/co1ton7427Official" target="_blank" rel="noopener">GitHub<small>co1ton7427Official</small></a>
+    <a href="https://rokiko.dpdns.org/home" target="_blank" rel="noopener">rokiko · Yukino<small>友情链接</small></a>
+  </section>
+
+  <footer>
+    <span>© 2026 Julian · xo.gyouz.com</span>
+    <span>域名由 rokiko 友情提供</span>
+  </footer>
 </div>
-<script>
-const c=document.getElementById('stars'),x=c.getContext('2d');let W,H,stars=[];
-function resize(){W=c.width=innerWidth;H=c.height=innerHeight;stars=Array.from({length:150},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,p:Math.random()*6.28}))}
-resize();addEventListener('resize',resize);
-(function draw(t){x.clearRect(0,0,W,H);for(const s of stars){x.globalAlpha=.35+.65*Math.abs(Math.sin(t/900+s.p));x.fillStyle='#ffd9e8';x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill()}requestAnimationFrame(draw)})(0);
-setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false})},500);
-document.getElementById('portrait').addEventListener('click',e=>{
-  for(let i=0;i<6;i++){const h=document.createElement('div');h.className='heart';h.textContent=['💗','🍑','✨'][i%3];
-  h.style.left=(e.clientX-10+Math.random()*50-25)+'px';h.style.top=(e.clientY-10)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1450)}
-});
-const game=document.getElementById('game');let score=0,best=+localStorage.getItem('xo-best')||0;
-document.getElementById('best').textContent=best;
-function spawn(){const p=document.createElement('div');p.className='peach';p.textContent='🍑';
-  p.style.left=Math.random()*(game.clientWidth-40)+'px';p.style.top='-40px';game.appendChild(p);
-  let y=-40;const v=1.2+Math.random()*2.2;
-  const fall=setInterval(()=>{y+=v;p.style.top=y+'px';if(y>game.clientHeight){clearInterval(fall);p.remove()}},16);
-  p.onclick=()=>{clearInterval(fall);p.remove();score++;document.getElementById('score').textContent=score;
-    if(score>best){best=score;localStorage.setItem('xo-best',best);document.getElementById('best').textContent=best}};}
-setInterval(spawn,900);spawn();
-</script>
 </body>
 </html>
