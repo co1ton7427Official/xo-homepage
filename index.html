@@ -74,10 +74,20 @@ h2{text-shadow:0 0 12px #d77aa655}
 #game,#guitar{border-radius:10px;box-shadow:0 0 24px #7ee78733,inset 0 0 30px #000}
 .intro{font-size:16px}
 footer{text-shadow:0 0 10px #d77aa644}
+
+#splash{position:fixed;inset:0;z-index:50;background:radial-gradient(600px 300px at 50% 30%,#d77aa633,transparent),#120d1a;color:#ffd7e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;transition:opacity .6s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .big{font-size:clamp(34px,7vw,56px);letter-spacing:.2em;text-shadow:0 0 24px #d77aa6}
+#splash button{background:transparent;color:#ffd7e8;border:1px solid #d77aa6;padding:10px 26px;border-radius:999px;cursor:pointer;font-size:15px}
+#splash button:hover{background:#d77aa6;color:#fff;box-shadow:0 0 20px #d77aa6}
+.guest input,.guest textarea{width:100%;margin-top:10px;padding:9px 12px;border:1.5px solid #d8c4d2;border-radius:8px;font-family:inherit;background:#fff}
+.msg{border-top:1px dashed #d8c4d2;padding:8px 2px;font-size:14px;color:#4a3644}
+.msg small{color:#a06a88;margin-left:8px}
 </style>
 </head>
 <body>
 <canvas id="stars"></canvas>
+<div id="splash"><div>✦ ✦ ✦ ✦ ✦</div><div class="big">xo ☆</div><p>欢迎来到 Julian 和小桃的小站</p><p id="visitor"></p><button id="enter">[ 我已知晓 请让我进入 ]</button></div>
 <div class="win">
   <div class="titlebar"><span>🍑 xo.gyouz.com — Julian 的主页</span><span class="btns"><span>_</span><span>□</span><span>×</span></span></div>
   <nav class="menu"><a href="#time">时光机(T)</a><a href="#game-sec">小游戏(G)</a><a href="#guitar-sec">吉他小游戏</a><a href="#blog">博客</a><a href="#updates">更新日志(U)</a><a href="#links">友情链接(L)</a><a href="#guestbook">留言板(B)</a></nav>
@@ -138,7 +148,9 @@ footer{text-shadow:0 0 10px #d77aa644}
 
     <section id="guestbook">
       <h2>留言板<small>GUESTBOOK</small></h2>
-      <p>来都来了，留句话再走吧。留言板施工中，敬请期待。</p>
+      <div class="guest"><p>来都来了，留句话再走吧。留言保存在你自己的浏览器里。</p>
+      <input id="gname" placeholder="你的名字" maxlength="20"><textarea id="gtext" placeholder="说点什么" maxlength="200" rows="3"></textarea>
+      <button class="btn" id="gsend">留下留言</button><div id="glist"></div></div>
     </section>
 
     <footer>© 2026 Julian · xo.gyouz.com<br>域名由 rokiko 友情提供 · DNS 托管于 deSEC</footer>
@@ -258,6 +270,23 @@ sx.globalAlpha=.45+.55*Math.abs(Math.sin(t/900+o.tw));
 sx.fillStyle=Math.random()<.02?'#ffd7e8':'#fff';
 sx.beginPath();sx.arc(o.x,o.y,o.r,0,7);sx.fill();});
 sx.globalAlpha=1;requestAnimationFrame(sdraw)})(0);
+
+// 入口页 + 访客计数 + 本地留言板
+const visits=(+localStorage.getItem('xo-visits')||0)+1;localStorage.setItem('xo-visits',visits);
+document.getElementById('visitor').textContent='这是你第 '+visits+' 次抵达小站';
+if(sessionStorage.getItem('xo-entered'))document.getElementById('splash').classList.add('hide');
+document.getElementById('enter').onclick=()=>{sessionStorage.setItem('xo-entered','1');
+document.getElementById('splash').classList.add('hide');};
+function renderGuest(){const list=JSON.parse(localStorage.getItem('xo-guest')||'[]');
+document.getElementById('glist').innerHTML=list.map(m=>'<div class="msg"><b>'+m.n+'</b><small>'+m.t+'</small><br>'+m.x+'</div>').join('')||'<p class="score">还没有留言 来当第一个</p>';}
+renderGuest();
+document.getElementById('gsend').onclick=()=>{const n=document.getElementById('gname').value.trim()||'路过的客人';
+const x=document.getElementById('gtext').value.trim();if(!x)return;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const list=JSON.parse(localStorage.getItem('xo-guest')||'[]');
+list.unshift({n:esc(n),x:esc(x),t:new Date().toLocaleDateString()});
+localStorage.setItem('xo-guest',JSON.stringify(list.slice(0,30)));
+document.getElementById('gtext').value='';renderGuest();};
 </script>
 </body>
 </html>
