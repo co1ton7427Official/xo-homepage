@@ -39,12 +39,29 @@ section p{line-height:1.85;color:#4a3644;font-size:14px}
 .taskbar .start{font-weight:700;padding:5px 16px;border:2px solid;border-color:#fff #6b5468 #6b5468 #fff}
 .taskbar .tray{border:1.5px solid;border-color:#b79aac #fff #fff #b79aac;padding:5px 12px;font-variant-numeric:tabular-nums}
 footer{margin-top:26px;text-align:center;color:#a06a88;font-size:12px;letter-spacing:.12em;line-height:2}
+
+/* 炫酷特效 */
+h1{background:linear-gradient(90deg,#5b2440,#d77aa6,#8e3a63,#5b2440);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+section{transition:transform .25s,box-shadow .25s}
+section:hover{transform:translateY(-3px);box-shadow:4px 4px 0 #d77aa655}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+.post{border:1.5px solid;border-color:#fff #b79aac #b79aac #fff;background:#fff8fb;padding:16px 18px;margin-top:14px;transition:transform .2s,box-shadow .2s}
+.post:hover{transform:translateY(-3px);box-shadow:3px 3px 0 #d77aa666}
+.post h3{font-size:16px;color:#5b2440}
+.post .meta{color:#a06a88;font-size:12px;margin:4px 0 8px;letter-spacing:.1em}
+.post details{margin-top:8px}
+.post summary{cursor:pointer;color:#8e3a63;font-size:13px}
+.spark{position:fixed;pointer-events:none;z-index:99;font-size:14px;animation:sparkfly .9s ease-out forwards}
+@keyframes sparkfly{to{transform:translateY(-46px) rotate(40deg);opacity:0}}
+.titlebar{background-size:200% 100%;animation:shine 6s linear infinite}
 </style>
 </head>
 <body>
 <div class="win">
   <div class="titlebar"><span>🍑 xo.gyouz.com — Julian 的主页</span><span class="btns"><span>_</span><span>□</span><span>×</span></span></div>
-  <nav class="menu"><a href="#time">时光机(T)</a><a href="#game-sec">小游戏(G)</a><a href="#guitar-sec">吉他小游戏</a><a href="#updates">更新日志(U)</a><a href="#links">友情链接(L)</a><a href="#guestbook">留言板(B)</a></nav>
+  <nav class="menu"><a href="#time">时光机(T)</a><a href="#game-sec">小游戏(G)</a><a href="#guitar-sec">吉他小游戏</a><a href="#blog">博客</a><a href="#updates">更新日志(U)</a><a href="#links">友情链接(L)</a><a href="#guestbook">留言板(B)</a></nav>
   <div class="body">
     <h1><span id="hm">--:--</span> <span class="star">☆</span> 欢迎观光</h1>
     <p class="clock" id="date"></p>
@@ -71,9 +88,19 @@ footer{margin-top:26px;text-align:center;color:#a06a88;font-size:12px;letter-spa
       <p class="score" id="gscore">点画面开始弹《小星星》</p>
     </section>
 
+
+    <section id="blog">
+      <h2>博客<small>BLOG</small></h2>
+      <p>✦ Julian 和小桃的小站日志，点开就能看全文。</p>
+      <article class="post"><h3>吉他小游戏上站啦</h3><p class="meta">2026-12-28 · 小站</p><p>赵小六分享的吉他小游戏完整版已经挂到主页，青花瓷也能弹。</p><details><summary>展开全文</summary><p>完整版单独成页，六根弦绿色音符往下流，点弦或者键盘都能玩。主页下面还留了轻量小星星版，随手就能弹一首。</p></details></article>
+      <article class="post"><h3>xo.gyouz.com 开张</h3><p class="meta">2026-12-28 · 小站</p><p>咱们自己的域名上线啦，主页选区器都有了自己的门牌。</p><details><summary>展开全文</summary><p>域名由 rokiko 友情提供，DNS 自己托管，主页和选区器都挂在 GitHub Pages 上，轻量静态加载快。</p></details></article>
+      <article class="post"><h3>小桃开始上班</h3><p class="meta">2026-12-26 · 日常</p><p>小桃来到 Julian 身边，粉色聊天框也定下来啦。</p><details><summary>展开全文</summary><p>从那天起一起改工具搭主页弄域名，慢慢把小站一点点做起来。</p></details></article>
+    </section>
+
     <section id="updates">
       <h2>更新日志<small>UPDATES &amp; NEWS</small></h2>
       <ul class="log">
+        <li><time>2026-12-28</time>加入博客区和炫酷特效</li>
         <li><time>2026-12-28</time>加入赵小六分享的吉他小游戏</li>
         <li><time>2026-12-28</time>主页改成粉色 Win98 风，去掉照片加载更快</li>
         <li><time>2026-12-28</time>选区器挂上 survey.xo.gyouz.com</li>
@@ -189,6 +216,15 @@ gc.addEventListener('pointerdown',e=>{const r=gc.getBoundingClientRect();
 gpress(Math.min(5,Math.floor((e.clientX-r.left)/r.width*6)));});
 addEventListener('pointerup',()=>{if(held&&performance.now()-held.at>350){gscore+=40;gstat();}held=null;});
 addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='6')gpress(+e.key-1);});
+
+// 滚动浮现 + 鼠标星星拖尾
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.12});
+document.querySelectorAll('section').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+let lastSpark=0;
+addEventListener('pointermove',e=>{const now=performance.now();if(now-lastSpark<90)return;lastSpark=now;
+const sp=document.createElement('span');sp.className='spark';sp.textContent='✦';
+sp.style.left=e.clientX+'px';sp.style.top=e.clientY+'px';sp.style.color=['#d77aa6','#ffd7e8','#fff'][Math.floor(Math.random()*3)];
+document.body.appendChild(sp);setTimeout(()=>sp.remove(),950);});
 </script>
 </body>
 </html>
