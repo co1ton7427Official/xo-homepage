@@ -1,0 +1,2082 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>吉他小游戏</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;color:#f7f1e3;background:#0a0705;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    overflow:hidden;display:flex;justify-content:center;
+    background:
+      radial-gradient(700px 500px at 50% -10%,rgba(255,190,100,.14),transparent 65%),
+      radial-gradient(900px 700px at 50% 115%,rgba(120,70,25,.20),transparent 65%),
+      linear-gradient(180deg,#17100a,#070504 70%);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit}
+  button{min-height:36px;cursor:pointer}
+  .hidden{display:none!important}
+
+  /* ---------- 竖屏舞台:一把吉他占满画面 ---------- */
+  .app{
+    position:relative;height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(100vw,calc((100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))*0.54),560px);
+    overflow:hidden;background:#0d0906;
+    box-shadow:0 0 70px rgba(0,0,0,.85),0 0 0 1px rgba(255,210,150,.08);
+  }
+  #guitarSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .vignette{position:absolute;inset:0;pointer-events:none;z-index:3;
+    background:radial-gradient(120% 90% at 50% 42%,transparent 58%,rgba(0,0,0,.42) 100%)}
+
+  /* 指板点击格 */
+  .cells{position:absolute;inset:0;z-index:6}
+  .cell{position:absolute;border:0;background:transparent;padding:0;min-height:0;border-radius:8px}
+  .cell:hover{background:rgba(255,240,200,.07)}
+  .cell.target{background:rgba(140,255,90,.13);box-shadow:inset 0 0 0 1.5px rgba(163,230,53,.6)}
+  .cell.target::after{content:"";position:absolute;left:50%;top:50%;width:17px;height:17px;border-radius:50%;
+    transform:translate(-50%,-50%);border:2px solid rgba(217,249,157,.85);
+    background:rgba(163,230,53,.22);box-shadow:0 0 12px rgba(163,230,53,.65)}
+  .cell.due{background:rgba(163,230,53,.22);animation:duepulse .5s ease-in-out infinite alternate}
+  @keyframes duepulse{from{box-shadow:inset 0 0 0 2px rgba(190,242,100,.8),inset 0 0 12px rgba(163,230,53,.5)}
+    to{box-shadow:inset 0 0 0 2.5px #d9f99d,inset 0 0 30px rgba(163,230,53,.95)}}
+  .cell.wrong{background:rgba(255,80,80,.45)}
+  .cell.hit-ok{background:rgba(163,230,53,.5)}
+  .cell.flash{background:rgba(255,236,190,.35)}
+
+  /* 音孔拨弦区 */
+  .strum-zone{position:absolute;left:0;right:0;top:55%;height:33%;z-index:5;touch-action:none;cursor:pointer}
+  .beat-line{position:absolute;left:4%;right:4%;top:62.6%;height:2px;z-index:4;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(163,230,53,.85),rgba(217,249,157,.95),rgba(163,230,53,.85),transparent);opacity:.75;transition:opacity .12s}
+  .beat-line.on{opacity:1;box-shadow:0 0 12px rgba(163,230,53,.8)}
+
+  /* ---------- 来音式流动音符:绿点沿弦下落,长音拖成胶囊 ---------- */
+  .flow-layer{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+  .beat-grid{position:absolute;left:14%;right:14%;height:1px;background:rgba(255,240,210,.13)}
+  .beat-grid.bar{height:1.5px;background:rgba(255,240,210,.30)}
+  .flow-note{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;
+    border:1.5px solid rgba(217,249,157,.95);
+    background:linear-gradient(180deg,rgba(163,230,53,.30),rgba(101,163,13,.42) 70%,rgba(132,204,22,.55));
+    box-shadow:0 0 18px rgba(163,230,53,.75),0 0 44px rgba(163,230,53,.35),inset 0 1px 0 rgba(255,255,255,.5);
+    will-change:transform}
+  .flow-note .head{position:absolute;left:50%;bottom:8px;width:21px;height:21px;border-radius:50%;
+    transform:translateX(-50%);background:radial-gradient(circle at 38% 35%,#ffffff,#e7f9c9 72%);
+    box-shadow:0 0 10px rgba(255,255,255,.95),0 0 20px rgba(190,242,100,.95);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:900;color:#365314;line-height:1}
+  .flow-note.holding{border-color:#ffffff;background:linear-gradient(180deg,rgba(217,249,157,.55),rgba(163,230,53,.65));
+    box-shadow:0 0 34px rgba(190,242,100,1),0 0 90px rgba(163,230,53,.85)}
+  .flow-note .tail-dot{position:absolute;left:50%;top:-4px;width:7px;height:7px;border-radius:50%;
+    transform:translateX(-50%);background:rgba(236,252,203,.85)}
+  .flow-note.due{border-color:#f7fee7;
+    box-shadow:0 0 30px rgba(190,242,100,1),0 0 80px rgba(163,230,53,.8),inset 0 1px 0 rgba(255,255,255,.85)}
+  .flow-note.hit{opacity:.38;border-color:rgba(236,252,203,.9);
+    background:linear-gradient(180deg,rgba(190,242,100,.18),rgba(163,230,53,.30))}
+  .flow-note.missed{opacity:.22;border-color:rgba(252,165,165,.8);
+    background:linear-gradient(180deg,rgba(180,60,60,.15),rgba(120,40,40,.28));box-shadow:none}
+  .judge-rings{position:absolute;inset:0;z-index:8;pointer-events:none}
+  .judge-ring{position:absolute;border:2px solid rgba(190,242,100,.45);border-radius:50%;
+    transform:translate(-50%,-50%);transition:border-color .1s,box-shadow .1s;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;color:rgba(217,249,157,.75)}
+  .judge-ring.due{border-color:#d9f99d;box-shadow:0 0 18px rgba(163,230,53,.95),inset 0 0 14px rgba(163,230,53,.55)}
+
+  .judge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;pointer-events:none;
+    font-size:32px;font-weight:900;letter-spacing:.05em;white-space:nowrap;color:#d9f99d;
+    text-shadow:0 0 22px rgba(163,230,53,.85),0 2px 3px rgba(0,0,0,.65);opacity:0}
+  .judge.pop{animation:judgepop .65s ease-out}
+  .judge.bad{color:#fca5a5;text-shadow:0 0 18px rgba(255,90,90,.75),0 2px 3px rgba(0,0,0,.65)}
+  @keyframes judgepop{0%{opacity:0;transform:translate(-50%,-28%) scale(.7)}
+    25%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+    100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+  .burst{position:absolute;border:3px solid #a3e635;border-radius:50%;pointer-events:none;z-index:11;
+    animation:burst .5s ease-out forwards}
+  @keyframes burst{from{transform:translate(-50%,-50%) scale(.3);opacity:1}
+    to{transform:translate(-50%,-50%) scale(1.9);opacity:0}}
+  .particle{position:absolute;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:11;
+    animation:particle .55s ease-out forwards}
+  @keyframes particle{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+  /* ---------- 顶部信息(压在琴头暗区) ---------- */
+  .topbar{pointer-events:none;position:absolute;top:0;left:0;right:0;z-index:20;padding:8px 12px 26px;
+    background:linear-gradient(180deg,rgba(5,3,2,.88) 55%,transparent)}
+  .top-row{display:flex;align-items:center;gap:7px}
+  .song-title{min-width:0;margin-right:auto}
+  .song-title h1{margin:0;font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .song-title p{margin:1px 0 0;font-size:11px;color:#d8c9ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn{white-space:nowrap;flex:none;border:1px solid rgba(255,235,200,.28);background:rgba(20,12,6,.55);color:#f7f1e3;
+    border-radius:999px;padding:0 12px;font-size:13.5px;font-weight:600;backdrop-filter:blur(4px)}
+  .btn:hover{background:rgba(60,40,18,.65)}
+  .btn.primary{background:linear-gradient(180deg,#bef264,#84cc16);border-color:#d9f99d;color:#1a2e05;
+    font-size:15px;font-weight:800;box-shadow:0 4px 18px rgba(132,204,22,.45)}
+  .btn.primary:hover{background:linear-gradient(180deg,#d9f99d,#a3e635)}
+  .topbar button,.topbar input{pointer-events:auto}
+  .info-row{display:flex;align-items:center;gap:10px;margin-top:5px;font-size:12.5px;color:#e6d9bd;flex-wrap:nowrap;white-space:nowrap}
+  .stat b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+  .stat .combo-fire{color:#bef264}
+  .tempo{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:12px}
+  .tempo input[type=range]{width:66px;accent-color:#a3e635;min-height:30px}
+  .tempo b{color:#fff;font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
+  .progress{height:5px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden;margin-top:5px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a3e635,#facc15);transition:width .15s linear}
+
+  /* 歌词 + 下一音(压在音孔上方) */
+  .lyric-wrap{position:absolute;left:0;right:0;top:66.5%;z-index:10;text-align:center;pointer-events:none;padding:0 14px}
+  .lyric{display:inline-block;max-width:100%;font-size:17px;letter-spacing:.16em;color:#cbbd9d;
+    background:rgba(10,6,3,.52);border-radius:999px;padding:4px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-shadow:0 1px 3px rgba(0,0,0,.8);backdrop-filter:blur(3px)}
+  .lyric.long{font-size:13.5px;letter-spacing:.05em}
+  .lyric .cur{color:#bef264;font-weight:900;text-shadow:0 0 12px rgba(163,230,53,.9)}
+  .lyric .done{color:#fff6e0}
+  .next-hint{display:inline-block;margin-top:6px;background:rgba(77,124,15,.55);border:1px solid rgba(190,242,100,.65);
+    color:#ecfccb;border-radius:999px;padding:3px 13px;font-size:13px;font-weight:700;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:92%;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+
+  /* 开始卡 */
+  .start-card{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);z-index:15;text-align:center;
+    background:rgba(12,8,4,.82);border:1px solid rgba(190,242,100,.45);border-radius:18px;
+    padding:9px 12px;backdrop-filter:blur(6px);width:min(92%,356px);
+    box-shadow:0 18px 44px rgba(0,0,0,.6)}
+  .start-card h2{margin:0 0 3px;font-size:19px}
+  .start-card p{margin:0 0 7px;color:#e6d9bd;font-size:12.5px;line-height:1.45}
+  .start-settings{display:flex;flex-wrap:nowrap;gap:5px;justify-content:center;align-items:center;margin-bottom:8px}
+  .toggle-btn{border:1px solid rgba(255,235,200,.3);background:rgba(255,255,255,.07);color:#e6d9bd;
+    border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;min-height:32px;white-space:nowrap}
+  .toggle-btn.active{background:rgba(163,230,53,.3);border-color:#a3e635;color:#ecfccb}
+  .vol-label{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#e6d9bd;font-weight:700;white-space:nowrap}
+  .vol-label input[type=range]{width:52px;accent-color:#a3e635;min-height:30px}
+  .start-card .btn.primary{min-width:170px;min-height:41px;font-size:16px}
+
+  /* ---------- 底部控制条(压在下琴身) ---------- */
+  .bottombar{position:absolute;left:10px;right:10px;bottom:10px;z-index:20;
+    display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:999px;
+    background:rgba(10,6,3,.72);border:1px solid rgba(255,235,200,.20);backdrop-filter:blur(8px);
+    box-shadow:0 12px 30px rgba(0,0,0,.55)}
+  .bottombar .btn.primary{min-width:92px;min-height:42px}
+  .segmented{display:flex;flex:1;background:rgba(255,255,255,.09);border-radius:999px;padding:3px}
+  .segmented button{flex:1;border:0;background:transparent;color:#e6d9bd;border-radius:999px;
+    font-size:14px;font-weight:700;min-height:36px;padding:0 4px}
+  .segmented button.active{background:#a3e635;color:#1a2e05;box-shadow:0 2px 10px rgba(163,230,53,.5)}
+  .bottombar .icon-btn{min-width:44px;padding:0 6px;font-size:16px}
+  .segmented button{font-size:13.5px}
+  .bottombar .btn.primary{min-width:76px}
+
+  /* ---------- 自由弹奏 ---------- */
+  .cell,.strum-zone{touch-action:none}
+  .cell.held{background:rgba(163,230,53,.16);box-shadow:inset 0 0 0 1.5px rgba(190,242,100,.75)}
+  .cell.held::after{content:"";position:absolute;left:50%;top:50%;width:21px;height:21px;border-radius:50%;
+    transform:translate(-50%,-50%);background:radial-gradient(circle at 36% 32%,#ffffff,#d9f99d 55%,#84cc16);
+    box-shadow:0 2px 8px rgba(0,0,0,.55),0 0 14px rgba(163,230,53,.75)}
+  .cell.muted::after{content:"×";position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);
+    font-size:22px;font-weight:900;color:rgba(252,165,165,.95);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .free-chords{position:absolute;left:10px;right:10px;bottom:66px;z-index:20;display:none;gap:6px;
+    padding:7px;border-radius:18px;background:rgba(10,6,3,.72);border:1px solid rgba(255,235,200,.20);
+    backdrop-filter:blur(8px);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .free-chords button{flex:1;min-width:0;border:1px solid rgba(255,235,200,.22);background:rgba(255,255,255,.07);
+    color:#f7f1e3;border-radius:12px;font-size:14px;font-weight:800;min-height:40px;padding:0 2px}
+  .free-chords button small{display:block;font-size:10px;font-weight:600;color:#d8c9ae;margin-top:1px}
+  .free-chords button.active{background:rgba(163,230,53,.28);border-color:#a3e635;color:#ecfccb}
+  .free-chords button.active small{color:#d9f99d}
+  #freeInfo{display:none;font-size:13px;color:#ecfccb;font-weight:700}
+  .app.free-mode .free-chords{display:grid;grid-template-columns:repeat(6,1fr)}
+  .free-chords button{font-size:13.5px;min-height:39px}
+  .app.free-mode .flow-layer,.app.free-mode .judge-rings,.app.free-mode .beat-line,
+  .app.free-mode .progress,.app.free-mode .info-row .stat,.app.free-mode .tempo,
+  .app.free-mode .lyric-wrap .lyric{display:none!important}
+  .app.free-mode #freeInfo{display:inline}
+  .app.free-mode .strum-zone{top:60%;height:31%}
+  .app.free-mode .lyric-wrap{top:56.5%}
+
+  /* ---------- 弹窗 ---------- */
+  .modal{position:fixed;inset:0;background:rgba(5,3,1,.74);z-index:60;display:flex;align-items:center;justify-content:center;padding:14px}
+  .panel{background:linear-gradient(180deg,#241708,#180f05);border:1px solid rgba(255,235,200,.22);
+    border-radius:20px;width:min(640px,100%);max-height:92dvh;overflow:auto;padding:18px;
+    box-shadow:0 24px 60px rgba(0,0,0,.65)}
+  .panel-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .panel-head h2{margin:0;font-size:20px;margin-right:auto}
+  .search-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .search-row input[type=search]{flex:1;min-width:180px;min-height:42px;border-radius:12px;
+    border:1px solid rgba(255,235,200,.3);background:rgba(255,255,255,.07);color:#fff;padding:0 14px;font-size:15px}
+  .song-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .song-card{text-align:left;border:1px solid rgba(255,235,200,.18);background:rgba(255,255,255,.05);
+    color:#f7f1e3;border-radius:14px;padding:12px 14px;min-height:72px}
+  .song-card:hover{background:rgba(255,255,255,.11)}
+  .song-card.current{border-color:#a3e635;background:rgba(163,230,53,.13)}
+  .song-card b{font-size:17px;display:block}
+  .song-card span{display:block;color:#d8c9ae;font-size:12px;margin-top:3px;line-height:1.5}
+  .empty-note{color:#d8c9ae;text-align:center;padding:22px 8px;line-height:1.7}
+  .form-grid{display:grid;grid-template-columns:1fr 140px 105px;gap:10px;margin-bottom:10px}
+  .field label{display:block;font-size:12px;color:#d8c9ae;margin-bottom:4px}
+  .field input,.field select,.field textarea{width:100%;border-radius:12px;border:1px solid rgba(255,235,200,.3);
+    background:rgba(255,255,255,.07);color:#fff;padding:10px 12px;font-size:15px}
+  .field select option{color:#111}
+  .field textarea{min-height:110px;resize:vertical;line-height:1.7;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .help{color:#d8c9ae;font-size:13px;line-height:1.8;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 14px;margin:10px 0}
+  .help code{color:#d9f99d;background:rgba(163,230,53,.14);padding:1px 6px;border-radius:6px}
+  .error{color:#fca5a5;font-size:14px;min-height:20px;margin:6px 0}
+  .panel-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+  .finish-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .finish-stats div{background:rgba(255,255,255,.06);border-radius:14px;padding:12px;text-align:center}
+  .finish-stats b{display:block;font-size:23px;color:#bef264;font-variant-numeric:tabular-nums}
+  .finish-stats span{font-size:12px;color:#d8c9ae}
+  .finish-panel{width:min(500px,100%);text-align:center}
+  .finish-panel h2{margin:4px 0;font-size:26px}
+  .finish-panel .panel-actions{justify-content:center}
+  .finish-grade{font-size:56px;font-weight:900;line-height:1;color:#bef264;
+    text-shadow:0 0 26px rgba(163,230,53,.65);margin:2px 0 0}
+  .finish-advice{color:#ecfccb;font-size:14px;line-height:1.6;margin:8px 0 0}
+  .filter-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .filter-chips button{border:1px solid rgba(255,235,200,.28);background:rgba(255,255,255,.06);
+    color:#e6d9bd;border-radius:999px;padding:0 13px;font-size:13px;font-weight:700;min-height:34px}
+  .filter-chips button.active{background:#a3e635;border-color:#d9f99d;color:#1a2e05}
+  @media (max-width:420px){
+    .btn{padding:0 9px;font-size:13px}
+    .song-title h1{font-size:17px}
+    .tempo input[type=range]{width:38px}
+    .info-row{gap:7px;font-size:11.5px}
+    .stat b{font-size:13px}
+    .tempo{font-size:11px;gap:3px}
+    .tempo b{min-width:40px}
+    .form-grid{grid-template-columns:1fr 1fr}
+    .finish-stats{grid-template-columns:repeat(2,1fr)}
+    .bottombar .btn.primary{min-width:80px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .judge.pop,.burst,.particle,.cell.due{animation:none}
+    .judge.pop{opacity:1}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="stage">
+  <!-- 一把木吉他:琴颈指板在上,琴身音孔在下,六弦竖贯 -->
+  <svg id="guitarSvg" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="spruce" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8a5a26"/><stop offset=".22" stop-color="#b57f3c"/>
+        <stop offset=".5" stop-color="#cf9a52"/><stop offset=".78" stop-color="#b57f3c"/>
+        <stop offset="1" stop-color="#7d4f20"/>
+      </linearGradient>
+      <radialGradient id="spruceLight" cx=".5" cy=".62" r=".75">
+        <stop offset="0" stop-color="rgba(255,225,170,.35)"/>
+        <stop offset=".55" stop-color="rgba(255,225,170,0)"/>
+        <stop offset="1" stop-color="rgba(40,18,4,.45)"/>
+      </radialGradient>
+      <linearGradient id="rosewood" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#2a170b"/><stop offset=".18" stop-color="#462a16"/>
+        <stop offset=".5" stop-color="#54341c"/><stop offset=".82" stop-color="#402612"/>
+        <stop offset="1" stop-color="#241307"/>
+      </linearGradient>
+      <radialGradient id="holeGrad" cx=".5" cy=".45" r=".65">
+        <stop offset="0" stop-color="#050302"/><stop offset=".75" stop-color="#120a05"/>
+        <stop offset="1" stop-color="#2a180b"/>
+      </radialGradient>
+      <linearGradient id="fretMetal" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f2f2f5"/><stop offset=".45" stop-color="#c9c9d1"/>
+        <stop offset="1" stop-color="#7c7c86"/>
+      </linearGradient>
+      <clipPath id="bodyClip"><path d="M92,318 C30,330 -14,380 -8,448 C-3,500 34,528 26,578 C18,642 -34,668 -22,738 C-12,800 88,834 200,834 C312,834 412,800 422,738 C434,668 382,642 374,578 C366,528 403,500 408,448 C414,380 370,330 308,318 Z"/></clipPath>
+      <clipPath id="neckClip"><rect x="70" y="-6" width="260" height="508"/></clipPath>
+    </defs>
+
+    <rect x="0" y="0" width="400" height="800" fill="#0d0906"/>
+    <!-- 琴身 -->
+    <path d="M92,318 C30,330 -14,380 -8,448 C-3,500 34,528 26,578 C18,642 -34,668 -22,738 C-12,800 88,834 200,834 C312,834 412,800 422,738 C434,668 382,642 374,578 C366,528 403,500 408,448 C414,380 370,330 308,318 Z"
+      fill="url(#spruce)" stroke="#3d2210" stroke-width="7"/>
+    <g id="bodyGrain" clip-path="url(#bodyClip)"></g>
+    <path d="M92,318 C30,330 -14,380 -8,448 C-3,500 34,528 26,578 C18,642 -34,668 -22,738 C-12,800 88,834 200,834 C312,834 412,800 422,738 C434,668 382,642 374,578 C366,528 403,500 408,448 C414,380 370,330 308,318 Z"
+      fill="url(#spruceLight)" stroke="rgba(255,230,190,.35)" stroke-width="1.6"/>
+    <!-- 音孔与花环 -->
+    <circle cx="200" cy="576" r="97" fill="none" stroke="rgba(70,35,18,.55)" stroke-width="7"/>
+    <circle cx="200" cy="576" r="97" fill="none" stroke="#c8a15a" stroke-width="2.4" stroke-dasharray="7 5"/>
+    <circle cx="200" cy="576" r="89" fill="none" stroke="#7a3b2e" stroke-width="4" stroke-dasharray="3 6"/>
+    <circle cx="200" cy="576" r="83" fill="none" stroke="rgba(255,230,190,.5)" stroke-width="1.6"/>
+    <circle cx="200" cy="576" r="79" fill="url(#holeGrad)"/>
+    <ellipse cx="200" cy="540" rx="62" ry="20" fill="rgba(0,0,0,.55)"/>
+    <!-- 琴颈指板 -->
+    <rect x="70" y="-6" width="260" height="508" fill="url(#rosewood)"/>
+    <g id="neckGrain" clip-path="url(#neckClip)"></g>
+    <rect x="70" y="-6" width="5" height="508" fill="rgba(255,225,180,.16)"/>
+    <rect x="325" y="-6" width="5" height="508" fill="rgba(0,0,0,.4)"/>
+    <path d="M70,502 L330,502 L320,516 Q200,528 80,516 Z" fill="#33200f"/>
+    <g id="fretLayer"></g>
+    <g id="inlayLayer"></g>
+    <!-- 琴桥 -->
+    <rect x="78" y="688" width="244" height="30" rx="9" fill="#2a170b" stroke="rgba(255,225,180,.25)"/>
+    <rect x="92" y="691" width="216" height="5" rx="2.5" fill="#f3ead2"/>
+    <g id="pinLayer"></g>
+    <!-- 琴弦(JS 生成,可振动) -->
+    <g id="stringShadowLayer"></g>
+    <g id="stringLayer"></g>
+    <g id="labelLayer"></g>
+  </svg>
+  <div class="vignette"></div>
+  <div class="beat-line" id="beatLine"></div>
+  <div class="strum-zone" id="strumZone" aria-label="音孔拨弦区,横扫拨弦"></div>
+  <div class="cells" id="cells"></div>
+  <div class="judge-rings" id="judgeRings"></div>
+  <div class="flow-layer" id="flowLayer"></div>
+  <div class="judge" id="judge"></div>
+
+  <header class="topbar">
+    <div class="top-row">
+      <div class="song-title">
+        <h1 id="songTitle">青花瓷</h1>
+        <p id="songMeta">周杰伦 · 吉他移调主旋律节选</p>
+      </div>
+      <button type="button" class="btn" id="libraryBtn">搜歌</button>
+      <button type="button" class="btn" id="importBtn">导入</button>
+      <button type="button" class="btn" id="soundBtn" aria-label="声音开关">声音 开</button>
+    </div>
+    <div class="info-row">
+      <span class="stat">得分 <b id="scoreVal">0</b></span>
+      <span class="stat">连击 <b id="comboVal" class="combo-fire">0</b></span>
+      <span class="stat">准确率 <b id="accVal">—</b></span>
+      <span class="stat">进度 <b id="progText">0/82</b></span>
+      <span id="freeInfo"></span>
+      <label class="tempo">速度 <input type="range" id="tempoRange" min="50" max="140" step="1" value="76" aria-label="速度"> <b id="tempoVal">76 BPM</b></label>
+    </div>
+    <div class="progress"><i id="progressBar"></i></div>
+  </header>
+
+  <div class="lyric-wrap">
+    <div><span class="lyric" id="lyricLine"></span></div>
+    <div><span class="next-hint" id="nextHint">下一音 —</span></div>
+  </div>
+
+  <div class="start-card" id="startCard">
+    <h2 id="startTitle">青花瓷</h2>
+    <p>绿色音符沿着弦往下流,头上的数字是品位<br>流到判定线时拨那根弦,长音按住不松有加分<br>标准调弦 E A D G B E · 自带伴奏音乐</p>
+    <div class="start-settings">
+      <button type="button" class="toggle-btn" id="metronomeBtn" aria-pressed="false">节拍器 关</button>
+      <button type="button" class="toggle-btn" id="loopBtn" aria-pressed="false">循环 关</button>
+      <button type="button" class="toggle-btn active" id="accompBtn" aria-pressed="true">伴奏 开</button>
+      <label class="vol-label">音量 <input type="range" id="volumeRange" min="0.6" max="2.1" step="0.1" value="1.5" aria-label="音量"></label>
+    </div>
+    <button type="button" class="btn primary" id="startBtn">开始弹</button>
+  </div>
+
+  <div class="free-chords" id="freeChords" role="group" aria-label="常用和弦"></div>
+
+  <nav class="bottombar">
+    <button type="button" class="btn primary" id="playBtn">▶ 开始</button>
+    <div class="segmented" role="group" aria-label="模式">
+      <button type="button" data-mode="rhythm" class="active">节奏</button>
+      <button type="button" data-mode="follow">跟弹</button>
+      <button type="button" data-mode="demo">演示</button>
+      <button type="button" data-mode="free">自由</button>
+    </div>
+    <button type="button" class="btn icon-btn" id="restartBtn" aria-label="重新开始">↺</button>
+  </nav>
+</div>
+
+<!-- 曲库 / 搜歌 -->
+<div class="modal hidden" id="libraryModal" role="dialog" aria-modal="true" aria-label="搜歌和曲库">
+  <div class="panel">
+    <div class="panel-head"><h2>搜歌 / 曲库</h2><button type="button" class="btn" data-close="libraryModal">关闭</button></div>
+    <div class="search-row">
+      <input type="search" id="songSearch" placeholder="搜歌名、歌手或拼音,如:晴天 / 周杰伦 / qingtian">
+      <button type="button" class="btn" id="searchImportBtn">没找到?导入简谱</button>
+    </div>
+    <div class="filter-chips" id="filterChips" role="group" aria-label="按歌手筛选">
+      <button type="button" data-filter="全部" class="active">全部</button>
+      <button type="button" data-filter="周杰伦">周杰伦</button>
+      <button type="button" data-filter="林俊杰">林俊杰</button>
+      <button type="button" data-filter="田馥甄">田馥甄</button>
+      <button type="button" data-filter="吴青峰">吴青峰</button>
+      <button type="button" data-filter="赵雷">赵雷</button>
+      <button type="button" data-filter="薛之谦">薛之谦</button>
+      <button type="button" data-filter="简单">简单</button>
+    </div>
+    <div class="song-grid" id="songGrid"></div>
+    <div class="empty-note hidden" id="songEmpty">曲库里没有这首。点「导入简谱」,把网上查到的简谱粘进来就能弹。</div>
+  </div>
+</div>
+
+<!-- 导入简谱 -->
+<div class="modal hidden" id="importModal" role="dialog" aria-modal="true" aria-label="导入简谱">
+  <div class="panel">
+    <div class="panel-head"><h2>导入简谱</h2><button type="button" class="btn" data-close="importModal">关闭</button></div>
+    <div class="form-grid">
+      <div class="field"><label for="impTitle">歌名</label><input id="impTitle" placeholder="例如:我的歌"></div>
+      <div class="field"><label for="impKey">调(1 = 哪个音)</label>
+        <select id="impKey">
+          <option value="60">C 调</option><option value="50">D 调</option><option value="52">E 调</option>
+          <option value="53">F 调</option><option value="55" selected>G 调</option><option value="57">A 调</option>
+          <option value="58">♭B 调</option><option value="51">♭E 调</option>
+        </select></div>
+      <div class="field"><label for="impBpm">速度 BPM</label><input id="impBpm" type="number" min="40" max="180" value="84"></div>
+    </div>
+    <div class="field"><label for="impScore">简谱(数字谱)</label>
+      <textarea id="impScore" placeholder="例如:5 6 1' 2' | 3' 2' 1' 6 | 5 3 2-"></textarea></div>
+    <div class="field" style="margin-top:10px"><label for="impLyric">歌词(可选,一字对一音,空格随意)</label>
+      <input id="impLyric" placeholder="例如:天青色等烟雨而我在等你"></div>
+    <div class="help">
+      写法:<code>1</code>–<code>7</code> 是音,<code>0</code> 休止;<code>1'</code> 高八度,<code>5,</code> 低八度;<code>#4</code> <code>b7</code> 升降音。<br>
+      时值:默认 1 拍,<code>1-</code> 2 拍,<code>1--</code> 3 拍,<code>1_</code> 半拍,<code>1__</code> 四分之一拍,<code>1.</code> 附点,<code>1:1.5</code> 直接写拍数。<code>|</code> 小节线可写可不写。导入的歌只在本次打开有效。
+    </div>
+    <div class="error" id="impError"></div>
+    <div class="panel-actions">
+      <label class="btn" style="display:inline-flex;align-items:center">读 .txt 文件<input type="file" id="impFile" accept=".txt,text/plain" hidden></label>
+      <button type="button" class="btn" id="impExampleBtn">填入示例</button>
+      <button type="button" class="btn primary" id="impGoBtn">导入并开始</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结算 -->
+<div class="modal hidden" id="finishModal" role="dialog" aria-modal="true" aria-label="演奏结算">
+  <div class="panel finish-panel">
+    <div class="finish-grade" id="finGrade">S</div>
+    <h2 id="finishTitle">弹完了</h2>
+    <p style="color:#d8c9ae;margin:0" id="finishSub"></p>
+    <p class="finish-advice" id="finAdvice"></p>
+    <div class="finish-stats">
+      <div><b id="finScore">0</b><span>得分</span></div>
+      <div><b id="finAcc">—</b><span>准确率</span></div>
+      <div><b id="finCombo">0</b><span>最高连击</span></div>
+      <div><b id="finCounts">0</b><span>完美 / 弹对 / 错过</span></div>
+    </div>
+    <div class="panel-actions">
+      <button type="button" class="btn" id="finFreeBtn">自由弹</button>
+      <button type="button" class="btn" id="finLibraryBtn">换首歌</button>
+      <button type="button" class="btn primary" id="finAgainBtn">再来一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 吉他几何(竖屏,viewBox 400x800) =================
+   左边是粗的 6 弦,右边是细的 1 弦,和真吉他俯视一致 */
+var STRINGS=[
+  {n:1,name:"E",midi:64,x:324,w:1.7,color:"#ececf0"},
+  {n:2,name:"B",midi:59,x:278,w:2.0,color:"#e4e4e9"},
+  {n:3,name:"G",midi:55,x:233,w:2.3,color:"#d9d9de"},
+  {n:4,name:"D",midi:50,x:187,w:2.9,color:"#cda44e"},
+  {n:5,name:"A",midi:45,x:142,w:3.5,color:"#c69e40"},
+  {n:6,name:"E",midi:40,x:96,w:4.1,color:"#bd9336"}
+];
+var FRETS=11; /* 0 空弦 .. 10 品 */
+var NUT_Y=150,SCALE_LEN=704,BRIDGE_Y=694;
+function fretWireY(f){return NUT_Y+SCALE_LEN*(1-Math.pow(2,-f/12));}
+function fretCenterY(f){
+  if(f===0)return NUT_Y-17;
+  return (fretWireY(f-1)+fretWireY(f))/2;
+}
+var NOTE_NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+var DEGREE_SEMI={1:0,2:2,3:4,4:5,5:7,6:9,7:11};
+var DEGREE_NAME={1:"Do",2:"Re",3:"Mi",4:"Fa",5:"Sol",6:"La",7:"Si"};
+function midiName(m){return NOTE_NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);}
+/* 标准调弦 E A D G B E(6弦到1弦),空弦 MIDI 40/45/50/55/59/64。
+   每个品升半音,所以某弦某品的音高恒等于 空弦MIDI+品数,
+   选弦只决定音色和把位,绝不改变音高:下面只在满足
+   STRINGS[s].midi+fret===midi 的位置里挑。挑法偏向清亮:
+   靠近上一音的品位、能用空弦就用空弦(空弦最亮最透)、
+   同一个音优先细弦裸弦、少往粗缠弦上靠(粗弦闷,容易听成贝斯),
+   不往高把位窜。 */
+function mapToFretboard(midi,prevFret){
+  var m=midi;
+  while(m>74)m-=12;
+  while(m<40)m+=12;
+  var prev=(prevFret==null)?3:prevFret,best=null,bestCost=Infinity;
+  for(var s=0;s<STRINGS.length;s++){
+    var fret=m-STRINGS[s].midi;
+    if(fret<0||fret>=FRETS)continue;
+    var cost=Math.abs(fret-prev)*0.9+fret*0.35+(fret===0?0.4:0)
+      +(s>=3?0.9:0)+Math.max(0,fret-8)*2.5;
+    if(cost<bestCost){bestCost=cost;best={string:s,fret:fret,midi:m};}
+  }
+  if(!best)best={string:0,fret:Math.max(0,Math.min(FRETS-1,m-64)),midi:m};
+  return best;
+}
+
+/* ================= 简谱解析 ================= */
+function parseJianpu(text,baseMidi,lyricText){
+  var src=String(text||"").replace(/[１-７０]/g,function(c){return String("０１２３４５６７".indexOf(c));})
+    .replace(/♯/g,"#").replace(/♭/g,"b").replace(/－/g,"-").replace(/｜/g,"|");
+  var notes=[],beat=0,i=0,pendingAcc=0;
+  function fail(ch){throw new Error("无法识别的符号「"+ch+"」,请按下面的写法检查简谱。");}
+  while(i<src.length){
+    var ch=src[i];
+    if(ch===" "||ch==="\n"||ch==="\r"||ch==="\t"||ch==="|"||ch==="/"||ch==="("||ch===")"||ch==="、"||ch==="，"){i++;continue;}
+    if(ch==="#"||ch==="b"){pendingAcc=(ch==="#")?1:-1;i++;continue;}
+    if(ch==="-"){
+      if(notes.length){notes[notes.length-1].dur+=1;beat+=1;}
+      i++;continue;
+    }
+    if(ch>="0"&&ch<="7"){
+      var degree=ch.charCodeAt(0)-48;i++;
+      var octave=0;
+      while(i<src.length&&(src[i]==="'"||src[i]===","||src[i]==="^"||src[i]==="v")){
+        octave+=(src[i]==="'"||src[i]==="^")?1:-1;i++;
+      }
+      var dur=null;
+      if(i<src.length&&src[i]===":"){
+        i++;var num="";
+        while(i<src.length&&/[0-9.]/.test(src[i])){num+=src[i];i++;}
+        dur=parseFloat(num);
+        if(!dur||dur<=0)fail(":");
+      }else{
+        var under=0,dash=0,dotted=false;
+        while(i<src.length&&(src[i]==="_"||src[i]==="-"||src[i]===".")){
+          if(src[i]==="_")under++;
+          else if(src[i]==="-")dash++;
+          else dotted=true;
+          i++;
+        }
+        dur=under?(1/Math.pow(2,under)):1;
+        if(dotted)dur*=1.5;
+        dur+=dash;
+      }
+      while(i<src.length&&(src[i]==="'"||src[i]===",")){
+        octave+=(src[i]==="'")?1:-1;i++;
+      }
+      if(degree===0){
+        notes.push({rest:true,beat:beat,dur:dur,degree:0,label:"0"});
+      }else{
+        var midi=baseMidi+DEGREE_SEMI[degree]+octave*12+pendingAcc;
+        var label=(pendingAcc>0?"#":pendingAcc<0?"b":"")+degree+(octave>0?"'".repeat(octave):octave<0?",".repeat(-octave):"");
+        notes.push({rest:false,beat:beat,dur:dur,degree:degree,octave:octave,midi:midi,label:label});
+      }
+      pendingAcc=0;
+      beat+=dur;
+      continue;
+    }
+    fail(ch);
+  }
+  var playable=notes.filter(function(n){return !n.rest;});
+  if(!playable.length)throw new Error("简谱里没有找到音符,至少写几个 1-7 的数字。");
+  var min=Math.min.apply(null,playable.map(function(n){return n.midi;}));
+  var max=Math.max.apply(null,playable.map(function(n){return n.midi;}));
+  /* 只在超出指板范围时才整句移八度。以前最低音低于48就上移,
+     会把江南主歌(最低47)整句抬高八度,比副歌还高,旋律轮廓就反了 */
+  var shift=0;
+  while(max+shift>74&&min+shift-12>=40)shift-=12;
+  while(min+shift<40&&max+shift+12<=74)shift+=12;
+  var lyricChars=String(lyricText||"").replace(/[\s，。、；：？！·…—\-]/g,"").split("");
+  var li=0,prevFret=3;
+  notes.forEach(function(n){
+    if(n.rest)return;
+    n.midi+=shift;
+    var pos=mapToFretboard(n.midi,prevFret);
+    prevFret=pos.fret;
+    n.string=pos.string;n.fret=pos.fret;n.midi=pos.midi;
+    n.lyric=(li<lyricChars.length&&lyricChars[li]!=="_")?lyricChars[li]:"";
+    li++;
+  });
+  return {notes:notes,totalBeats:beat};
+}
+
+/* ================= 内置曲库 ================= */
+/* 2026-12-28 按简谱之家谱面图片逐音录入(下划线=八分,双下划线=十六分,
+   附点/延音线/低音点/高音点照谱面),不再凭记忆填音。
+   同日再上网对照多份谱面(二胡简谱/古筝谱/吉他谱)复查并修正:
+   青花瓷副歌炊烟袅袅升起 553235(起是高音5,不是低音5,),打捞起同理;
+   书汉隶仿 5653(仿是3不是4),青花瓷的瓷也是3;冉冉檀 6,6,3;
+   一缕飘散去到我 3221216,(散1去2到1我6,);为遇见你伏笔 21235 3.
+   江南 2026-12-28 再对照简谱之家歌谱图与永安二胡简谱逐句重录:
+   旧版副歌多句整句错位(深深看你的脸应为431211,天天的我拖腔323;
+   生气的温柔埋怨的温柔的脸 115,1116,5,1116,5,脸是低音5,不是高音5;
+   都以为/还以为 43217123212 变/言拖腔2-7,;相信爱一天 7,5,6,6,6,115,5,
+   在这一刹那 1434354312;离愁能有多痛 17,5,6,6,6,115,5,
+   当梦被埋在江南烟雨中心碎了才懂 1434354312 43221),
+   主歌句尾长音不再重复敲一遍,缘分写在三生石上面 石6,上1面6,。
+   告白气球在说我愿意 在是5不是5'。
+   起风了为新增曲目,按钢琴简谱转录主音录入。
+   每首歌带 chords 伴奏和弦进行(根音MIDI+是否小调),演奏时自动伴奏。
+   歌词里的 _ 表示一个音的拖腔(不另唱字)。 */
+var SONGS=[
+ {id:"qinghuaci",title:"青花瓷",artist:"周杰伦",key:"G 调",base:55,bpm:56,level:"中等",kw:"qinghuaci zhoujielun jay",
+  chords:[[40,1],[48,0],[43,0],[50,0]], /* Em C G D */
+  phrases:[
+   ["0__ 2__ 1__ 6,__ 1_ 1__ 6,__ 1_ 1__ 6,__ 1_ 6,__ 5,__ 0__ 2__ 1__ 6,__","素胚勾勒出青花笔锋浓转淡瓶身描"],
+   ["1_ 1__ 6,__ 1_ 1__ 3__ 2_ 1__ 1__ 0__ 6,__ 6,__ 3__","绘的牡丹一如你初妆冉冉檀"],
+   ["3_ 3__ 2__ 3_ 3__ 2__ 3__ 5__ 3__ 3__ 0__ 3__ 3__ 3__","香透过窗心事我了然_宣纸上"],
+   ["2__ 2__ 2__ 2__ 2__ 1__ 3_ 3__ 2_. 0__ 2__ 1__ 6,__","走笔至此搁一半__釉色渲"],
+   ["1_ 1__ 6,__ 1_ 1__ 6,__ 1_ 6,__ 5,__ 0__ 5,__ 6,__ 3__","染仕女图韵味被私藏而你嫣"],
+   ["5_ 5__ 3__ 5_ 5__ 3__ 2_ 1__ 1__ 0__ 2__ 1__ 2__","然的一笑如含苞待放你的美"],
+   ["3__ 2__ 2__ 1__ 2__ 1__ 6,_ 2__ 1__ 1__ 6,__ 1_ 1:3.5 0__ 5__ 5__ 3__","一缕飘散去到我去不了的地方天青色"],
+   ["2__ 3__ 6,_ 2__ 3__ 5__ 3__ 2 0__ 5__ 5__ 3__","等烟雨而我在等你炊烟袅"],
+   ["2__ 3__ 5_ 2__ 3__ 5__ 2__ 1 0__ 1__ 2__ 3__","袅升起隔江千万里在瓶底"],
+   ["5__ 6__ 5__ 3__ 5__ 3__ 3__ 2__ 2 0__ 1__ 2__ 1__","书汉隶仿前朝的飘逸就当我"],
+   ["2__ 1__ 2__ 3__ 5 3__ 3_. 0__ 5__ 5__ 3__","为遇见你伏_笔天青色"],
+   ["2__ 3__ 6,_ 2__ 3__ 5__ 3__ 2 0__ 5__ 5__ 3__","等烟雨而我在等你月色被"],
+   ["2__ 3__ 5_ 2__ 3__ 5__ 2__ 1 0__ 1__ 2__ 3__","打捞起晕开了结局如传世"],
+   ["5__ 6__ 5__ 3__ 5__ 3__ 3__ 2__ 2_. 5,__ 3_ 2__ 2__ 2__ 1_. 1- 0","的青花瓷自顾自美丽你眼带_笑意_"]]},
+ {id:"gaobaiqiqiu",title:"告白气球",artist:"周杰伦",key:"C 调",base:48,bpm:80,level:"中等",kw:"gaobaiqiqiu zhoujielun jay",
+  chords:[[45,1],[40,1],[41,0],[43,0]], /* Am Em F G */
+  phrases:[
+   ["0__ 1'__ 1'_ 7_ 1'__ 0__ 7__ 1'__ 7__ 1'__ 0__ 2'__ 3'_","塞纳河畔左岸的咖啡_"],
+   ["0__ 7__ 7_ 6_ 7__ 0__ 6__ 7__ 6_ 7_ 0__ 1'__","我手一杯品尝你的美"],
+   ["0 6_ 1'_ 3'_ 2'_ 1'_ 3'_ 3'- 0__ 3'__ 3'__ 2'__ 1'__ 0:0.75","留下唇印的嘴_呜___"],
+   ["0__ 1'__ 1'_ 7_ 1'__ 0__ 7__ 1'__ 7__ 1'__ 0__ 2'__ 3'_","花店玫瑰名字写错谁_"],
+   ["0__ 7__ 7_ 6_ 7__ 0__ 6__ 7__ 6_ 7_ 0__ 1'__","告白气球风吹到对街"],
+   ["0 6_ 1'_ 3'_ 2'_ 1'_ 1'_ 1'-- 6_ 7_","微笑在天上飞_你说"],
+   ["1'_ 1'_ 1'_ 1'_ 6 6_ 7_","你有点难追想让"],
+   ["1'_ 1'_ 1'_ 2'_ 2' 5_ 6_","我知难而退礼物"],
+   ["7_ 7_ 7_ 7_ 5 5_ 6_","不需挑最贵只要"],
+   ["7_ 7_ 7_ 1'_ 1'_. 1'__ 1'_ 2'_","香榭的落叶喔营造"],
+   ["3'_ 3'_ 3'_ 6_ 1' 1'_ 2'_","浪漫的约会不害"],
+   ["3'_ 3'_ 6_ 3'__ 2'__ 1' 1'_ 2'_","怕搞砸一切拥有_"],
+   ["3'_ 3'_ 3'_ 3' 1'_ 3'_ 2'_","你就拥有全世界"],
+   ["2'- 0_ 5_ 4'_ 3'_ 3'_ 4'_ 3'_ 2'_","_亲爱的爱上你从"],
+   ["2'_ 1' 2'_ 3' 1'_ 1'_ 6 1'_ 5' 1'_ 3'_ 3'_","那天起___甜蜜的很轻易"],
+   ["3'- 0_ 5_ 4'_ 3' 3'_ 4'_ 3'_","_亲爱的别任性"],
+   ["2'_ 2'_ 1' 2'_ 3'_ 6_ 6_","你的眼睛___"],
+   ["5_ 7_ 1' 2'__ 2'__ 1'_ 1'--","在说我愿意__"]]},
+ {id:"jiangnan",title:"江南",artist:"林俊杰",key:"G 调",base:55,bpm:88,level:"中等",kw:"jiangnan linjunjie jj",
+  chords:[[40,1],[48,0],[50,0],[40,1]], /* Em C D Em */
+  phrases:[
+   ["6,_ 7,_ 1_ 5,_ 3,_ 1_ 6,:2","风到这里就是黏"],
+   ["7,_ 7,_ 7,_ 1_ 7,_ 5,_ 6,:2","黏住过客的思念"],
+   ["6,_ 6,_ 7,_ 1_ 5,_ 3,_ 1_ 6,:2","雨到了这里缠成线"],
+   ["7,_ 7,_ 7,_ 1_ 2_ 1_ 7,_ 5,_ 6,:2","缠着我们流连人世间"],
+   ["6,_ 7,_ 1_ 5,_ 3,_ 1_ 6,:2","你在身边就是缘"],
+   ["7,_ 7,_ 7,_ 1_ 7,_ 5,_ 6,_ 1_ 6,:2","缘分写在三生石上面"],
+   ["6,_ 7,_ 1_ 5,_ 3,_ 1_ 6,:2","爱有万分之一甜"],
+   ["7,_ 7,_ 7,_ 1_ 2_ 1_ 7,_ 5,_ 6,:2","宁愿我就葬在这一点"],
+   ["3_ 3_ 3_ 3_ 3_ 3:1.5","圈圈圆圆圈圈"],
+   ["3_ 3_ 3_ 3_ 3_ 3_ 3_ 3_ 2__ 3:1.25","天天年年天天的我__"],
+   ["4_ 3_ 1_ 2_ 1_ 1:1.5","深深看你的脸"],
+   ["1_ 1_ 5,_ 1_ 1_ 1_ 6,_ 5,_ 1_ 1_ 1_ 6,_ 5,:2","生气的温柔埋怨的温柔的脸_"],
+   ["1_ 2_ 3_ 4_ 3_ 4_ 5_ 4_ 3_ 1_ 2:2","不懂爱恨情仇煎熬的我们"],
+   ["4_ 3_ 2_ 1_ 7,_ 1_ 2_ 3_ 2_ 1_ 2_ 2_ 7,:2","都以为相爱就像风云的善变_"],
+   ["7,_ 5,_ 6,_ 6,_ 6,_ 1_ 1_ 5,_ 5,:1.5","相信爱一天抵过永远"],
+   ["1_ 4_ 3_ 4_ 3_ 5_ 4_ 3_ 1_ 2:2","在这一刹那冻结了时间"],
+   ["1_ 2_ 3_ 4_ 3_ 4_ 5_ 4_ 3_ 1_ 2:2","不懂怎么表现温柔的我们"],
+   ["4_ 3_ 2_ 1_ 7,_ 1_ 2_ 3_ 2_ 1_ 2_ 2_ 7,:2","还以为殉情只是古老的传言_"],
+   ["1_ 7,_ 5,_ 6,_ 6,_ 6,_ 1_ 1_ 5,_ 5,:1.5","离愁能有多痛痛有多浓"],
+   ["1_ 4_ 3_ 4_ 3_ 5_ 4_ 3_ 1_ 2_ 4_ 3_ 2_ 2_ 1:3","当梦被埋在江南烟雨中心碎了才懂"]]},
+ {id:"xiaoxingyun",title:"小幸运",artist:"田馥甄",key:"C 调",base:60,bpm:78,level:"简单",kw:"xiaoxingyun tianfuzhen hebe",
+  chords:[[48,0],[50,0],[43,0],[48,0]], /* C D G C */
+  phrases:[
+   ["0_ 3,_ 3,_ 5,_ 5,_ 1_ 1_ 7,_ 7,_ 6,_ 3,_ 6,:2.5","我听见雨滴落在青青草地"],
+   ["0_ 6,_ 6,_ 7,_ 7,_ 3,_ 3,_ 7,_ 7,_ 5,_ 3,_ 5,:2.5","我听见远方下课钟声响起"],
+   ["0_ 3,_ 3,_ 5,_ 5,_ 1_ 1_ 7,_ 7,_ 6,_ 3,_ 6,:1.5 6,_ 7,_","可是我没有听见你的声音认真"],
+   ["7,_ #6,_ 7,_ 3 2_ 1_ 1_ 1---","呼唤我姓名___"],
+   ["0_ 3,_ 3,_ 5,_ 5,_ 1_ 1_ 7,_ 7,_ 6,_ 3,_ 6,:2.5","爱上你的时候还不懂感情"],
+   ["0_ 6,_ 6,_ 7,_ 7,_ 3,_ 3,_ 7,_ 7,_ 3,_ 5,_ 5,:2.5","离别了才觉得刻骨铭心_"],
+   ["0_ 3,_ 3,_ 5,_ 5,_ 1_ 1_ 7,_ 7,_ 6,_ 3,_ 6,:1.5 6,_ 1_","为什么没有发现遇见了你是生"],
+   ["7, #6,_ 7,_ 3 2_ 1_ 1- 3_ 2__ 1__ 1_ 7,_","命最好的事情_也许当时_"],
+   ["6,_ 6,_ 6,_ 6,_ 6,_ 3,_ 2_ 2_ 2- 2_ 1__ 7,__ 7,_ 6,_","忙着微笑和哭泣__忙着追逐_"],
+   ["5,_ 5,_ 5,_ 3,_ 5,_ 2_ 1_ 1_ 1. 1_ 1_ 5,_ 5,_ 1_","天空中的流星_人理所当然__"],
+   ["3,_ 2_ 2_ 6,_ 6,_. 6,:1.5 6,_ 6,_ 6,__ 6,__ 1__ 1_ 6,_ 1_ 6,_","的忘记是__谁风里雨里一直__"],
+   ["1_ 1_ 1_ 1_ 3_ 2 2_ 2. 5,_ 3_ 2__ 1__ 1_ 2_","默默守护在原地_原来你是我_"],
+   ["3_ 5,_ 2_ 3_ 5,_ 2_ 3_ 3_ 2_ 2__ 3__ 4_ 4_ 3_ 2_ 7,","最想留住的幸运__原来我们和爱情"],
+   ["1_ 3,_ 6,_ 1_ 3,_ 6,_ 7,_ 7,_ 7,_ 7,_ 3,__ 5,__ 5_ 3_ 1_ 7,","曾经靠得那么近_那为我对抗世界_"],
+   ["6,_ 4__ 4__ 4_ 0_ 5_ 4_ 3_ 5,_ 3__ 3__ 3 0_ 4_ 3_ 1","的决定__那陪我淋的雨一幕幕"],
+   ["#4,_ 2__ 2__ 2 0_ 2_ 1_ 3_ 3,_ 2_ 1_ 3_ 2_ 1_ 1","都是你_一尘不染的真心___"],
+   ["3_ 5,_ 2_ 3_ 5,_ 2_ 3:3","与你相遇好幸运"]]},
+ /* 起风了 C调:按网上钢琴简谱转录的主音录入(装饰音略去,留主旋律),
+    副歌我曾难自拔 1'2'3'6'5',和弦 F G Em Am */
+ {id:"qifengle",title:"起风了",artist:"吴青峰",key:"C 调",base:48,bpm:74,level:"中等",kw:"qifengle wuqingfeng",
+  chords:[[41,0],[43,0],[40,1],[45,1]], /* F G Em Am */
+  phrases:[
+   ["2_ 2_ 2_ 2_ 2_ 3_ 5_ 3_","这一路上走走停停"],
+   ["2_ 2_ 2_ 2_ 3_ 2_ 1_ 5,_ 5,-","顺着少年漂流的痕迹"],
+   ["2_ 2_ 2_ 2_ 2_ 3_ 5_ 3_ 2_ 3_ 2_ 1_ 2-","迈出车站的前一刻竟有些犹豫"],
+   ["1_ 2_ 3_ 1_ 6_ 5_ 6_ 6_ 1_ 7_ 7-","从前初识这世间万般流连"],
+   ["7_ 6_ 7_ 3_ 3'_ 2'_ 1'_ 7_ 6_ 5_ 6_","看着天边似在眼前也甘愿"],
+   ["5_ 6_ 5_ 6_ 5_ 2_ 5_ 3_ 3-","赴汤蹈火去走它一遍"],
+   ["5_ 6_ 3'_ 3'_ 3'_ 5_ 6_ 3'_ 3'_ 6-","措不及防闯入你的笑颜"],
+   ["1'_ 2'_ 3'_ 6'_ 5'_ 5'_ 6'_ 5'_ 5'_ 6'-","我曾难自拔于世界之大"],
+   ["5'_ 2'_ 3'_ 3'_ 6'_ 5'_ 5'_ 3'-","也沉溺于其中梦话"],
+   ["2'_ 1'_ 6_ 6_ 1'_ 2'_ 1'_ 6_ 1'_ 3'_ 3'_ 2'-","不得真假不做挣扎不惧笑话"],
+   ["1'_ 2'_ 3'_ 6'_ 5'_ 5'_ 6'_ 5'_ 5'_ 6'-","我曾将青春翻涌成她_"],
+   ["5'_ 2'_ 3'_ 6'_ 5'_ 5'_ 6'_ 5'-","也曾指尖弹出盛夏"],
+   ["3'_ 3'_ 2'_ 1'_ 6_ 6_ 3'_ 2'_ 1'_ 1'--","心之所动且就随缘去吧"],
+   ["3'_ 3'_ 2'_ 1'_ 6_ 6_ 3'_ 2'_ 1'_ 1'--","逆着光行走任风吹雨打"]]},
+ /* 2026-12-28 新增三首,均照简谱之家谱面图逐句录主音(装饰音/拖腔略去,
+    一字一音):成都 1=D、稻香 1=A、演员原谱 1=B 移到 D 调弹 */
+ {id:"chengdu",title:"成都",artist:"赵雷",key:"D 调",base:50,bpm:86,level:"简单",kw:"chengdu zhaolei",
+  chords:[[50,0],[42,1],[43,0],[45,0]], /* D F#m G A */
+  phrases:[
+   ["5,_ 1_ 1_ 2_ 3_ 5_ 3:1.5","让我掉下眼泪的"],
+   ["3_ 5,_ 1_ 2_ 1_ 6,_ 5,:2","不止昨夜的酒_"],
+   ["5,_ 1_ 1_ 2__ 3__ 6_ 3_ 5:1.5","让我依依_不舍的"],
+   ["3_ 1_ 1_ 2_ 5,_ 2:2","不止你的温柔"],
+   ["3,_ 5_ 5_ 5_ 6_ 1'_ 6:1.5","余路还要走多久"],
+   ["3_ 2_ 1_ 2_ 3_ 3:2","你攥着我的手"],
+   ["5,_ 5_ 3_ 3_ 2_ 1_ 1:1.5","让我感到为难的"],
+   ["5,_ 2_ 1_ 3_ 2_ 1:2.5","是挣扎的自由"],
+   ["5,_ 1_ 1_ 2_ 3_ 5_ 3:1.5","分别总是在九月"],
+   ["3_ 5,_ 1_ 1_ 2_ 1_ 6,_ 5,:2","回忆是思念的愁_"],
+   ["5,_ 5,_ 1_ 1_ 2_ 6_ 3:1.5","深秋嫩绿的垂柳"],
+   ["5_ 3_ 2_ 1_ 2_ 5,:2","亲吻着我额头"],
+   ["5_ 5_ 5_ 3_ 5_ 6_ 1'_ 6_ 3:1.5","在那座阴雨的小城里"],
+   ["2_ 1_ 2_ 3_ 3_ 3:2","我从未忘记你"],
+   ["5_ 5_ 3_ 2_ 6,_ 1_ 1_ 2_ 1:2.5","成都带不走的只有你"],
+   ["3_ 5_ 5,_ 5_ 3_ 5_ 6_ 6,_ 3_ 2_ 1:1.5","和我在成都的街头走一走"],
+   ["5,_ 3:1.5","喔哦"],
+   ["5_ 5_ 3_ 5_ 6_ 6,_ 3_ 2_ 1_ 1_ 1_ 2_ 3_ 1_ 1:2","直到所有的灯都熄灭了也不停留_"],
+   ["6,_ 6,_ 1_ 1_ 2_ 2_ 5_ 3:2","你会挽着我的衣袖"],
+   ["6_ 5,_ 6_ 5_ 2_ 3_ 3_ 1:2","我会把手揣进裤兜"],
+   ["2_ 1_ 2_ 6,_ 2_ 3_ 2_ 1:1.5","走到玉林路的尽头"],
+   ["2_ 2_ 2_ 2_ 3_ 6_ 5_ 5:2.5","坐在小酒馆的门口"]]},
+ {id:"daoxiang",title:"稻香",artist:"周杰伦",key:"A 调",base:45,bpm:82,level:"中等",kw:"daoxiang zhoujielun jay",
+  chords:[[45,0],[40,0],[42,1],[49,1]], /* A E F#m C#m */
+  phrases:[
+   ["1'_ 1'_ 6_ 1'_ 6_ 1'_ 1'_ 1'_ 2'_ 2'_ 2'_ 2'_ 2'__ 3'__ 1':1.5","对这个世界如果你有太多的抱怨_"],
+   ["1'_ 6_ 1'_ 1'_ 1'_ 2'_ 2'_ 2'_ 2'_ 2'__ 3'__ 1':1.5","跌倒了就不敢继续往前走_"],
+   ["1'_ 6_ 1'_ 1'_ 1'_ 2'_ 2'_ 2'_ 2'_ 1'_ 2'__ 3'__ 2':1.5","为什么人要这么的脆弱堕落_"],
+   ["1'_ 1'_ 1'_ 1'_ 1'_ 1'_ 1'_ 6:1.5","请你打开电视看看"],
+   ["1'_ 6_ 1'_ 1'_ 1'_ 2'_ 2'_ 2'_ 2'_ 2'__ 3'__ 1'_ 1':1","多少人为生命在努力勇敢的_"],
+   ["1'_ 6_ 1'_ 1'_ 1'_ 2'_ 2'_ 2'_ 2'_ 2'__ 3'__ 1':1.5","走下去我们是不是该知足_"],
+   ["4'_ 3'_ 3'_ 2'_ 2'_ 1'_ 2'_ 1'_ 3'_ 1':2","珍惜一切就算没有拥有"],
+   ["3'_ 5'_ 5'_ 5'_ 5'_ 5'_ 5'_ 5'_ 5'_ 5'_ 3'_ 1':1.5","还记得你说家是唯一的城堡"],
+   ["1'_ 3'_ 3'_ 3'_ 3'_ 3'_ 3'_ 3'_ 3'_ 6:1.5","随着稻香河流继续奔跑"],
+   ["6_ 1'_ 1'_ 1'_ 1'_ 2'_ 2'_ 2'_ 1'_ 2'__ 3'__ 3':2.5","微微笑小时候的梦我知道_"],
+   ["3'_ 5'_ 5'_ 5'_ 5'_ 5'_ 5'_ 5'_ 5'_ 5'_ 3'_ 1':1.5","不要哭让萤火虫带着你逃跑"],
+   ["1'_ 3'_ 3'_ 3'_ 3'_ 3'_ 3'_ 3'_ 3'_ 6:1.5","乡间的歌谣永远的依靠"],
+   ["6_ 1'_ 1'_ 1'_ 1'_ 2'_ 2'_ 2'_ 2'_ 1':2.5","回家吧回到最初的美好"]]},
+ {id:"yanyuan",title:"演员",artist:"薛之谦",key:"D 调",base:50,bpm:92,level:"中等",kw:"yanyuan xuezhiqian joker",
+  chords:[[50,0],[47,1],[43,0],[45,0]], /* D Bm G A */
+  phrases:[
+   ["5,_ 4,_ 3:1.5 1_ 2_ 3_ 5_ 5_ 1_ 6_ 6,:2.5","简单点说话的方式简单点"],
+   ["3_ 3_ 3_ 4_ 3_ 4_ 6_ 2:1.5","递进的情绪请省略"],
+   ["3_ 3_ 4_ 3_ 4_ 6_ 2:1.5","你又不是个演员"],
+   ["1_ 2_ 1_ 2_ 1_ 2_ 3:2","别设计那些情节"],
+   ["5,_ 4,_ 3:1 1_ 2_ 3_ 5_ 5_ 1_ 1_ 6_ 6,:2","没意见我只想看看你怎么圆"],
+   ["3_ 3_ 4_ 3_ 4_ 6_ 2:1.5","你难过的太表面"],
+   ["3_ 3_ 4_ 3_ 4_ 6_ 2:1.5","像没天赋的演员"],
+   ["5_ 5_ 3_ 2_ 3_ 2_ 1:2","观众一眼能看见"],
+   ["5'_ 5'_ 5'_ 4'_ 3'_ 4'_ 5'_ 6'_ 6_ 6_ 6_ 7_ 1':1.5","该配合你演出的我演视而不见"],
+   ["7_ 5'_ 5'_ 4'_ 3'_ 4'_ 5'_ 7_ 7_ 7_ 7_ 1'_ 1':1.5","在逼一个最爱你的人即兴表演"],
+   ["1'_ 3'_ 3'_ 4'_ 3'_ 4'_ 3'_ 4'_ 6'_ 6_ 6_ 4_ 1':1.5","什么时候我们开始收起了底线"],
+   ["7_ 1'_ 1'_ 2'_ 1'_ 2'_ 1'_ 2'_ 1'_ 2'_ 1'_ 2'_ 2'_ 4'_ 3':2","顺应时代的改变看那些拙劣的表演"],
+   ["5'_ 5'_ 5'_ 4'_ 3'_ 4'_ 5'_ 6'_ 6_ 6_ 6_ 6_ 7_ 1':1.5","可你曾经那么爱我干嘛演出细节"],
+   ["7_ 5'_ 5'_ 5'_ 4'_ 3'_ 4'_ 5'_ 7_ 7_ 7_ 7_ 5_ 1':1.5","我该变成什么样子才能延缓厌倦"],
+   ["1'_ 3'_ 3'_ 4'_ 3'_ 4'_ 3'_ 4'_ 6'_ 6_ 6_ 6_ 4_ 1':1.5","原来当爱放下防备后的这些那些"],
+   ["7_ 7_ 5_ 1':2.5","才是考验"]]}];
+function buildSong(song){
+  var allNotes=[],beatOffset=0,phraseRanges=[];
+  song.phrases.forEach(function(ph){
+    var parsed=parseJianpu(ph[0],song.base,ph[1]);
+    var startIdx=allNotes.length;
+    parsed.notes.forEach(function(n){
+      n.beat+=beatOffset;n.phrase=phraseRanges.length;
+      allNotes.push(n);
+    });
+    phraseRanges.push({lyric:ph[1]||"",startBeat:beatOffset,endBeat:beatOffset+parsed.totalBeats,startIdx:startIdx,endIdx:allNotes.length});
+    beatOffset+=parsed.totalBeats;
+  });
+  return {notes:allNotes.filter(function(n){return !n.rest;}),totalBeats:beatOffset,phrases:phraseRanges};
+}
+
+/* ================= 音频:明亮清脆的钢弦木吉他 =================
+   Karplus-Strong 物理拨弦 + 分数延迟(音准精确)
+   靠琴桥拨弦 + 噪声激励带出泛音和拨片亮边,高音裸弦清亮、
+   低音缠弦也不轰;不加低频托底,不加闷响。同弦重拨止住旧音 */
+var audioCtx=null,masterGain=null,bodySend=null,soundOn=true,pluckCache={},activeVoices={};
+var volumeLevel=1.5,metronomeOn=false,loopPhraseOn=false;
+function ensureAudio(){
+  if(!audioCtx){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return false;
+    audioCtx=new AC();
+    var comp=audioCtx.createDynamicsCompressor();
+    comp.threshold.value=-18;comp.knee.value=22;comp.ratio.value=4;
+    comp.attack.value=0.002;comp.release.value=0.22;
+    /* 软削波把响度推上去又不破音,扫弦六根弦一起响也不炸 */
+    var shaper=audioCtx.createWaveShaper();
+    var curve=new Float32Array(1024);
+    for(var ci=0;ci<1024;ci++){var cx=ci/512-1;curve[ci]=Math.tanh(cx*1.35)/Math.tanh(1.35);}
+    shaper.curve=curve;shaper.oversample="2x";
+    masterGain=audioCtx.createGain();masterGain.gain.value=volumeLevel;
+    masterGain.connect(shaper);shaper.connect(comp);comp.connect(audioCtx.destination);
+    /* 琴体 + 小房间共鸣 */
+    var conv=audioCtx.createConvolver();conv.buffer=makeBodyIR();
+    var wet=audioCtx.createGain();wet.gain.value=0.14;
+    bodySend=audioCtx.createGain();bodySend.gain.value=1;
+    bodySend.connect(conv);conv.connect(wet);wet.connect(masterGain);
+  }
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  return true;
+}
+function makeBodyIR(){
+  /* 短而亮的琴体共鸣:只给一点木头腔体的空气感,共鸣峰放在中频,
+     不在低频堆能量,免得低音轰成贝斯;衰减快,不拖糊音长 */
+  var sr=audioCtx.sampleRate,len=Math.floor(sr*0.45);
+  var buf=audioCtx.createBuffer(2,len,sr);
+  var modes=[98,196,392,660,880];
+  for(var ch=0;ch<2;ch++){
+    var d=buf.getChannelData(ch),lp=0;
+    for(var i=0;i<len;i++){
+      var t=i/sr,env=Math.exp(-t*13);
+      var noise=(Math.random()*2-1);
+      lp+=0.42*(noise-lp); /* 透亮的木头声,不闷 */
+      var v=lp*env*0.38;
+      for(var m=0;m<modes.length;m++){
+        v+=Math.sin(2*Math.PI*modes[m]*t+(ch?0.7:0))*Math.exp(-t*(12+m*5))*0.045/(1+m*0.55);
+      }
+      d[i]=v;
+    }
+  }
+  return buf;
+}
+/* 明亮清脆的钢弦木吉他,像来音那种采样音色:拨片/指甲在靠琴桥
+   一侧拨弦,起音有亮边,泛音丰富,余音透亮地沉下去。
+   双偏振物理拨弦:一根弦两个振动方向衰减快慢不同,叠出双段衰减。
+   亮的关键在激励:初始弦形是尖角三角(只轻微磨角),再混入高通
+   噪声激励带出高次泛音;环路低通系数小,泛音留得住,不发闷。 */
+function pluckBuffer(midi,stringIdx,hard){
+  var key=midi+"_"+stringIdx+(hard?"_h":"_s");
+  if(pluckCache[key])return pluckCache[key];
+  var sr=audioCtx.sampleRate,freq=440*Math.pow(2,(midi-69)/12);
+  var wound=stringIdx>=2; /* 钢弦民谣琴 3-6 弦缠弦,只有 1/2 弦是裸钢丝 */
+  var fret=Math.max(0,midi-STRINGS[stringIdx].midi);
+  /* 余音时长:钢弦透亮绵长,但低音不再拖成轰鸣 */
+  var t60=Math.max(2.8,Math.min(5.4,5.8-(midi-40)*0.055-fret*0.03));
+  var dur=Math.min(4.2,t60*0.8+0.5),len=Math.floor(sr*dur);
+  var buf=audioCtx.createBuffer(1,len,sr),out=buf.getChannelData(0);
+  var seed=1234567+midi*131+stringIdx*17;
+  function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647*2-1;}
+  /* 环路低通系数 a 越小泛音留得越久、音色越亮:裸弦最亮,缠弦稍收 */
+  var pols=[
+    {det:1.0,   t60:t60,     mix:0.76,a:wound?0.26:0.18},
+    {det:1.0012,t60:t60*0.42,mix:0.24,a:wound?0.36:0.28}
+  ];
+  for(var pi=0;pi<pols.length;pi++){
+    var p=pols[pi];
+    var D=sr/(freq*p.det);
+    var delay=D-p.a/(1-p.a); /* 补偿环路低通的群延迟,音准精确 */
+    var dInt=Math.floor(delay),dFrac=delay-dInt;
+    var line=new Float32Array(len);
+    var excLen=Math.ceil(D)+2,pick=hard?(wound?0.11:0.09):(wound?0.17:0.15); /* 重拨更靠琴桥更亮,轻拨稍靠音孔更圆 */
+    var tri=new Float32Array(excLen),mean=0,j;
+    for(j=0;j<excLen;j++){
+      var x=j/D;
+      tri[j]=x<pick?x/pick:(1-x)/(1-pick);
+    }
+    /* 只把尖角轻微磨掉一点,保留拨弦的亮边和泛音 */
+    var smoothW=Math.max(1,Math.round(D*0.008)),tmp;
+    tmp=new Float32Array(excLen);
+    for(j=0;j<excLen;j++){
+      var sum=0,cnt=0;
+      for(var q=-smoothW;q<=smoothW;q++){
+        var idx=j+q;
+        if(idx>=0&&idx<excLen){sum+=tri[idx];cnt++;}
+      }
+      tmp[j]=sum/cnt;
+    }
+    tri=tmp;
+    for(j=0;j<excLen;j++)mean+=tri[j]/excLen;
+    /* 高通噪声激励:拨片刮过钢弦的亮边,带出整排高次泛音 */
+    var prevNoise=0,noiseAmt=(wound?0.48:0.60)*(hard?1.25:0.85);
+    for(j=0;j<excLen;j++){
+      var nz=rnd(),hp=nz-prevNoise;prevNoise=nz;
+      var edge=Math.sin(Math.PI*Math.min(1,j/D));
+      line[j]=((tri[j]-mean)*0.72+hp*noiseAmt)*(0.35+0.65*edge);
+    }
+    var w=2*Math.PI*freq*p.det/sr;
+    var hLP=(1-p.a)/Math.sqrt(1-2*p.a*Math.cos(w)+p.a*p.a);
+    var hInt=Math.sqrt(1-2*(1-dFrac)*dFrac*(1-Math.cos(w)));
+    var damp=Math.min(0.99995,Math.exp(-6.91/(freq*p.t60))/(hLP*hInt));
+    var yPrev=0;
+    for(var n=excLen;n<len;n++){
+      var delayed=line[n-dInt]*(1-dFrac)+line[n-dInt-1]*dFrac; /* 分数延迟 */
+      var y=(1-p.a)*delayed+p.a*yPrev; /* 一极低通:高泛音先走,音色由亮转暖 */
+      yPrev=y;
+      line[n]=damp*y;
+    }
+    for(var k=0;k<len;k++)out[k]+=line[k]*p.mix;
+  }
+  var peak=0.0001;
+  for(var q=0;q<len;q++)if(Math.abs(out[q])>peak)peak=Math.abs(out[q]);
+  /* 拨片碰弦的清脆咔哒:只有高频、只有十几毫秒,没有低频闷响 */
+  var clickLen=Math.floor(sr*0.012),prevClick=0;
+  for(var c=0;c<clickLen;c++){
+    var tt=c/sr,nz2=rnd(),hp2=nz2-prevClick;prevClick=nz2;
+    out[c]+=hp2*(wound?0.11:0.14)*Math.exp(-tt*260)*peak;
+  }
+  var gain=0.96/peak,fadeStart=len-Math.floor(sr*0.08);
+  for(var m2=0;m2<len;m2++){
+    var g=gain;
+    if(m2>fadeStart)g*=1-(m2-fadeStart)/(len-fadeStart);
+    out[m2]*=g;
+  }
+  pluckCache[key]=buf;
+  return buf;
+}
+var scheduledVoices=[];
+function fadeVoice(voice,at,tau){
+  try{
+    voice.gain.gain.cancelScheduledValues(at);
+    voice.gain.gain.setTargetAtTime(0,at,tau);
+    voice.src.stop(at+tau*7+0.05);
+  }catch(e){}
+}
+function stopAllVoices(){
+  if(!audioCtx)return;
+  var now=audioCtx.currentTime;
+  scheduledVoices.forEach(function(v){fadeVoice(v,now,0.04);});
+  scheduledVoices=[];activeVoices={};
+}
+/* 力度跟着乐句走:长音和句首重一点,八分音轻一点,再带一点随机,
+   不再每个音一个模子刻出来 */
+function accentVel(n){
+  var v=0.86;
+  if(n.dur>=1.5)v+=0.08;
+  if(n.dur<=0.5)v-=0.04;
+  if(built&&built.phrases[n.phrase]&&Math.abs(n.beat-built.phrases[n.phrase].startBeat)<0.001)v+=0.05;
+  v+=(Math.random()-0.5)*0.05;
+  return Math.max(0.72,Math.min(1,v));
+}
+function pluck(midi,velocity,stringIdx,durSec,when){
+  if(!soundOn||!ensureAudio())return;
+  var s=(stringIdx==null)?2:stringIdx;
+  var startAt=(when&&when>audioCtx.currentTime)?when:audioCtx.currentTime;
+  /* 同一根弦重拨:旧音快速让位,像真弦被重新拨动 */
+  var old=activeVoices[s];
+  if(old)fadeVoice(old,startAt,0.045);
+  var src=audioCtx.createBufferSource();src.buffer=pluckBuffer(midi,s,velocity>0.92);
+  /* 明亮清脆的走向:切掉次低频轰鸣,230Hz 附近挖一点闷感,
+     低通放到 8kHz 上下让泛音透出来,再给高频一点空气感。
+     绝不做低频托底,那正是听成贝斯的原因 */
+  var freq=440*Math.pow(2,(midi-69)/12);
+  var hpFilt=audioCtx.createBiquadFilter();hpFilt.type="highpass";
+  hpFilt.frequency.value=75;hpFilt.Q.value=0.7;
+  var mud=audioCtx.createBiquadFilter();mud.type="peaking";
+  mud.frequency.value=320;mud.Q.value=0.9;mud.gain.value=-2.0;
+  var filt=audioCtx.createBiquadFilter();filt.type="lowpass";filt.Q.value=0.4;
+  filt.frequency.value=Math.max(4200,Math.min(12500,
+    (s>=3?7800:9500)*(0.72+velocity*0.48)*Math.sqrt(freq/220)));
+  var air=audioCtx.createBiquadFilter();air.type="highshelf";
+  air.frequency.value=5000;air.gain.value=2.8;
+  var g=audioCtx.createGain();
+  g.gain.setValueAtTime(velocity*1.08,startAt);
+  g.gain.linearRampToValueAtTime(velocity*1.22,startAt+0.002); /* 拨片的脆起音 */
+  src.connect(hpFilt);hpFilt.connect(mud);mud.connect(filt);
+  filt.connect(air);air.connect(g);
+  if(audioCtx.createStereoPanner){
+    var pan=audioCtx.createStereoPanner();
+    pan.pan.value=(STRINGS[s].x-200)/400*0.55; /* 低音偏左高音偏右 */
+    g.connect(pan);pan.connect(masterGain);pan.connect(bodySend);
+  }else{
+    g.connect(masterGain);g.connect(bodySend);
+  }
+  if(durSec){
+    /* 音长按真指弹来:拨下去就自然衰减,绝不人为推响(吉他不会自己
+       变响,那正是之前长音听着不对的原因);短音也不在时值末尾一刀
+       切断,而是让余韵叠进下一个音,像手指没去捂弦。只在时值走完
+       后用较慢的松弦把尾巴收干净,胶囊尾巴过线=开始松弦。 */
+    var tau=Math.max(0.22,Math.min(0.45,durSec*0.4));
+    var relAt=startAt+Math.max(0.1,durSec-0.04);
+    g.gain.setTargetAtTime(0,relAt,tau);
+    try{src.stop(relAt+tau*7+0.05);}catch(e){}
+  }
+  src.start(startAt);
+  var voice={src:src,gain:g,startAt:startAt};
+  activeVoices[s]=voice;
+  scheduledVoices.push(voice);
+  if(scheduledVoices.length>40)scheduledVoices=scheduledVoices.filter(function(v){
+    return v.startAt>audioCtx.currentTime-6;
+  });
+  var delayMs=(startAt-audioCtx.currentTime)*1000;
+  if(delayMs>25)setTimeout(function(){vibrateString(s,velocity,midi);},delayMs);
+  else vibrateString(s,velocity,midi);
+}
+/* 提前把这首歌用到的音都合成好,演奏时不卡顿 */
+var prewarmTimer=null;
+function prewarmSong(){
+  if(!audioCtx||!built)return;
+  var seen={},queue=[];
+  built.notes.forEach(function(n){
+    var key=n.midi+"_"+n.string;
+    if(!seen[key]){seen[key]=1;queue.push([n.midi,n.string,false]);queue.push([n.midi,n.string,true]);}
+  });
+  STRINGS.forEach(function(str,s){
+    var key=str.midi+"_"+s;
+    if(!seen[key]){seen[key]=1;queue.push([str.midi,s,false]);queue.push([str.midi,s,true]);}
+  });
+  clearTimeout(prewarmTimer);
+  (function step(){
+    var count=0;
+    while(queue.length&&count<2){var it=queue.shift();pluckBuffer(it[0],it[1],it[2]);count++;}
+    if(queue.length)prewarmTimer=setTimeout(step,30);
+  })();
+}
+function tick(high){
+  if(!soundOn||!ensureAudio())return;
+  var t=audioCtx.currentTime,osc=audioCtx.createOscillator(),g=audioCtx.createGain();
+  osc.frequency.value=high?1560:1040;osc.type="sine";
+  g.gain.setValueAtTime(0.10,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.07);
+  osc.connect(g);g.connect(masterGain);osc.start(t);osc.stop(t+0.08);
+}
+
+/* ================= 伴奏音乐 =================
+   每首歌一条和弦进行,每小节(4拍)换一个和弦:小节头低音根音,
+   第3拍五音,中间分解和弦轻轻垫着,反拍一点沙锤。
+   全部走独立振荡器,不占琴弦声部,不会把主旋律的音掐掉;
+   音量压得很低,主旋律始终在前面。 */
+var accompOn=true,accompStep=null,noiseBuf=null;
+function accompChords(){
+  if(currentSong&&currentSong.chords)return currentSong.chords;
+  var b=(currentSong&&currentSong.base)||55;
+  return [[b-12,0],[b-5,0],[b-3,1],[b-7,0]]; /* 导入的歌:I V vi IV */
+}
+function accompNote(midi,vel,when,dur,isBass){
+  if(!soundOn||!audioCtx)return;
+  var freq=440*Math.pow(2,(midi-69)/12);
+  var osc=audioCtx.createOscillator();osc.type=isBass?"sine":"triangle";
+  osc.frequency.value=freq;
+  var osc2=audioCtx.createOscillator();osc2.type="sine";
+  osc2.frequency.value=freq*2;
+  var g2=audioCtx.createGain();g2.gain.value=isBass?0.25:0.35;
+  var filt=audioCtx.createBiquadFilter();filt.type="lowpass";filt.Q.value=0.4;
+  filt.frequency.value=isBass?700:2200;
+  var g=audioCtx.createGain();
+  g.gain.setValueAtTime(0,when);
+  g.gain.linearRampToValueAtTime(vel,when+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0008,when+dur);
+  osc.connect(filt);osc2.connect(g2);g2.connect(filt);
+  filt.connect(g);g.connect(masterGain);g.connect(bodySend);
+  osc.start(when);osc2.start(when);
+  osc.stop(when+dur+0.05);osc2.stop(when+dur+0.05);
+}
+function accompShaker(when,vel){
+  if(!soundOn||!audioCtx)return;
+  if(!noiseBuf){
+    noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*0.08,audioCtx.sampleRate);
+    var d=noiseBuf.getChannelData(0);
+    for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  var src=audioCtx.createBufferSource();src.buffer=noiseBuf;
+  var hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.value=6500;
+  var g=audioCtx.createGain();
+  g.gain.setValueAtTime(vel,when);
+  g.gain.exponentialRampToValueAtTime(0.0005,when+0.055);
+  src.connect(hp);hp.connect(g);g.connect(masterGain);
+  src.start(when);src.stop(when+0.08);
+}
+/* 按八分音符步进提前排伴奏,和演示模式一样进音频时钟,不受帧率影响 */
+function scheduleAccomp(){
+  if(!accompOn||!soundOn||!audioCtx||mode==="free"||!built)return;
+  if(playhead<-0.001)return;
+  var spb=secPerBeat(),prog=accompChords();
+  if(accompStep==null)accompStep=Math.max(0,Math.ceil(playhead*2));
+  var horizon=playhead+0.20/spb;
+  while(accompStep/2<=horizon&&accompStep/2<=built.totalBeats){
+    var beat=accompStep/2;
+    var when=audioCtx.currentTime+Math.max(0,(beat-playhead)*spb);
+    var bar=Math.floor(beat/4),stepInBar=accompStep%8;
+    var chord=prog[((bar%prog.length)+prog.length)%prog.length];
+    var root=chord[0];
+    while(root<40)root+=12;
+    while(root>50)root-=12;
+    var iv=chord[1]?[0,3,7,12]:[0,4,7,12];
+    if(stepInBar===0)accompNote(root,0.20,when,spb*1.9,true);
+    if(stepInBar===4)accompNote(root+7,0.11,when,spb*1.4,true);
+    var arpSteps={0:0,2:2,4:1,6:2};
+    if(stepInBar in arpSteps){
+      accompNote(root+12+iv[arpSteps[stepInBar]],stepInBar===0?0.055:0.075,when,spb*0.95,false);
+    }
+    if(stepInBar===2||stepInBar===6)accompShaker(when,0.016);
+    if(stepInBar===3||stepInBar===7)accompShaker(when,0.010);
+    accompStep++;
+  }
+}
+
+/* ================= 画吉他 ================= */
+var $=function(id){return document.getElementById(id);};
+var stageEl=$("stage");
+var SVGNS="http://www.w3.org/2000/svg";
+function svgEl(tag,attrs,parent){
+  var el=document.createElementNS(SVGNS,tag);
+  for(var k in attrs)el.setAttribute(k,attrs[k]);
+  if(parent)parent.appendChild(el);
+  return el;
+}
+var seed=7;
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+(function drawWood(){
+  var body=$("bodyGrain"),neck=$("neckGrain"),i,x,wob,d;
+  for(i=0;i<52;i++){ /* 云杉面板竖木纹 */
+    x=6+i*7.6+rnd()*4;wob=2+rnd()*5;
+    d="M"+x+",300 C"+(x+wob)+",460 "+(x-wob)+",620 "+(x+wob*0.6)+",832";
+    svgEl("path",{d:d,fill:"none",
+      stroke:rnd()>0.5?"rgba(96,54,16,.20)":"rgba(255,222,168,.14)",
+      "stroke-width":(0.7+rnd()*1.5).toFixed(2)},body);
+  }
+  for(i=0;i<30;i++){ /* 玫瑰木指板纹 */
+    x=74+i*8.6+rnd()*3;wob=1+rnd()*2.5;
+    d="M"+x+",-6 C"+(x+wob)+",160 "+(x-wob)+",340 "+(x+wob*0.5)+",506";
+    svgEl("path",{d:d,fill:"none",
+      stroke:rnd()>0.45?"rgba(0,0,0,.28)":"rgba(190,130,75,.13)",
+      "stroke-width":(0.7+rnd()*1.4).toFixed(2)},neck);
+  }
+})();
+var stringLabelEls=[];
+(function drawFrets(){
+  var layer=$("fretLayer"),inlays=$("inlayLayer"),labels=$("labelLayer"),pins=$("pinLayer");
+  /* 琴枕(空弦) */
+  svgEl("rect",{x:68,y:NUT_Y-4,width:264,height:7,rx:2,fill:"#f3ead2",
+    stroke:"rgba(0,0,0,.35)","stroke-width":0.8},layer);
+  for(var f=1;f<=11;f++){
+    var y=fretWireY(f);
+    svgEl("rect",{x:67,y:y-2.2,width:266,height:4.4,rx:2,fill:"url(#fretMetal)",
+      stroke:"rgba(0,0,0,.45)","stroke-width":0.6},layer);
+    if(f<=10){
+      var t=svgEl("text",{x:60,y:fretCenterY(f)+4,"text-anchor":"end",
+        "font-size":11,fill:"rgba(240,225,195,.62)","font-weight":600},labels);
+      t.textContent=f;
+    }
+  }
+  [3,5,7,9].forEach(function(f){
+    svgEl("circle",{cx:200,cy:fretCenterY(f),r:7.5,fill:"#efe3c2",opacity:0.88},inlays);
+    svgEl("circle",{cx:197.5,cy:fretCenterY(f)-2.5,r:2.4,fill:"#fffaf0",opacity:0.9},inlays);
+  });
+  STRINGS.forEach(function(str,si){
+    svgEl("circle",{cx:str.x,cy:706,r:4.6,fill:"#efe3c2",stroke:"rgba(0,0,0,.4)"},pins);
+    svgEl("circle",{cx:str.x,cy:706,r:1.7,fill:"#4a2c14"},pins);
+    /* 琴桥上方标出每根弦的弦号和空弦音:左粗右细,6弦E到1弦E */
+    var lt=svgEl("text",{x:str.x,y:672,"text-anchor":"middle","font-size":12.5,
+      fill:"rgba(255,243,214,.82)","font-weight":700,
+      style:"text-shadow:0 1px 2px rgba(0,0,0,.6)"},labels);
+    lt.textContent=str.n+"·"+str.name;
+    stringLabelEls[si]=lt;
+  });
+  var openT=svgEl("text",{x:60,y:NUT_Y-13,"text-anchor":"end","font-size":11,
+    fill:"rgba(190,242,100,.9)","font-weight":700},labels);
+  openT.textContent="空弦";
+})();
+
+/* 琴弦:可振动的路径 */
+var stringPaths=[],stringShadows=[],vibrations=[null,null,null,null,null,null];
+(function drawStrings(){
+  var layer=$("stringLayer"),shadow=$("stringShadowLayer");
+  STRINGS.forEach(function(str,s){
+    stringShadows[s]=svgEl("path",{fill:"none",stroke:"rgba(0,0,0,.38)",
+      "stroke-width":str.w+0.7,"stroke-linecap":"round"},shadow);
+    stringPaths[s]=svgEl("path",{fill:"none",stroke:str.color,
+      "stroke-width":str.w,"stroke-linecap":"round"},layer);
+    setStringPath(s,0,0);
+  });
+})();
+function setStringPath(s,amp,phase){
+  var x=STRINGS[s].x,y0=-4,y1=706,seg=26,d="",ds="";
+  for(var i=0;i<=seg;i++){
+    var t=i/seg,y=y0+(y1-y0)*t;
+    var disp=amp*(Math.sin(Math.PI*t)*Math.cos(phase)
+      +0.32*Math.sin(2*Math.PI*t)*Math.cos(2*phase+0.6));
+    d+=(i===0?"M":"L")+(x+disp).toFixed(1)+","+y.toFixed(1)+" ";
+    ds+=(i===0?"M":"L")+(x+disp+1.6).toFixed(1)+","+(y+1.2).toFixed(1)+" ";
+  }
+  stringPaths[s].setAttribute("d",d);
+  stringShadows[s].setAttribute("d",ds);
+}
+var vibRaf=null;
+function vibrateString(s,velocity,midi){
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  vibrations[s]={
+    start:performance.now(),
+    amp:(reduce?1.2:2.2+velocity*3.4)*(s>=3?1.25:0.9),
+    freq:11+Math.max(0,(midi-40))*0.32
+  };
+  if(!vibRaf)vibRaf=requestAnimationFrame(vibLoop);
+}
+function vibLoop(now){
+  vibRaf=null;
+  var any=false;
+  for(var s=0;s<6;s++){
+    var v=vibrations[s];
+    if(!v)continue;
+    var t=(now-v.start)/1000;
+    var amp=v.amp*Math.exp(-t*2.6);
+    if(amp<0.05){vibrations[s]=null;setStringPath(s,0,0);continue;}
+    any=true;
+    setStringPath(s,amp,2*Math.PI*v.freq*t);
+  }
+  if(any)vibRaf=requestAnimationFrame(vibLoop);
+}
+
+/* 指板点击格 */
+var cellMap={};
+(function buildCells(){
+  var wrap=$("cells");
+  STRINGS.forEach(function(str,s){
+    for(var f=0;f<FRETS;f++){
+      var cell=document.createElement("button");
+      cell.type="button";cell.className="cell";
+      var top=f===0?NUT_Y-34:fretWireY(f-1);
+      var bottom=f===0?NUT_Y+2:fretWireY(f);
+      cell.style.left=((str.x-22.5)/400*100)+"%";
+      cell.style.width=(45/400*100)+"%";
+      cell.style.top=(top/800*100)+"%";
+      cell.style.height=((bottom-top)/800*100)+"%";
+      cell.setAttribute("aria-label",str.n+"弦"+(f===0?"空弦":f+"品")+" "+midiName(str.midi+f));
+      (function(s2,f2){
+        cell.addEventListener("pointerdown",function(ev){ev.preventDefault();tapCell(s2,f2,ev.pointerId);});
+      })(s,f);
+      wrap.appendChild(cell);
+      cellMap[s+"_"+f]=cell;
+    }
+  });
+})();
+function cellEl(s,f){return cellMap[s+"_"+f];}
+function flashCell(s,f,cls){
+  var cell=cellEl(s,f);if(!cell)return;
+  cell.classList.add(cls||"flash");
+  setTimeout(function(){cell.classList.remove(cls||"flash");},220);
+}
+
+/* ================= 游戏状态 ================= */
+var LEAD_IN=3,JUDGE_FRAC=0.626,PERFECT_SEC=0.09,GOOD_SEC=0.19;
+var currentSong=SONGS[0],built=null,mode="rhythm",state="idle";
+var bpm=currentSong.bpm,playhead=-LEAD_IN,lastTs=null,rafId=null;
+var score=0,combo=0,maxCombo=0,perfectCount=0,goodCount=0,missCount=0,wrongCount=0;
+var lastTickBeat=-999,waitingSince=null,lastPhraseShown=-1,lastLyricIdx=-2,lastBeatShown=-999;
+var earlyCount=0,lateCount=0,pendingHold=null,loopCounts={},geomCache=null,lastTargetKey="";
+var beatGridEls=[],ringEls=[];
+
+function secPerBeat(){return 60/bpm;}
+function nextNotes(count){
+  var out=[];
+  for(var i=0;i<built.notes.length&&out.length<count;i++){
+    if(!built.notes[i].hit&&!built.notes[i].missed)out.push(built.notes[i]);
+  }
+  return out;
+}
+function nextNote(){var n=nextNotes(1);return n.length?n[0]:null;}
+function resetStats(){
+  score=0;combo=0;maxCombo=0;perfectCount=0;goodCount=0;missCount=0;wrongCount=0;
+  earlyCount=0;lateCount=0;pendingHold=null;loopCounts={};
+  waitingSince=null;lastTickBeat=-999;lastPhraseShown=-1;lastLyricIdx=-2;lastBeatShown=-999;
+  built.notes.forEach(function(n){n.hit=false;n.missed=false;n.autoPlayed=false;n.scheduled=false;});
+  updateHUD();
+}
+function loadSong(song,autoplay){
+  stopAllVoices();accompStep=null;
+  if(mode!=="free")leaveFreeUI();
+  currentSong=song;built=buildSong(song);bpm=song.bpm;
+  $("songTitle").textContent=song.title;
+  $("songMeta").textContent=song.artist+" · "+song.key+" · "+built.notes.length+" 个音";
+  $("startTitle").textContent=song.title;
+  $("tempoRange").value=bpm;$("tempoVal").textContent=bpm+" BPM";
+  resetStats();
+  $("flowLayer").innerHTML="";beatGridEls=[];
+  built.notes.forEach(function(n){n.el=null;});
+  state="idle";playhead=-LEAD_IN;
+  $("startCard").classList.remove("hidden");
+  $("playBtn").textContent="▶ 开始";
+  renderFrame();updateNextHint();updateLyric(true);
+  prewarmSong();
+  if(autoplay)startPlay();
+}
+
+/* ================= 流动音符渲染(来音式) =================
+   恒定流速:每拍固定像素。音符头到达判定线的时刻 = 它的起音拍;
+   胶囊长度 = 时值(拍) x 每拍像素,尾巴过线时刻 = 起音+时值。
+   所以间距和长短都和谱面时值严格成比例,不会对不上。 */
+function flowGeom(){
+  if(geomCache)return geomCache;
+  var rect=stageEl.getBoundingClientRect();
+  geomCache={rect:rect,judgeY:rect.height*JUDGE_FRAC,pxPerBeat:rect.height*0.145,
+    dotD:Math.max(36,Math.min(46,rect.width*0.115))};
+  return geomCache;
+}
+function ensureRings(){
+  if(ringEls.length)return;
+  var wrap=$("judgeRings");
+  STRINGS.forEach(function(str){
+    var r=document.createElement("div");r.className="judge-ring";r.textContent=str.n;
+    wrap.appendChild(r);ringEls.push(r);
+  });
+}
+function renderFrame(){
+  if(!built)return;
+  ensureRings();
+  var g=flowGeom(),layer=$("flowLayer");
+  var lookBeats=g.judgeY/g.pxPerBeat+1;
+  /* 流动的拍线/小节线,和音符同一流速 */
+  var firstBeat=Math.ceil(playhead-1.5),gi=0;
+  for(var b=firstBeat;b<=playhead+lookBeats;b++){
+    var y=g.judgeY-(b-playhead)*g.pxPerBeat;
+    if(y<-4||y>g.rect.height)continue;
+    var el=beatGridEls[gi];
+    if(!el){el=document.createElement("div");layer.appendChild(el);beatGridEls[gi]=el;}
+    el.className="beat-grid"+(((b%4)+4)%4===0?" bar":"");
+    el.style.display="block";
+    el.style.transform="translateY("+y+"px)";
+    el.style.top="0";
+    gi++;
+  }
+  for(var k=gi;k<beatGridEls.length;k++)beatGridEls[k].style.display="none";
+  /* 音符胶囊 */
+  var nxt=nextNote();
+  built.notes.forEach(function(n){
+    var ahead=n.beat-playhead;
+    var tailAhead=ahead+n.dur;
+    var visible=ahead<=lookBeats&&tailAhead>=-1.6&&(state!=="finished");
+    if(!visible){if(n.el)n.el.style.display="none";return;}
+    if(!n.el){
+      n.el=document.createElement("div");
+      n.el.className="flow-note";
+      n.el.innerHTML='<span class="tail-dot"></span><span class="head"></span>';
+      n.headEl=n.el.querySelector(".head");
+      n.headEl.textContent=n.fret===0?"空":String(n.fret);
+      layer.appendChild(n.el);
+    }
+    var headY=g.judgeY-ahead*g.pxPerBeat;
+    /* 头点中心正好压在起音位置,胶囊顶端正好在时值末尾:
+       头到线=起音,尾到线=松弦,长度和时值严格成比例 */
+    var h=n.dur*g.pxPerBeat+g.dotD/2;
+    n.headEl.style.bottom=(g.dotD/2-10.5)+"px";
+    var cx=STRINGS[n.string].x/400*g.rect.width;
+    n.el.style.display="block";
+    n.el.style.width=g.dotD+"px";
+    n.el.style.height=h+"px";
+    n.el.style.transform="translate("+(cx-g.dotD/2)+"px,"+(headY+g.dotD/2-h)+"px)";
+    var due=state==="playing"&&n===nxt&&Math.abs(ahead)*secPerBeat()<=GOOD_SEC;
+    var holding=pendingHold&&pendingHold.note===n&&!pendingHold.released;
+    n.el.className="flow-note"+(n.hit?" hit":n.missed?" missed":holding?" holding":due?" due":"");
+    n.el.style.opacity=n.hit||n.missed?"":String(Math.max(0.35,Math.min(1,1.15-ahead/lookBeats)));
+  });
+  /* 判定线上的六个弦位圈 */
+  STRINGS.forEach(function(str,s){
+    var r=ringEls[s],d=g.dotD+2;
+    r.style.width=d+"px";r.style.height=d+"px";
+    r.style.left=(str.x/400*g.rect.width)+"px";
+    r.style.top=g.judgeY+"px";
+    var due=nxt&&nxt.string===s&&state==="playing"&&Math.abs(nxt.beat-playhead)*secPerBeat()<=GOOD_SEC;
+    r.classList.toggle("due",!!due);
+  });
+  /* 指板上标出下一个音该按哪格,到线时整格发亮 */
+  var targetKey=(nxt&&state!=="finished"&&mode!=="free")?nxt.string+"_"+nxt.fret:"";
+  if(targetKey!==lastTargetKey){
+    document.querySelectorAll(".cell.target,.cell.due").forEach(function(c){
+      c.classList.remove("target");c.classList.remove("due");
+    });
+    lastTargetKey=targetKey;
+    if(nxt&&targetKey){var tc=cellEl(nxt.string,nxt.fret);if(tc)tc.classList.add("target");}
+  }
+  if(nxt&&targetKey){
+    var dc=cellEl(nxt.string,nxt.fret);
+    if(dc)dc.classList.toggle("due",state==="playing"&&Math.abs(nxt.beat-playhead)*secPerBeat()<=GOOD_SEC);
+  }
+  var pct=Math.max(0,Math.min(100,playhead/built.totalBeats*100));
+  $("progressBar").style.width=pct+"%";
+  var judged=perfectCount+goodCount+missCount;
+  $("progText").textContent=judged+"/"+built.notes.length;
+}
+function updateHUD(){
+  $("scoreVal").textContent=score;
+  $("comboVal").textContent=combo;
+  var judged=perfectCount+goodCount+missCount;
+  $("accVal").textContent=judged?Math.round((perfectCount+goodCount)/judged*100)+"%":"—";
+}
+function durLabel(d){
+  if(d>=3.5)return "长音 "+d+" 拍";
+  if(d>=1.5)return "长音 "+d+" 拍";
+  if(d===1)return "1 拍";
+  if(d===0.5)return "半拍";
+  return d+" 拍";
+}
+function updateNextHint(){
+  var n=nextNote();
+  if(!n){$("nextHint").textContent="下一音 —";return;}
+  $("nextHint").textContent="下一音 "+STRINGS[n.string].n+"弦"+(n.fret===0?"空弦":n.fret+"品")
+    +" · "+n.label+" "+DEGREE_NAME[n.degree]+" "+midiName(n.midi)
+    +" · "+durLabel(n.dur)+(n.lyric?" · "+n.lyric:"");
+}
+function updateLyric(force){
+  if(!built)return;
+  var idx=0;
+  for(var i=0;i<built.phrases.length;i++)if(playhead>=built.phrases[i].startBeat)idx=i;
+  var curNote=null;
+  for(var j=0;j<built.notes.length;j++){
+    if(built.notes[j].beat<=playhead+0.001)curNote=built.notes[j];else break;
+  }
+  var curIdx=curNote?built.notes.indexOf(curNote):-1;
+  if(!force&&idx===lastPhraseShown&&curIdx===lastLyricIdx)return;
+  lastPhraseShown=idx;lastLyricIdx=curIdx;
+  var ph=built.phrases[idx];
+  $("lyricLine").classList.toggle("long",!!(ph&&ph.lyric&&ph.lyric.length>18));
+  if(!ph||!ph.lyric){$("lyricLine").textContent="♪ ♪ ♪";return;}
+  var html="";
+  built.notes.forEach(function(n){
+    if(n.phrase!==idx||!n.lyric)return;
+    var cls=n.beat<playhead-0.001?"done":(curNote===n?"cur":"");
+    html+='<span class="'+cls+'">'+n.lyric+"</span>";
+  });
+  $("lyricLine").innerHTML=html||ph.lyric;
+}
+function showJudge(text,bad){
+  var j=$("judge");j.textContent=text;
+  j.style.fontSize=text.length>12?"21px":text.length>8?"26px":"32px";
+  j.classList.toggle("bad",!!bad);
+  j.classList.remove("pop");void j.offsetWidth;j.classList.add("pop");
+}
+function burstAt(s,f){
+  var rect=stageEl.getBoundingClientRect();
+  var cx=STRINGS[s].x/400*rect.width,cy=rect.height*JUDGE_FRAC;
+  var ring=document.createElement("div");
+  ring.className="burst";ring.style.left=cx+"px";ring.style.top=cy+"px";
+  ring.style.width="56px";ring.style.height="56px";
+  stageEl.appendChild(ring);setTimeout(function(){ring.remove();},520);
+  for(var i=0;i<9;i++){
+    var p=document.createElement("div");p.className="particle";
+    var ang=Math.PI*2*i/9,dist=36+Math.random()*28;
+    p.style.left=cx+"px";p.style.top=cy+"px";p.style.background="#bef264";
+    p.style.setProperty("--dx",Math.cos(ang)*dist+"px");
+    p.style.setProperty("--dy",Math.sin(ang)*dist+"px");
+    stageEl.appendChild(p);
+    (function(el){setTimeout(function(){el.remove();},580);})(p);
+  }
+}
+
+/* ================= 演奏逻辑 ================= */
+function startPlay(){
+  ensureAudio();prewarmSong();
+  if(state==="finished"||state==="idle"){resetStats();playhead=-LEAD_IN;accompStep=null;}
+  state="playing";lastTs=null;
+  $("startCard").classList.add("hidden");
+  $("finishModal").classList.add("hidden");
+  $("playBtn").textContent="⏸ 暂停";
+  if(!rafId)rafId=requestAnimationFrame(loop);
+  updateNextHint();renderFrame();
+}
+function pausePlay(){
+  if(state!=="playing")return;
+  state="paused";$("playBtn").textContent="▶ 继续";
+  stopAllVoices();accompStep=null;
+  built.notes.forEach(function(n){if(n.scheduled&&n.beat>playhead+0.001)n.scheduled=false;});
+  renderFrame();
+}
+/* 演示模式提前 0.16 秒把音排进音频时钟,起音精确落在拍子上,
+   不受画面帧率影响;画面判定仍在音符头到线时触发 */
+function scheduleDemo(){
+  if(mode!=="demo"||!audioCtx||!soundOn)return;
+  var horizon=playhead+0.16/secPerBeat();
+  built.notes.forEach(function(n){
+    if(!n.scheduled&&n.beat<=horizon&&n.beat>=playhead-0.5){
+      n.scheduled=true;
+      var when=audioCtx.currentTime+Math.max(0,(n.beat-playhead)*secPerBeat());
+      pluck(n.midi,accentVel(n),n.string,n.dur*secPerBeat(),when);
+    }
+  });
+}
+function finishPlay(){
+  state="finished";$("playBtn").textContent="▶ 再来一次";
+  var judged=perfectCount+goodCount+missCount;
+  $("finishTitle").textContent=mode==="demo"?"演示完了":"弹完了";
+  $("finishSub").textContent=currentSong.title+" · "+(mode==="follow"?"跟弹":mode==="rhythm"?"节奏":"演示")+"模式";
+  $("finScore").textContent=score;
+  $("finAcc").textContent=judged?Math.round((perfectCount+goodCount)/judged*100)+"%":"—";
+  $("finCombo").textContent=maxCombo;
+  $("finCounts").textContent=perfectCount+" / "+goodCount+" / "+missCount;
+  var acc=judged?(perfectCount+goodCount)/judged:0;
+  $("finGrade").textContent=mode==="demo"?"♪":acc>=0.95?"S":acc>=0.85?"A":acc>=0.7?"B":acc>=0.5?"C":"D";
+  $("finAdvice").textContent=mode==="demo"?"看清指法后,切到跟弹自己来一遍":
+    earlyCount>lateCount+2?"总是抢拍,等绿点压到判定线再拨":
+    lateCount>earlyCount+2?"总是慢半拍,绿点快到线时就准备拨":
+    missCount>Math.max(3,built.notes.length*0.2)?"错过的有点多,试试跟弹模式或把速度调慢":
+    acc>=0.9?"很稳,可以把速度往上推一点了":"节奏不错,再来一次冲更高连击";
+  $("finishModal").classList.remove("hidden");
+  renderFrame();
+}
+function loop(ts){
+  rafId=null;
+  if(state!=="playing")return;
+  if(lastTs==null)lastTs=ts;
+  var dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+  var advance=dt/secPerBeat();
+  var nxt=nextNote();
+  if(mode==="follow"&&nxt&&playhead+advance>=nxt.beat&&playhead<nxt.beat+0.0001){
+    if(playhead<nxt.beat)playhead=nxt.beat;
+    if(waitingSince==null)waitingSince=performance.now();
+  }else{
+    playhead+=advance;
+    if(mode!=="follow")waitingSince=null;
+  }
+  if(playhead<0){
+    var beatInt=Math.ceil(playhead);
+    if(beatInt!==lastTickBeat&&beatInt>=-LEAD_IN){
+      lastTickBeat=beatInt;tick(beatInt===0);
+      if(beatInt<0)showJudge(String(-beatInt));
+    }
+  }
+  var beatNow=Math.floor(playhead);
+  if(beatNow!==lastBeatShown){
+    lastBeatShown=beatNow;
+    var bl=$("beatLine");bl.classList.add("on");
+    setTimeout(function(){bl.classList.remove("on");},130);
+    if(metronomeOn&&playhead>=0&&playhead<=built.totalBeats)tick(((beatNow%4)+4)%4===0);
+  }
+  if(pendingHold&&playhead>=pendingHold.note.beat+pendingHold.note.dur-0.12){
+    if(!pendingHold.released||pendingHold.releasedBeat>=pendingHold.note.beat+pendingHold.note.dur-0.12){
+      score+=10;showJudge("长音稳住 +10");burstAt(pendingHold.note.string,pendingHold.note.fret);updateHUD();
+    }
+    pendingHold=null;
+  }
+  if(loopPhraseOn&&mode!=="demo"&&playhead>=0){
+    for(var pi=0;pi<built.phrases.length;pi++){
+      var ph=built.phrases[pi];
+      if(playhead>ph.endBeat+0.25&&(loopCounts[pi]||0)<3){
+        loopCounts[pi]=(loopCounts[pi]||0)+1;
+        built.notes.forEach(function(n){
+          if(n.phrase===pi){n.hit=false;n.missed=false;n.autoPlayed=false;n.scheduled=false;}
+        });
+        playhead=ph.startBeat-1;waitingSince=null;pendingHold=null;accompStep=null;
+        showJudge("再练这一句 "+loopCounts[pi]+"/3");
+        updateNextHint();
+        break;
+      }
+      if(playhead<=ph.endBeat+0.25)break;
+    }
+  }
+  if(mode==="demo"){
+    scheduleDemo();
+    built.notes.forEach(function(n){
+      if(!n.autoPlayed&&playhead>=n.beat){
+        n.autoPlayed=true;n.hit=true;
+        if(!n.scheduled)pluck(n.midi,accentVel(n),n.string,n.dur*secPerBeat());
+        burstAt(n.string,n.fret);
+        combo++;if(combo>maxCombo)maxCombo=combo;
+        goodCount++;score+=10;showJudge("Good +10");
+        updateHUD();updateNextHint();
+      }
+    });
+  }
+  if(mode==="rhythm"){
+    var missBeats=GOOD_SEC/secPerBeat();
+    built.notes.forEach(function(n){
+      if(!n.hit&&!n.missed&&playhead>n.beat+missBeats){
+        n.missed=true;missCount++;combo=0;showJudge("Miss · 是"+STRINGS[n.string].n+"弦"+(n.fret===0?"空弦":n.fret+"品"),true);
+        updateHUD();updateNextHint();
+      }
+    });
+  }
+  scheduleAccomp();
+  renderFrame();updateLyric(false);
+  if(playhead>built.totalBeats+1.5){finishPlay();return;}
+  rafId=requestAnimationFrame(loop);
+}
+
+/* 判定:音符头到判定线时拨对那根弦。窗口按秒算,和流速/速度对齐:
+   Perfect ±0.09s,Good ±0.19s,过了就 Miss。 */
+function attemptHitString(s){
+  if(state!=="playing"||mode==="demo")return false;
+  var spb=secPerBeat(),best=null,bestDiffSec=Infinity;
+  built.notes.forEach(function(n){
+    if(n.hit||n.missed||n.string!==s)return;
+    var d=Math.abs(n.beat-playhead)*spb;
+    if(d<bestDiffSec){bestDiffSec=d;best=n;}
+  });
+  if(best&&bestDiffSec<=GOOD_SEC){
+    best.hit=true;
+    var signedDiff=(playhead-best.beat)*spb;
+    if(signedDiff<-0.045)earlyCount++;else if(signedDiff>0.045)lateCount++;
+    if(best.dur>=1.5)pendingHold={note:best,released:false,releasedBeat:0};
+    var remain=Math.max(0.16,(best.beat+best.dur-playhead)*spb);
+    pluck(best.midi,accentVel(best)+(bestDiffSec<=PERFECT_SEC?0.04:0),s,remain);
+    var isPerfect=bestDiffSec<=PERFECT_SEC;
+    if(mode==="follow"&&waitingSince&&(performance.now()-waitingSince)/1000>=0.9)isPerfect=false;
+    if(isPerfect){perfectCount++;score+=20;showJudge("Perfect +20");}
+    else{goodCount++;score+=10;
+      showJudge("Good +10"+(signedDiff<-0.045?" · 稍早":signedDiff>0.045?" · 稍晚":""));}
+    combo++;if(combo>maxCombo)maxCombo=combo;
+    if(combo>0&&combo%10===0){score+=50;showJudge("连击 "+combo+" +50");}
+    waitingSince=null;
+    burstAt(s,best.fret);flashCell(s,best.fret,"hit-ok");
+    updateHUD();updateNextHint();renderFrame();
+    return true;
+  }
+  /* 有音正在判定线上却拨错弦:断连击 */
+  var nxt=nextNote();
+  if(nxt&&nxt.string!==s&&Math.abs(nxt.beat-playhead)*spb<=GOOD_SEC){
+    wrongCount++;combo=0;updateHUD();
+    showJudge("拨错弦了,是"+STRINGS[nxt.string].n+"弦",true);
+  }else if(best&&best.beat>playhead){
+    showJudge("太早了,等绿点到线",true);
+  }
+  return false;
+}
+function tapCell(s,f,pointerId){
+  ensureAudio();
+  if(mode==="free"){
+    setHeld(s,f);
+    if(pointerId!=null)cellPointers[pointerId]={s:s,f:f,lastAt:performance.now()};
+    pluck(heldMidi(s),0.98,s);
+    flashCell(s,f,"flash");
+    burstAt(s,f);
+    updateFreeUI(STRINGS[s].n+"弦"+(f===0?"空弦":f+"品")+" · "+midiName(heldMidi(s))
+      +" · 按住别松,再横扫音孔可扫和弦");
+    return;
+  }
+  if(state==="playing"&&mode!=="demo"){
+    if(attemptHitString(s))return;
+    pluck(STRINGS[s].midi+f,0.55,s,0.3);
+    flashCell(s,f,"wrong");
+    return;
+  }
+  pluck(STRINGS[s].midi+f,0.9,s);flashCell(s,f,"flash");
+  if(state!=="playing"){
+    $("nextHint").textContent=STRINGS[s].n+"弦"+(f===0?"空弦":f+"品")+" · "+midiName(STRINGS[s].midi+f);
+  }
+}
+
+/* ================= 自由弹奏:没有曲谱,随便弹 =================
+   点品即发声并按住那根弦;多指同时按住不同弦,再用另一根手指
+   在音孔处横扫,就是扫和弦。按住的品位会留着,点空弦格或
+   「空弦」松开。拖着手指在指板上滑,是滑音/刮奏。 */
+var heldFret=[0,0,0,0,0,0],mutedString=[false,false,false,false,false,false];
+var strumDirection=1;
+/* 指法按 6弦→1弦 写,-1 = 不弹这根弦 */
+var CHORDS=[
+  {name:"空弦",sub:"松开",frets:[0,0,0,0,0,0]},
+  {name:"Em",sub:"022000",frets:[0,2,2,0,0,0]},
+  {name:"G",sub:"320003",frets:[3,2,0,0,0,3]},
+  {name:"C",sub:"x32010",frets:[-1,3,2,0,1,0]},
+  {name:"D",sub:"xx0232",frets:[-1,-1,0,2,3,2]},
+  {name:"Am",sub:"x02210",frets:[-1,0,2,2,1,0]},
+  {name:"F",sub:"133211",frets:[1,3,3,2,1,1]},
+  {name:"Dm",sub:"xx0231",frets:[-1,-1,0,2,3,1]},
+  {name:"E",sub:"022100",frets:[0,2,2,1,0,0]},
+  {name:"A",sub:"x02220",frets:[-1,0,2,2,2,0]},
+  {name:"Bm",sub:"x24432",frets:[-1,2,4,4,3,2]}
+];
+function heldMidi(s){return STRINGS[s].midi+heldFret[s];}
+function refreshHeldCells(){
+  STRINGS.forEach(function(str,s){
+    for(var f=0;f<FRETS;f++){
+      var cell=cellEl(s,f);if(!cell)continue;
+      cell.classList.toggle("held",mode==="free"&&!mutedString[s]&&heldFret[s]===f&&f>0);
+      cell.classList.toggle("muted",mode==="free"&&mutedString[s]&&f===0);
+    }
+    if(stringLabelEls[s]){
+      stringLabelEls[s].textContent=mode==="free"
+        ?(mutedString[s]?str.n+"·×":str.n+"·"+midiName(heldMidi(s)))
+        :str.n+"·"+str.name;
+    }
+  });
+}
+function recognizeChord(){
+  var pcs={},notes=[];
+  STRINGS.forEach(function(str,s){
+    if(mutedString[s])return;
+    var pc=((heldMidi(s)%12)+12)%12;
+    if(!pcs[pc]){pcs[pc]=1;notes.push(NOTE_NAMES[pc]);}
+  });
+  var pcList=Object.keys(pcs).map(Number);
+  var templates=[["",[0,4,7]],["m",[0,3,7]],["7",[0,4,7,10]],["maj7",[0,4,7,11]],
+    ["m7",[0,3,7,10]],["sus4",[0,5,7]],["sus2",[0,2,7]],["dim",[0,3,6]],["aug",[0,4,8]]];
+  for(var root=0;root<12;root++){
+    for(var ti=0;ti<templates.length;ti++){
+      var want=templates[ti][1].map(function(iv){return (root+iv)%12;});
+      if(want.length===pcList.length&&want.every(function(pc){return pcs[pc];}))
+        return {name:NOTE_NAMES[root]+templates[ti][0],notes:notes};
+    }
+  }
+  return {name:"",notes:notes};
+}
+function fingeringText(){
+  var parts=[];
+  for(var s=5;s>=0;s--){
+    parts.push(STRINGS[s].n+"弦"+(mutedString[s]?"×":heldFret[s]===0?"空":heldFret[s]+"品"));
+  }
+  return parts.join(" · ");
+}
+function updateFreeUI(lastNoteText){
+  if(mode!=="free")return;
+  var chord=recognizeChord();
+  $("freeInfo").textContent=(chord.name?"和弦 "+chord.name+" · ":"")+chord.notes.join(" ");
+  $("nextHint").textContent=lastNoteText||fingeringText();
+  document.querySelectorAll("#freeChords button[data-chord]").forEach(function(btn,i){
+    var match=CHORDS[i].frets.every(function(f,idx){
+      var s=5-idx;
+      return f<0?mutedString[s]:(!mutedString[s]&&heldFret[s]===f);
+    });
+    btn.classList.toggle("active",match);
+  });
+  refreshHeldCells();
+}
+function setHeld(s,f){
+  heldFret[s]=f;mutedString[s]=false;
+}
+function applyChord(chord,strum){
+  ensureAudio();
+  chord.frets.forEach(function(f,idx){
+    var s=5-idx;
+    if(f<0){mutedString[s]=true;heldFret[s]=0;}
+    else setHeld(s,f);
+  });
+  updateFreeUI(chord.name==="空弦"?"已松开全部弦,横扫音孔听空弦":"已按住 "+chord.name+",横扫音孔扫弦");
+  if(strum)strumAll(0.95);
+}
+function strumAll(velocity){
+  ensureAudio();
+  var order=strumDirection>0?[5,4,3,2,1,0]:[0,1,2,3,4,5];
+  strumDirection*=-1;
+  var now=audioCtx?audioCtx.currentTime:0,step=0;
+  order.forEach(function(s){
+    if(mutedString[s])return;
+    pluck(heldMidi(s),velocity-(step*0.02),s,null,now+step*0.028);
+    flashCell(s,heldFret[s],"flash");
+    step++;
+  });
+}
+(function buildChordBar(){
+  var bar=$("freeChords");
+  CHORDS.forEach(function(chord){
+    var btn=document.createElement("button");
+    btn.type="button";btn.dataset.chord="1";
+    btn.innerHTML=chord.name+"<small>"+chord.sub+"</small>";
+    btn.addEventListener("click",function(){applyChord(chord,true);});
+    bar.appendChild(btn);
+  });
+  var arpBtn=document.createElement("button");
+  arpBtn.type="button";arpBtn.id="arpBtn";
+  arpBtn.innerHTML="分解<small>自动弹</small>";
+  arpBtn.addEventListener("click",toggleArp);
+  bar.appendChild(arpBtn);
+})();
+var arpTimer=null,arpStep=0;
+function stopArp(){
+  if(arpTimer){clearInterval(arpTimer);arpTimer=null;}
+  var b=$("arpBtn");
+  if(b){b.classList.remove("active");b.innerHTML="分解<small>自动弹</small>";}
+}
+function toggleArp(){
+  ensureAudio();
+  if(arpTimer){stopArp();updateFreeUI("分解停了,横扫音孔继续扫弦");return;}
+  arpStep=0;
+  var b=$("arpBtn");
+  if(b){b.classList.add("active");b.innerHTML="分解中<small>点停</small>";}
+  updateFreeUI("分解和弦中,点别的和弦直接换");
+  arpTimer=setInterval(function(){
+    if(mode!=="free"){stopArp();return;}
+    var root=5;
+    for(var s=5;s>=0;s--)if(!mutedString[s]){root=s;break;}
+    var pattern=[root,2,1,0,1,2];
+    var str=pattern[arpStep%pattern.length];arpStep++;
+    if(mutedString[str])return;
+    pluck(heldMidi(str),str===root?0.88:0.7,str);
+    flashCell(str,heldFret[str],"flash");
+  },235);
+}
+function enterFree(){
+  stopAllVoices();
+  lastTargetKey="";
+  document.querySelectorAll(".cell.target,.cell.due").forEach(function(c){
+    c.classList.remove("target");c.classList.remove("due");
+  });
+  mode="free";state="free";
+  stageEl.classList.add("free-mode");
+  $("startCard").classList.add("hidden");
+  $("finishModal").classList.add("hidden");
+  $("flowLayer").innerHTML="";beatGridEls=[];
+  if(built)built.notes.forEach(function(n){n.el=null;});
+  $("songTitle").textContent="自由弹奏";
+  $("songMeta").textContent="没有曲谱 · 点品发声 · 多指按弦 · 横扫音孔扫弦";
+  $("playBtn").textContent="↓ 扫弦";
+  document.querySelectorAll(".segmented button").forEach(function(b){
+    b.classList.toggle("active",b.dataset.mode==="free");
+  });
+  ensureAudio();
+  /* 先把空弦与常用和弦的音合成好,扫下去立刻响 */
+  if(audioCtx){
+    var queue=[];
+    STRINGS.forEach(function(str,s){queue.push([str.midi,s]);});
+    CHORDS.forEach(function(chord){
+      chord.frets.forEach(function(f,idx){
+        if(f>0)queue.push([STRINGS[5-idx].midi+f,5-idx]);
+      });
+    });
+    (function step(){
+      var c=0;
+      while(queue.length&&c<3){var it=queue.shift();pluckBuffer(it[0],it[1],true);pluckBuffer(it[0],it[1],false);c++;}
+      if(queue.length)setTimeout(step,30);
+    })();
+  }
+  updateFreeUI("点任意弦品发声,按住多指再横扫音孔");
+}
+function leaveFreeUI(){
+  stopArp();
+  stageEl.classList.remove("free-mode");
+  refreshHeldCells();
+}
+/* 指板上拖动滑音:手指滑到新格就响新音,多指各滑各的 */
+var cellPointers={};
+function cellAtPoint(clientX,clientY){
+  var rect=stageEl.getBoundingClientRect();
+  var x=(clientX-rect.left)/rect.width*400,y=(clientY-rect.top)/rect.height*800;
+  var best=0,bestD=1e9;
+  STRINGS.forEach(function(str,s){
+    var d=Math.abs(str.x-x);
+    if(d<bestD){bestD=d;best=s;}
+  });
+  if(bestD>30||y<NUT_Y-36||y>fretWireY(FRETS-1))return null;
+  var f=0;
+  if(y>NUT_Y+2){f=FRETS-1;for(var i=1;i<FRETS;i++){if(y<=fretWireY(i)){f=i;break;}}}
+  return {s:best,f:f};
+}
+window.addEventListener("pointermove",function(ev){
+  if(mode!=="free")return;
+  var rec=cellPointers[ev.pointerId];
+  if(!rec)return;
+  var hit=cellAtPoint(ev.clientX,ev.clientY);
+  if(!hit||(hit.s===rec.s&&hit.f===rec.f))return;
+  var now=performance.now();
+  if(now-rec.lastAt<45)return;
+  rec.s=hit.s;rec.f=hit.f;rec.lastAt=now;
+  setHeld(hit.s,hit.f);
+  pluck(heldMidi(hit.s),0.78,hit.s);
+  flashCell(hit.s,hit.f,"flash");
+  updateFreeUI(STRINGS[hit.s].n+"弦"+(hit.f===0?"空弦":hit.f+"品")+" · "+midiName(heldMidi(hit.s)));
+});
+function endCellPointer(ev){
+  delete cellPointers[ev.pointerId];
+  if(pendingHold&&!pendingHold.released){
+    pendingHold.released=true;pendingHold.releasedBeat=playhead;
+  }
+}
+window.addEventListener("pointerup",endCellPointer);
+window.addEventListener("pointercancel",endCellPointer);
+
+/* 音孔处横扫拨弦:扫过哪根弦就响哪根,扫到目标弦算弹对 */
+(function strum(){
+  var zone=$("strumZone"),pointers={};
+  function stringAt(clientX){
+    var rect=stageEl.getBoundingClientRect();
+    var x=(clientX-rect.left)/rect.width*400,best=0,bestD=1e9;
+    STRINGS.forEach(function(str,s){
+      var d=Math.abs(str.x-x);
+      if(d<bestD){bestD=d;best=s;}
+    });
+    return {s:best,x:x};
+  }
+  function crossString(rec,s,velocity){
+    if(mode==="free"){
+      if(mutedString[s]){flashCell(s,0,"wrong");return;}
+      pluck(heldMidi(s),velocity,s);
+      flashCell(s,heldFret[s],"flash");
+      return;
+    }
+    if(state==="playing"&&mode!=="demo"&&!rec.judged){
+      rec.judged=true;
+      if(attemptHitString(s))return;
+    }
+    pluck(STRINGS[s].midi,velocity,s,state==="playing"?0.35:null);
+    if(state!=="playing"){
+      $("nextHint").textContent=STRINGS[s].n+"弦空弦 · "+midiName(STRINGS[s].midi);
+    }
+  }
+  zone.addEventListener("pointerdown",function(ev){
+    ensureAudio();
+    try{zone.setPointerCapture(ev.pointerId);}catch(e){}
+    pointers[ev.pointerId]={lastX:ev.clientX,lastT:performance.now(),moved:0,
+      downString:stringAt(ev.clientX).s,judged:false};
+  });
+  zone.addEventListener("pointermove",function(ev){
+    var rec=pointers[ev.pointerId];
+    if(!rec)return;
+    var rect=stageEl.getBoundingClientRect();
+    var now=performance.now();
+    var speed=Math.abs(ev.clientX-rec.lastX)/Math.max(1,now-rec.lastT);
+    var velocity=Math.max(0.55,Math.min(1,0.58+speed*0.55));
+    var fromX=(rec.lastX-rect.left)/rect.width*400;
+    var toX=(ev.clientX-rect.left)/rect.width*400;
+    rec.moved+=Math.abs(ev.clientX-rec.lastX);
+    STRINGS.forEach(function(str,s){
+      if((fromX<str.x&&toX>=str.x)||(fromX>str.x&&toX<=str.x))crossString(rec,s,velocity);
+    });
+    rec.lastX=ev.clientX;rec.lastT=now;
+  });
+  function end(ev){
+    var rec=pointers[ev.pointerId];
+    if(rec&&rec.moved<7)crossString(rec,rec.downString,0.95);
+    delete pointers[ev.pointerId];
+  }
+  zone.addEventListener("pointerup",end);
+  zone.addEventListener("pointercancel",function(ev){delete pointers[ev.pointerId];});
+})();
+
+/* ================= 控件 ================= */
+$("playBtn").addEventListener("click",function(){
+  if(mode==="free"){strumAll(0.98);$("playBtn").textContent=strumDirection>0?"↓ 扫弦":"↑ 扫弦";return;}
+  if(state==="playing")pausePlay();else startPlay();
+});
+$("startBtn").addEventListener("click",startPlay);
+$("restartBtn").addEventListener("click",function(){
+  if(mode==="free"){stopAllVoices();applyChord(CHORDS[0],false);return;}
+  loadSong(currentSong,false);startPlay();
+});
+document.querySelectorAll(".segmented button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    if(btn.dataset.mode==="free"){enterFree();return;}
+    mode=btn.dataset.mode;
+    leaveFreeUI();
+    document.querySelectorAll(".segmented button").forEach(function(b){b.classList.toggle("active",b===btn);});
+    $("startBtn").textContent=mode==="follow"?"开始跟弹":mode==="rhythm"?"开始弹":"开始演示";
+    loadSong(currentSong,false);
+  });
+});
+$("tempoRange").addEventListener("input",function(e){
+  bpm=parseInt(e.target.value,10);
+  $("tempoVal").textContent=bpm+" BPM";
+});
+$("metronomeBtn").addEventListener("click",function(){
+  metronomeOn=!metronomeOn;
+  this.textContent=metronomeOn?"节拍器 开":"节拍器 关";
+  this.classList.toggle("active",metronomeOn);
+  this.setAttribute("aria-pressed",String(metronomeOn));
+  if(metronomeOn){ensureAudio();tick(true);}
+});
+$("loopBtn").addEventListener("click",function(){
+  loopPhraseOn=!loopPhraseOn;
+  this.textContent=loopPhraseOn?"循环 开":"循环 关";
+  this.classList.toggle("active",loopPhraseOn);
+  this.setAttribute("aria-pressed",String(loopPhraseOn));
+});
+$("accompBtn").addEventListener("click",function(){
+  accompOn=!accompOn;
+  this.textContent=accompOn?"伴奏 开":"伴奏 关";
+  this.classList.toggle("active",accompOn);
+  this.setAttribute("aria-pressed",String(accompOn));
+  if(accompOn){ensureAudio();accompStep=null;}
+});
+$("volumeRange").addEventListener("input",function(e){
+  volumeLevel=parseFloat(e.target.value);
+  if(masterGain)masterGain.gain.setTargetAtTime(volumeLevel,audioCtx.currentTime,0.03);
+});
+$("soundBtn").addEventListener("click",function(){
+  soundOn=!soundOn;
+  $("soundBtn").textContent=soundOn?"声音 开":"声音 关";
+  if(soundOn)ensureAudio();
+});
+document.addEventListener("keydown",function(e){
+  if(e.code==="Space"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    e.preventDefault();
+    if(mode==="free")strumAll(0.98);
+    else if(state==="playing")pausePlay();else startPlay();
+  }
+  var keyStrings={KeyA:5,KeyS:4,KeyD:3,KeyF:2,KeyG:1,KeyH:0};
+  if(e.code in keyStrings&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    var ks=keyStrings[e.code];ensureAudio();
+    if(mode==="free"){if(!mutedString[ks])pluck(heldMidi(ks),0.95,ks);}
+    else if(state==="playing"&&mode!=="demo"){if(!attemptHitString(ks))pluck(STRINGS[ks].midi,0.55,ks,0.3);}
+    else pluck(STRINGS[ks].midi,0.9,ks);
+  }
+  if(e.key==="Escape")document.querySelectorAll(".modal").forEach(function(m){m.classList.add("hidden");});
+});
+document.querySelectorAll("[data-close]").forEach(function(btn){
+  btn.addEventListener("click",function(){$(btn.dataset.close).classList.add("hidden");});
+});
+document.querySelectorAll(".modal").forEach(function(m){
+  m.addEventListener("pointerdown",function(e){if(e.target===m)m.classList.add("hidden");});
+});
+
+/* ================= 曲库 / 搜歌 ================= */
+var libraryFilter="全部";
+function renderLibrary(filter){
+  var grid=$("songGrid");grid.innerHTML="";
+  var q=(filter||"").trim().toLowerCase(),shown=0;
+  SONGS.forEach(function(song){
+    if(libraryFilter!=="全部"&&song.artist!==libraryFilter&&
+       !(libraryFilter==="简单"&&song.level==="简单"))return;
+    var hay=(song.title+" "+song.artist+" "+song.key+" "+song.level+" "+(song.kw||"")+" "+
+      (song.phrases[0]?song.phrases[0][1]:"")).toLowerCase();
+    if(q&&hay.indexOf(q)<0)return;
+    shown++;
+    var card=document.createElement("button");
+    card.type="button";card.className="song-card"+(song===currentSong?" current":"");
+    var count=0;try{count=buildSong(song).notes.length;}catch(e){}
+    card.innerHTML="<b>"+song.title+"</b><span>"+song.artist+" · "+song.key+" · "+song.bpm+" BPM · "+song.level+" · "+count+" 个音</span><span>"+(song.phrases[0]?song.phrases[0][1]:"")+"</span>";
+    card.addEventListener("click",function(){
+      $("libraryModal").classList.add("hidden");
+      if(mode==="free"){
+        mode="rhythm";leaveFreeUI();
+        document.querySelectorAll(".segmented button").forEach(function(b){
+          b.classList.toggle("active",b.dataset.mode==="rhythm");
+        });
+      }
+      loadSong(song,true);
+    });
+    grid.appendChild(card);
+  });
+  $("songEmpty").classList.toggle("hidden",shown>0);
+}
+$("libraryBtn").addEventListener("click",function(){
+  renderLibrary($("songSearch").value);
+  $("libraryModal").classList.remove("hidden");
+  setTimeout(function(){$("songSearch").focus();},60);
+});
+$("songSearch").addEventListener("input",function(e){renderLibrary(e.target.value);});
+document.querySelectorAll("#filterChips button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    libraryFilter=btn.dataset.filter;
+    document.querySelectorAll("#filterChips button").forEach(function(b){
+      b.classList.toggle("active",b===btn);
+    });
+    renderLibrary($("songSearch").value);
+  });
+});
+function openImport(prefillTitle){
+  $("libraryModal").classList.add("hidden");
+  if(prefillTitle)$("impTitle").value=prefillTitle;
+  $("impError").textContent="";
+  $("importModal").classList.remove("hidden");
+}
+$("importBtn").addEventListener("click",function(){openImport("");});
+$("searchImportBtn").addEventListener("click",function(){openImport($("songSearch").value.trim());});
+
+/* ================= 导入简谱 ================= */
+$("impExampleBtn").addEventListener("click",function(){
+  $("impTitle").value="青花瓷(示例)";
+  $("impKey").value="55";$("impBpm").value="76";
+  $("impScore").value="5_ 5_ 3 2_ 3_ 6, 2_ 3_ 5 3_ 2-\n5_ 5_ 3 2_ 3_ 5 2_ 3_ 5 2_ 1:1.5";
+  $("impLyric").value="天青色等烟雨而我在等你炊烟袅袅升起隔江千万里";
+  $("impError").textContent="";
+});
+$("impFile").addEventListener("change",function(e){
+  var file=e.target.files[0];if(!file)return;
+  file.text().then(function(text){
+    $("impScore").value=text;
+    if(!$("impTitle").value)$("impTitle").value=file.name.replace(/\.txt$/i,"");
+  }).catch(function(){$("impError").textContent="这个文件读不了,换个 .txt 试试。";});
+});
+$("impGoBtn").addEventListener("click",function(){
+  var title=$("impTitle").value.trim()||"导入的歌";
+  var base=parseInt($("impKey").value,10);
+  var songBpm=Math.max(40,Math.min(180,parseInt($("impBpm").value,10)||84));
+  var keyLabel=$("impKey").selectedOptions[0].textContent;
+  try{
+    var parsed=parseJianpu($("impScore").value,base,$("impLyric").value);
+    if(parsed.notes.filter(function(n){return !n.rest;}).length<3)throw new Error("音符太少了,至少写 3 个音。");
+  }catch(err){
+    $("impError").textContent=err.message;
+    return;
+  }
+  var song={id:"custom-"+Date.now(),title:title,artist:"导入简谱",key:keyLabel,base:base,bpm:songBpm,level:"自选",kw:title,
+    phrases:[[$("impScore").value,$("impLyric").value]]};
+  SONGS.unshift(song);
+  $("importModal").classList.add("hidden");
+  loadSong(song,true);
+});
+
+/* ================= 结算 ================= */
+$("finAgainBtn").addEventListener("click",function(){$("finishModal").classList.add("hidden");loadSong(currentSong,true);});
+$("finLibraryBtn").addEventListener("click",function(){
+  $("finishModal").classList.add("hidden");renderLibrary("");$("libraryModal").classList.remove("hidden");
+});
+$("finFreeBtn").addEventListener("click",function(){enterFree();});
+
+/* ================= 启动 ================= */
+var resizeTimer=null;
+window.addEventListener("resize",function(){
+  geomCache=null;
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(renderFrame,60);
+});
+loadSong(SONGS[0],false);
+requestAnimationFrame(renderFrame);
+</script>
+</body>
+</html>
