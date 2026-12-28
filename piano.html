@@ -1,0 +1,1984 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>弹钢琴小游戏</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    background:
+      radial-gradient(1000px 460px at 50% -12%, rgba(88,104,214,.5) 0%, transparent 62%),
+      radial-gradient(760px 420px at 88% 112%, rgba(23,92,104,.55) 0%, transparent 58%),
+      radial-gradient(620px 340px at 8% 108%, rgba(112,62,120,.32) 0%, transparent 60%),
+      #070a1c;
+    color: #eef0ff;
+    overflow: hidden;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button { font: inherit; cursor: pointer; }
+  .app { height: 100dvh; display: flex; flex-direction: column; max-width: 1440px; margin: 0 auto; }
+
+  /* ---------- top controls ---------- */
+  header { padding: 8px 14px; background: linear-gradient(180deg, rgba(16,20,48,.88), rgba(10,13,34,.55));
+    border-bottom: 1px solid rgba(170,184,255,.13); backdrop-filter: blur(10px); z-index: 10; }
+  .songpick { display: flex; align-items: center; gap: 6px; color: #ffd98a; font-size: 17px; }
+  .songpick select {
+    min-height: 38px; border-radius: 12px; border: 1px solid rgba(255,217,138,.4);
+    background: #1a1f42; color: #fff; padding: 4px 10px; font-size: 15.5px; font-weight: 700;
+  }
+  .rotate-hint {
+    position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 5;
+    display: none; pointer-events: none; white-space: nowrap;
+    background: rgba(10,13,34,.78); border: 1px solid rgba(255,255,255,.2); color: #dfe3ff;
+    font-size: 12.5px; padding: 6px 14px; border-radius: 999px;
+  }
+  @media (orientation: portrait) and (max-width: 700px) { .rotate-hint { display: block; } }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .songs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .chip {
+    min-height: 36px; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06);
+    color: #c9cdf5; font-size: 14px; font-weight: 600; transition: all .15s;
+  }
+  .chip small { font-weight: 400; opacity: .65; margin-left: 4px; font-size: 11px; }
+  .chip:hover { background: rgba(255,255,255,.12); }
+  .chip.on { background: linear-gradient(135deg,#ffb340,#ff7a59); color: #2a1400; border-color: transparent; box-shadow: 0 4px 18px rgba(255,150,60,.35); }
+  .seg { display: flex; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 3px; }
+  .seg button {
+    min-height: 32px; padding: 4px 13px; border: 0; border-radius: 999px;
+    background: transparent; color: #aab0e8; font-size: 13.5px; font-weight: 600; transition: all .15s;
+  }
+  .seg button.on { background: #eef0ff; color: #171b3d; }
+  .speed { display: flex; align-items: center; gap: 6px; color: #8f96cf; font-size: 13px; }
+  .speed select {
+    min-height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16);
+    background: #1a1f42; color: #eef0ff; padding: 4px 8px; font-size: 14px;
+  }
+  .ctl {
+    min-height: 38px; padding: 6px 16px; border-radius: 12px; font-weight: 700; font-size: 14.5px;
+    border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: #eef0ff; transition: all .15s;
+  }
+  .ctl:hover { background: rgba(255,255,255,.15); }
+  .ctl.primary { background: linear-gradient(135deg,#37e0b0,#2bb3ff); color: #03202b; border-color: transparent; box-shadow: 0 4px 20px rgba(50,200,220,.35); }
+  .ctl.primary:hover { filter: brightness(1.07); }
+  .spacer { flex: 1; }
+  .ctl.icon { padding: 6px 11px; }
+  .ctl.off { opacity: .55; }
+
+  /* ---------- stage ---------- */
+  .stage-wrap { flex: 1; min-height: 160px; padding: 0; display: flex; }
+  .stage {
+    position: relative; flex: 1; overflow: hidden; background: #05071a;
+  }
+  canvas#fall { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .progress { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,.08); z-index: 5; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#37e0b0,#2bb3ff,#b18cff); transition: width .2s linear; }
+  .hud { position: absolute; top: 12px; left: 14px; z-index: 5; pointer-events: none; }
+  .hud .score { font-size: 26px; font-weight: 800; letter-spacing: .5px; font-variant-numeric: tabular-nums; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+  .hud .score small { font-size: 12px; font-weight: 600; color: #9aa1dd; margin-right: 6px; letter-spacing: 2px; }
+  .hud .sub { font-size: 12.5px; color: #9aa1dd; margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .combo {
+    position: absolute; top: 12px; right: 16px; z-index: 5; text-align: right; pointer-events: none;
+    opacity: 0; transform: scale(.8); transition: all .18s;
+  }
+  .combo.show { opacity: 1; transform: scale(1); }
+  .combo b { font-size: 30px; font-weight: 900; color: #ffd23f; text-shadow: 0 0 22px rgba(255,190,40,.55); font-variant-numeric: tabular-nums; display: inline-block; }
+  .combo.pulse b { animation: comboPulse .38s ease-out; }
+  @keyframes comboPulse { 0% { transform: scale(1.45); } 100% { transform: scale(1); } }
+  .combo span { display: block; font-size: 11px; letter-spacing: 3px; color: #c9cdf5; }
+  .judge {
+    position: absolute; left: 50%; top: 34%; transform: translate(-50%,-50%); z-index: 6;
+    font-size: clamp(26px, 5.5vw, 42px); font-weight: 900; letter-spacing: 2px; pointer-events: none;
+    opacity: 0; text-shadow: 0 3px 24px rgba(0,0,0,.65); white-space: nowrap;
+  }
+  .judge.pop { animation: pop .62s ease-out forwards; }
+  @keyframes pop {
+    0% { opacity: 0; transform: translate(-50%,-38%) scale(.6); }
+    22% { opacity: 1; transform: translate(-50%,-52%) scale(1.12); }
+    45% { transform: translate(-50%,-56%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%,-78%) scale(1); }
+  }
+  .judge-sub {
+    position: absolute; left: 50%; top: calc(34% + 34px); transform: translateX(-50%); z-index: 6;
+    font-size: 13.5px; font-weight: 700; letter-spacing: 1px; color: #dfe4ff; pointer-events: none;
+    opacity: 0; transition: opacity .18s; text-shadow: 0 2px 12px rgba(0,0,0,.8); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .timing {
+    position: absolute; left: 50%; top: calc(34% + 58px); transform: translateX(-50%); z-index: 6;
+    width: min(210px, 52vw); height: 5px; border-radius: 99px; pointer-events: none;
+    background: linear-gradient(90deg, rgba(120,180,255,.25), rgba(255,210,63,.75) 50%, rgba(255,138,154,.3));
+    opacity: 0; transition: opacity .18s;
+  }
+  .timing::before { content: ""; position: absolute; left: 50%; top: -4px; width: 2px; height: 13px;
+    background: #fff; border-radius: 2px; transform: translateX(-50%); box-shadow: 0 0 8px rgba(255,255,255,.9); }
+  .timing i { position: absolute; top: 50%; left: 50%; width: 13px; height: 13px; border-radius: 50%;
+    background: #fff; border: 2.5px solid #171b3d; transform: translate(-50%,-50%);
+    box-shadow: 0 2px 10px rgba(0,0,0,.55); transition: left .12s ease-out; }
+  .timing .early, .timing .late { position: absolute; top: 9px; font-size: 10.5px; color: #aab0e8; letter-spacing: 1px; }
+  .timing .early { left: 0; } .timing .late { right: 0; }
+  .countin {
+    position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%); z-index: 6;
+    font-size: 64px; font-weight: 900; color: rgba(255,255,255,.9); pointer-events: none;
+    text-shadow: 0 0 40px rgba(90,160,255,.8); opacity: 0;
+  }
+
+  .overlay {
+    position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center;
+    background: rgba(8,10,26,.45); backdrop-filter: blur(2px); padding: 16px;
+  }
+  .overlay[hidden] { display: none; }
+  .card {
+    text-align: center; max-width: 420px; width: 100%; max-height: 100%; overflow-y: auto;
+    background: rgba(20,24,54,.92); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 20px; padding: 24px 26px 22px; box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  }
+  .card h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: 1px; }
+  .card .meta { color: #9aa1dd; font-size: 13.5px; margin-bottom: 12px; }
+  .card .src-link { display: inline-block; color: #ffd98a; font-size: 12.5px; margin: -6px 0 12px; text-decoration: none; border-bottom: 1px dashed rgba(255,217,138,.55); padding-bottom: 1px; }
+  .card .src-link:hover { color: #ffe9bb; }
+  .card p { margin: 0 0 18px; color: #c9cdf5; font-size: 14.5px; line-height: 1.65; }
+  .card .big {
+    min-height: 50px; padding: 10px 38px; border: 0; border-radius: 999px; font-size: 17px; font-weight: 800;
+    background: linear-gradient(135deg,#ffb340,#ff7a59); color: #2a1400; box-shadow: 0 8px 28px rgba(255,140,60,.45);
+    transition: transform .12s, filter .12s;
+  }
+  .card .big:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .card .hint { margin: 14px 0 0; font-size: 12.5px; color: #7d84bd; }
+  .stats { display: flex; justify-content: center; gap: 26px; margin: 6px 0 18px; }
+  .stats div b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .stats div span { font-size: 12px; color: #9aa1dd; letter-spacing: 1px; }
+  .grade { font-size: 58px; font-weight: 900; line-height: 1; color: #ffd23f;
+    text-shadow: 0 0 34px rgba(255,190,40,.65); margin-bottom: 2px; font-style: italic; }
+  .end-note { color: #9aa1dd; font-size: 13px; margin: -8px 0 16px; font-variant-numeric: tabular-nums; }
+  .stars { font-size: 34px; letter-spacing: 6px; margin-bottom: 8px; color: #ffd23f; text-shadow: 0 0 24px rgba(255,200,60,.6); }
+  .stars .dim { color: rgba(255,255,255,.18); text-shadow: none; }
+
+  /* ---------- piano ---------- */
+  .piano-wrap { padding: 0; }
+  .piano {
+    position: relative; display: flex; height: clamp(150px, 30dvh, 250px);
+    overflow: hidden; user-select: none; touch-action: none;
+    box-shadow: inset 0 -8px 0 rgba(0,0,0,.35), 0 -10px 34px rgba(0,0,0,.5); background: #0d1026;
+  }
+  .piano::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; z-index: 2;
+    background: linear-gradient(180deg,#c62f3b,#7e1620); box-shadow: 0 2px 8px rgba(0,0,0,.6);
+  }
+  .wkey {
+    flex: 1; position: relative; border: 0; padding: 0; margin: 0;
+    background: linear-gradient(90deg,#e9e2cf 0%,#fdfbf3 12%,#f7f2e4 82%,#e2d8bf 100%);
+    border-right: 1px solid #c9bd9f; border-radius: 0 0 7px 7px;
+    box-shadow: inset 0 -12px 14px -10px rgba(120,96,40,.45), inset 0 3px 0 rgba(255,255,255,.9);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 9px; gap: 1px; transition: background .06s;
+  }
+  .wkey:last-child { border-right: 0; }
+  .wkey .num { font-size: 15px; font-weight: 800; color: #8a7f63; line-height: 1; }
+  .wkey .name { font-size: 10.5px; font-weight: 600; color: #b3a888; line-height: 1; }
+  .wkey .kb { font-size: 9.5px; color: #c6bb9c; text-transform: uppercase; line-height: 1; margin-top: 3px;
+    border: 1px solid #ddd3ba; border-radius: 3px; padding: 1px 3px; }
+  .bkey {
+    position: absolute; top: 0; height: 61%; z-index: 3; transform: translateX(-50%);
+    border: 0; padding: 0; margin: 0; border-radius: 0 0 5px 5px;
+    background: linear-gradient(90deg,#05070d 0%,#2c3044 18%,#171a28 55%,#05070d 100%);
+    box-shadow: 0 9px 14px rgba(0,0,0,.6), inset 0 -6px 0 rgba(255,255,255,.1), inset 0 2px 0 rgba(255,255,255,.16);
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7px;
+    transition: background .06s;
+  }
+  .bkey .kb { font-size: 9px; color: #7c82a3; text-transform: uppercase; }
+  .wkey.active { background: linear-gradient(180deg,#fff0c2,#ffd98a 78%,#edb95c); transform: translateY(2px);
+    box-shadow: inset 0 6px 14px rgba(160,104,20,.35), 0 0 22px rgba(255,196,80,.5); }
+  .bkey.active { background: linear-gradient(180deg,#a87c2e,#6e5018 75%,#4a350e); transform: translate(-50%,2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,.55), 0 0 20px rgba(255,196,80,.55); }
+  .wkey.next { background: linear-gradient(180deg,#fff6da,#ffe9ae 80%,#ffd98a); }
+  .bkey.next { background: linear-gradient(180deg,#a87c2e,#75531a 75%,#4d360d); }
+  .wkey.next::before, .bkey.next::before {
+    content: ""; position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+    width: 9px; height: 9px; border-radius: 50%; background: #ffb340;
+    box-shadow: 0 0 0 0 rgba(255,179,64,.6); animation: pulse 0.9s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,179,64,.55); }
+    100% { box-shadow: 0 0 0 13px rgba(255,179,64,0); }
+  }
+  .wkey.wrong { background: linear-gradient(180deg,#ffd2d2,#ffabab 80%,#f58a8a) !important; }
+  .bkey.wrong { background: linear-gradient(180deg,#a33,#6e1d1d 75%,#4d1212) !important; }
+
+  /* ---------- 曲库搜索 / 导入 ---------- */
+  .lib-btn {
+    min-height: 38px; padding: 6px 14px; border-radius: 12px; font-weight: 800; font-size: 15px;
+    border: 1px solid rgba(255,217,138,.45); background: #1a1f42; color: #ffd98a;
+    max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .lib-btn:hover { background: #232a58; }
+  .lib {
+    position: fixed; inset: 0; z-index: 40; display: flex; align-items: stretch; justify-content: center;
+    background: rgba(5,7,20,.72); backdrop-filter: blur(3px); padding: 14px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .lib[hidden] { display: none; }
+  .lib-panel {
+    width: min(880px, 100%); max-height: 100%; display: flex; flex-direction: column;
+    background: #12163a; border: 1px solid rgba(255,255,255,.16); border-radius: 20px;
+    box-shadow: 0 28px 70px rgba(0,0,0,.6); overflow: hidden;
+  }
+  .lib-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+  .lib-head h2 { margin: 0; font-size: 20px; letter-spacing: 1px; }
+  .lib-head .sub { color: #9aa1dd; font-size: 12.5px; }
+  .lib-close {
+    margin-left: auto; width: 38px; height: 38px; border-radius: 50%; flex: none;
+    border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #eef0ff; font-size: 17px;
+  }
+  .lib-tabs { display: flex; gap: 6px; padding: 0 16px 10px; }
+  .lib-tabs button {
+    min-height: 36px; padding: 6px 18px; border-radius: 999px; font-weight: 700; font-size: 14px;
+    border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #c9cdf5;
+  }
+  .lib-tabs button.on { background: linear-gradient(135deg,#ffb340,#ff7a59); color: #2a1400; border-color: transparent; }
+  .lib-body { overflow-y: auto; padding: 2px 16px 16px; -webkit-overflow-scrolling: touch; }
+  .searchbox { position: relative; margin-bottom: 10px; }
+  .searchbox input {
+    width: 100%; min-height: 48px; border-radius: 14px; padding: 10px 14px 10px 42px;
+    border: 1.5px solid rgba(255,217,138,.45); background: #0a0e2c; color: #fff;
+    font-size: 16px; outline: none;
+  }
+  .searchbox input:focus { border-color: #ffb340; box-shadow: 0 0 0 3px rgba(255,179,64,.22); }
+  .searchbox .mag { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 17px; color: #ffd98a; pointer-events: none; }
+  .cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cats button {
+    min-height: 32px; padding: 4px 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); color: #aab0e8;
+  }
+  .cats button.on { background: #eef0ff; color: #171b3d; border-color: transparent; }
+  .song-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 9px; }
+  .song-item {
+    text-align: left; border-radius: 14px; padding: 12px 14px; color: #eef0ff;
+    border: 1px solid rgba(255,255,255,.13); background: rgba(255,255,255,.05); transition: all .13s;
+  }
+  .song-item:hover { background: rgba(255,255,255,.11); border-color: rgba(255,217,138,.5); }
+  .song-item.now { border-color: #ffb340; background: rgba(255,179,64,.13); }
+  .song-item .t { font-size: 17px; font-weight: 800; display: flex; align-items: baseline; gap: 7px; }
+  .song-item .t .now-tag { font-size: 11px; font-weight: 700; color: #2a1400; background: #ffb340; border-radius: 999px; padding: 1px 8px; }
+  .song-item .m { color: #9aa1dd; font-size: 12.5px; margin-top: 3px; line-height: 1.55; }
+  .song-item .m b { color: #ffd98a; font-weight: 700; }
+  .lib-empty { text-align: center; color: #9aa1dd; padding: 34px 12px; font-size: 14.5px; line-height: 1.8; }
+  .lib-empty button { margin-top: 8px; }
+  .imp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .imp-grid label, .imp-full { display: block; color: #9aa1dd; font-size: 13px; font-weight: 600; }
+  .imp-grid input, .imp-grid select, .imp-full textarea {
+    width: 100%; margin-top: 5px; border-radius: 11px; padding: 9px 11px;
+    border: 1px solid rgba(255,255,255,.18); background: #0a0e2c; color: #fff; font-size: 15px; outline: none;
+  }
+  .imp-full textarea { min-height: 108px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; line-height: 1.6; }
+  .imp-grid input:focus, .imp-grid select:focus, .imp-full textarea:focus { border-color: #ffb340; }
+  .imp-help { color: #7d84bd; font-size: 12.5px; line-height: 1.75; margin: 8px 0 12px; }
+  .imp-help code { color: #ffd98a; background: rgba(255,217,138,.1); padding: 0 5px; border-radius: 4px; }
+  .imp-row { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+  .imp-msg { font-size: 13.5px; min-height: 20px; margin-top: 10px; }
+  .imp-msg.err { color: #ff9aa8; }
+  .imp-msg.ok { color: #37e0b0; }
+  .web-engines { display: flex; gap: 7px; flex-wrap: wrap; margin: 10px 0 4px; }
+  .web-engines button {
+    min-height: 40px; padding: 7px 15px; border-radius: 12px; font-weight: 700; font-size: 14.5px;
+    border: 1px solid rgba(255,217,138,.45); background: rgba(255,217,138,.09); color: #ffd98a;
+  }
+  .web-engines button:hover { background: rgba(255,217,138,.2); }
+  .web-note { color: #9aa1dd; font-size: 13.5px; line-height: 1.75; margin: 8px 0 0; }
+  .web-note b { color: #ffd98a; }
+  .card .find-score {
+    display: inline-block; margin-top: 12px; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid rgba(255,217,138,.5); background: transparent; color: #ffd98a;
+    font-size: 13px; font-weight: 700;
+  }
+  .file-label {
+    min-height: 38px; display: inline-flex; align-items: center; padding: 6px 16px; border-radius: 12px;
+    border: 1px dashed rgba(255,217,138,.55); color: #ffd98a; font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+  @media (max-width: 640px) {
+    .lib { padding: 8px; }
+    .song-grid { grid-template-columns: 1fr; }
+    .imp-grid { grid-template-columns: 1fr 1fr; }
+    .lib-head h2 { font-size: 18px; }
+    .lib-head .sub { display: none; }
+  }
+  @media (max-height: 540px) {
+    header { padding: 6px 10px; }
+    .piano { height: 36dvh; }
+    .card { padding: 14px 22px 12px; }
+    .card h1 { font-size: 22px; }
+    .card p { margin-bottom: 10px; font-size: 13.5px; }
+    .card .hint { margin-top: 8px; }
+    .card .big { min-height: 44px; }
+    .hud .score { font-size: 20px; }
+    .combo b { font-size: 22px; }
+  }
+  @media (max-width: 640px) {
+    header { padding: 6px 8px 5px; }
+    .row { gap: 5px; }
+    .lib-btn { min-height: 34px; padding: 4px 10px; font-size: 13.5px; max-width: 52vw; }
+    .seg button { min-height: 30px; }
+    .speed { font-size: 0; gap: 0; }
+    .speed select { min-height: 34px; padding: 3px 5px; font-size: 13px; }
+    .ctl { min-height: 34px; }
+    #restartBtn { display: none; }
+    .stage-wrap { min-height: 118px; }
+    .piano { height: clamp(128px, 27dvh, 210px); }
+    .overlay { padding: 10px; }
+    .card { padding: 14px 18px 12px; border-radius: 16px; }
+    .card .meta { margin-bottom: 7px; font-size: 12.5px; }
+    .card .src-link { margin-bottom: 7px; }
+    .card p { margin-bottom: 11px; font-size: 13.5px; line-height: 1.55; }
+    .card .big { min-height: 44px; padding: 8px 30px; font-size: 16px; }
+    .card .find-score { margin-top: 9px; }
+    .card .hint { margin-top: 9px; font-size: 11.5px; }
+    .grade { font-size: 42px; }
+    .chip { padding: 5px 10px; font-size: 13px; min-height: 34px; }
+    .chip small { display: none; }
+    .seg button { padding: 4px 8px; font-size: 12.5px; }
+    .ctl { padding: 5px 10px; font-size: 13px; }
+    .ctl.icon { padding: 5px 8px; }
+    .wkey .kb, .bkey .kb { display: none; }
+    .wkey .num { font-size: 13px; }
+    .hud .score { font-size: 21px; }
+    .combo b { font-size: 24px; }
+    .card h1 { font-size: 25px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .judge.pop { animation-duration: .01s; }
+    .combo.pulse b { animation: none; }
+    .wkey.next::before, .bkey.next::before { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="row">
+      <button class="lib-btn" id="libraryBtn" aria-haspopup="dialog">♪ 曲库 · 搜歌</button>
+      <div class="seg" id="modes" role="tablist" aria-label="玩法">
+        <button data-mode="wait" class="on">跟弹练习</button>
+        <button data-mode="rhythm">节奏挑战</button>
+        <button data-mode="demo">自动演示</button>
+        <button data-mode="free">自由弹</button>
+      </div>
+      <label class="speed">速度
+        <select id="speed" aria-label="演奏速度">
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+      </label>
+      <div class="spacer"></div>
+      <button class="ctl" id="accBtn" aria-pressed="true">🎹 伴奏开</button>
+      <button class="ctl icon off" id="pedalBtn" aria-pressed="false" title="延音踏板：开着时松手音也继续响">踏板关</button>
+      <button class="ctl icon" id="volBtn" title="音量">🔊</button>
+      <button class="ctl" id="restartBtn">↺ 重来</button>
+      <button class="ctl primary" id="playBtn">▶ 开始</button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <section class="stage" id="stage">
+      <canvas id="fall"></canvas>
+      <div class="progress"><i id="progBar"></i></div>
+      <div class="hud">
+        <div class="score"><small>分数</small><span id="score">0</span></div>
+        <div class="sub" id="hudSub">选好曲子，点开始</div>
+      </div>
+      <div class="combo" id="comboBox"><b id="comboNum">0</b><span>连击</span></div>
+      <div class="judge" id="judge"></div>
+      <div class="judge-sub" id="judgeSub"></div>
+      <div class="timing" id="timing"><i id="timingDot"></i><span class="early">早</span><span class="late">晚</span></div>
+      <div class="countin" id="countin"></div>
+      <div class="rotate-hint">⟳ 把手机横过来，轨道更宽、更好弹</div>
+
+      <div class="overlay" id="startOverlay">
+        <div class="card">
+          <h1 id="cardTitle">晴天</h1>
+          <div class="meta" id="cardMeta"></div>
+          <a class="src-link" id="cardSrc" target="_blank" rel="noopener noreferrer" hidden></a>
+          <p id="cardDesc"></p>
+          <button class="big" id="cardStart">开始演奏</button><br />
+          <button class="find-score" id="findScoreBtn">🔍 网上找这首的原谱</button>
+          <p class="hint">点琴键、触摸滑动，或用电脑键盘 A S D F… 都能弹 · 也可以先自由弹一弹</p>
+        </div>
+      </div>
+
+      <div class="overlay" id="endOverlay" hidden>
+        <div class="card">
+          <div class="grade" id="endGrade"></div>
+          <div class="stars" id="endStars"></div>
+          <h1 id="endTitle">演奏完成</h1>
+          <div class="meta" id="endMeta"></div>
+          <div class="stats">
+            <div><b id="endScore">0</b><span>分数</span></div>
+            <div><b id="endAcc">0%</b><span>准确率</span></div>
+            <div><b id="endCombo">0</b><span>最高连击</span></div>
+          </div>
+          <div class="end-note" id="endNote"></div>
+          <button class="big" id="againBtn">再弹一遍</button>
+          <p class="hint"><button class="ctl" id="nextSongBtn" style="margin-top:2px">下一首 →</button></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="piano-wrap">
+    <div class="piano" id="piano" aria-label="钢琴键盘"></div>
+  </div>
+</div>
+
+<div class="lib" id="library" hidden role="dialog" aria-modal="true" aria-label="曲库搜索与乐谱导入">
+  <div class="lib-panel">
+    <div class="lib-head">
+      <h2>曲库</h2>
+      <span class="sub">搜歌名或歌手，点一首就换上</span>
+      <button class="lib-close" id="libClose" aria-label="关闭曲库">✕</button>
+    </div>
+    <div class="lib-tabs">
+      <button id="tabSearch" class="on">🔍 搜乐谱</button>
+      <button id="tabImport">⬆ 导入乐谱</button>
+      <button id="tabWeb">🌐 网上搜谱</button>
+    </div>
+    <div class="lib-body">
+      <div id="paneSearch">
+        <div class="searchbox">
+          <span class="mag">♪</span>
+          <input id="songSearch" type="search" placeholder="搜歌名 / 歌手，比如：周杰伦、晴天、jay、稻香" autocomplete="off" />
+        </div>
+        <div class="cats" id="catRow"></div>
+        <div class="song-grid" id="songGrid"></div>
+        <div class="lib-empty" id="libEmpty" hidden>
+          曲库里没这首，去网上搜它的简谱吧<br />
+          <button class="ctl primary" id="emptyWebBtn">🌐 网上搜这首的谱子</button>
+          <button class="ctl" id="emptyImportBtn">去导入乐谱，粘贴简谱就能弹 →</button>
+        </div>
+      </div>
+      <div id="paneImport" hidden>
+        <div class="imp-grid">
+          <label>歌名<input id="impTitle" placeholder="比如：我导入的歌" /></label>
+          <label>歌手<input id="impArtist" placeholder="比如：周杰伦" /></label>
+          <label>调（简谱 1 =）
+            <select id="impKey">
+              <option value="0" selected>1 = C</option>
+              <option value="7">1 = G</option>
+              <option value="5">1 = F</option>
+              <option value="2">1 = D</option>
+              <option value="9">1 = A</option>
+              <option value="4">1 = E</option>
+              <option value="10">1 = B♭</option>
+              <option value="3">1 = E♭</option>
+            </select>
+          </label>
+          <label>速度 BPM<input id="impBpm" type="number" min="40" max="200" value="90" /></label>
+        </div>
+        <label class="imp-full">简谱 / 音名谱
+          <textarea id="impNotes" placeholder="粘贴简谱，比如青花瓷副歌（1=G）：5:0.5 5:0.5 3:0.5 2:0.5 3 6,:0.5&#10;也支持连写和音名 D5:0.5 B4:0.5 A4:0.5"></textarea>
+        </label>
+        <p class="imp-help">
+          简谱写法：<code>1</code>–<code>7</code> 是音，<code>0</code> 休止，<code>-</code> 延长一拍，
+          <code>1'</code> 高八度，<code>1,</code> 低八度，<code>#4</code> / <code>b7</code> 升降半音，
+          <code>5:0.5</code> 表示半拍。也可以直接选文件导入 <code>.mid</code> / <code>.txt</code> / <code>.json</code> 乐谱，
+          自动转成掉落亮块。导入的歌只在本次打开里有效。
+        </p>
+        <div class="imp-row">
+          <button class="ctl primary" id="impGo">导入并开始弹</button>
+          <label class="file-label">选乐谱文件<input id="impFile" type="file" accept=".mid,.midi,.txt,.json" hidden /></label>
+          <button class="ctl" id="impDemo">填个例子看看</button>
+        </div>
+        <div class="imp-msg" id="impMsg"></div>
+      </div>
+      <div id="paneWeb" hidden>
+        <div class="searchbox">
+          <span class="mag">🌐</span>
+          <input id="webSearch" type="search" placeholder="输入歌名，比如：七里香 周杰伦" autocomplete="off" />
+        </div>
+        <div class="web-engines" id="webEngines"></div>
+        <p class="web-note">点上面的搜索引擎，会在新窗口打开这首歌的<b>简谱 / 钢琴谱</b>搜索结果。
+        找到数字简谱后，把数字复制回来，到「⬆ 导入乐谱」里粘贴，就能变成掉落亮块弹。
+        也可以直接下载 <b>.mid</b> 文件在导入页选文件打开。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 曲谱 ================= */
+var SONGS = [
+  /* ===== 曲库：换谱源逐音重核（虫虫钢琴五线谱/总谱、kanpu和弦谱、Yopu数字谱、MIDI速度），告白气球回原调B并修前奏八度与速度90，和弦按原曲进行含半小节换和弦 ===== */
+  { title: "晴天", artist: "周杰伦", cat: "流行", level: "主歌+副歌", keyPc: 7, bpm: 68, part: "主歌+副歌 · 故事的小黄花到说了拜拜（虫虫钢琴五线谱与和弦谱核对 G调 1=G）", tags: "zhoujielun jay qingtian sunnyday 流行 故事的小黄花 刮风这天 从前从前",
+    srcName: "虫虫钢琴 · 晴天钢琴谱", srcUrl: "https://www.gangqinpu.com/album/901771_1.htm",
+    chords:["Em>C", "G>D", "Em>C", "G>D", "G>Em", "C>G", "B7>Em", "C>D", "Em>C", "G>D", "Em>C", "G>D", "G>Em", "C>G", "B7>Em", "C>D", "Em>C", "G>D", "Em>C", "G>D", "G>Em", "C>G", "B7>Em", "C>D", "Em>C", "G>D", "Em>C", "G>D", "G>Em", "C>G", "B7>Em", "C>D", "Em>C", "G>D", "Em>C", "G>D", "G>Em"], notes: "D5:0.5 D5:0.5 G4:0.5 G4:0.5 A4:0.5 B4:1.5 D5:0.5 D5:0.5 G4:0.5 G4:0.5 A4:0.5 B4:0.5 A4:0.5 G4:0.5 D5:2 D5:0.5 D5:0.5 G4:0.5 G4:0.5 A4:0.5 B4:1.5 B4:0.5 A4:0.5 B4:0.5 C5:0.5 B4:0.5 A4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:1.5 D5:0.5 G4:0.5 G4:0.5 B4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 A4:2 B4:0.5 B4:0.5 B4:0.5 B4:0.5 A4:0.5 B4:0.5 A4:0.5 G4:2.5 D4:0.5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 A4:2 B4:0.5 B4:0.5 B4:0.5 B4:0.5 A4:0.5 B4:0.5 A4:0.5 G4:0.5 F#4:2 G4:0.5 G4:0.5 G4:0.5 G4:0.5 F#4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 F#4:0.5 G4:0.5 G4:1.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 F#4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 D5:0.5 D5:0.5 D5:1.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:0.5 B4:1.5 E5:0.5 F#5:0.5 G5:0.5 D5:0.5 C5:0.5 B4:0.5 G4:0.5 G4:2.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 B4:0.5 G4:0.5 E5:0.5 F#5:0.5 G5:0.5 D5:0.5 C5:0.5 B4:0.5 G4:0.5 A4:3.5 B4:0.5 A4:0.5 C5:0.5 B4:0.5 G4:0.5 D5:0.5 F#5:0.5 G5:0.5 F#5:0.5 G5:0.5 G5 G5:0.5 E5:0.5 E5:0.5 E5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4:0.5 C5:0.5 B4:0.5 B4:1.5 B4:0.5 C#5:0.5 D#5:0.5 B4:0.5 C5:0.5 D5:0.5 F#5:0.5 A5:0.5 F#5:0.5 G5:0.5 G5 G5:2 G5:0.5 D5:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 C5:0.5 A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 G4:0.5 E5:0.5 F#5:0.5 F#5:2.5 B4:0.5 A4:0.5 C5:0.5 B4:0.5 G4:0.5 D5:0.5 F#5:0.5 G5:0.5 F#5:0.5 G5:0.5 G5 G5:0.5 E5:0.5 E5:0.5 E5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4:0.5 C5:0.5 B4:0.5 B4:1.5 B4:0.5 C#5:0.5 D#5:0.5 B4:0.5 C5:0.5 D5:0.5 F#5:0.5 A5:0.5 F#5:0.5 G5:0.5 G5 G5:2 G5:0.5 D5:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 E5:0.5 F#5:0.5 G4:0.5 A4:0.5 B4:0.5 A4:0.5 B4:0.5 G4:3.5" },
+  { title: "青花瓷", artist: "周杰伦", cat: "流行", level: "主歌+副歌", keyPc: 7, bpm: 105, part: "主歌+副歌 · 素胚勾勒出青花到你眼带笑意（虫虫钢琴五线谱核对 原调A移G调 1=G 速度按MIDI钢琴谱105）", tags: "zhoujielun jay qinghuaci 流行 中国风 素胚勾勒 天青色等烟雨",
+    srcName: "虫虫钢琴 · 青花瓷五线谱", srcUrl: "https://www.gangqinpu.com/cchtml/895211.htm",
+    chords:["C", "D", "Bm", "Em", "Am", "D", "G", "G", "C", "D", "Bm", "Em", "Am", "D", "G", "G", "C", "D", "Bm", "Em", "Am", "D", "G", "G", "C", "D", "Bm", "Em", "Am"], notes: "A4:0.5 G4:0.5 E4:0.5 G4:0.5 G4:0.5 E4:0.5 G4:0.5 G4:0.5 E4:0.5 G4:0.5 E4:0.5 D4:2.5 A4:0.5 G4:0.5 E4:0.5 G4:0.5 G4:0.5 E4:0.5 G4:0.5 G4:0.5 B4:0.5 A4:0.5 G4:0.5 G4:2.5 D5:0.5 E5:0.5 B4:0.5 B4:0.5 B4:0.5 A4:0.5 B4:0.5 B4:0.5 A4:0.5 B4:0.5 D5:0.5 B4:0.5 B4:2 B4:0.5 B4:0.5 B4:0.5 A4:0.5 A4:0.5 A4:0.5 A4:0.5 A4:0.5 G4:0.5 B4:0.5 B4:0.5 A4:2.5 A4:0.5 G4:0.5 E4:0.5 G4:0.5 G4:0.5 E4:0.5 G4:0.5 G4:0.5 E4:0.5 G4:0.5 E4:0.5 D4:2.5 D5:0.5 E5:0.5 B4:0.5 D5:0.5 D5:0.5 B4:0.5 D5:0.5 D5:0.5 B4:0.5 A4:0.5 G4:0.5 G4:2.5 A4:0.5 G4:0.5 A4:0.5 B4:0.5 A4:0.5 A4:0.5 G4:0.5 A4:0.5 G4:0.5 E4:0.5 A4:0.5 G4:0.5 G4:0.5 E4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:3.5 D5:0.5 D5:0.5 B4:0.5 A4:0.5 B4:0.5 E4:0.5 A4:0.5 B4:0.5 D5:0.5 B4:0.5 A4 D5:0.5 D5:0.5 B4:0.5 A4:0.5 B4:0.5 D4:0.5 A4:0.5 B4:0.5 D5:0.5 A4:0.5 G4 G4:0.5 A4:0.5 B4:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 B4:0.5 B4:0.5 A4:0.5 A4:2.5 G4:0.5 A4:0.5 G4:0.5 G4:0.5 A4:0.5 G4:0.5 A4:0.5 A4:0.5 B4:0.5 D5:0.5 B4:0.5 B4:2.5 D5:0.5 D5:0.5 B4:0.5 A4:0.5 B4:0.5 E4:0.5 A4:0.5 B4:0.5 D5:0.5 B4:0.5 A4 D5:0.5 D5:0.5 B4:0.5 A4:0.5 B4:0.5 D4:0.5 A4:0.5 B4:0.5 D5:0.5 A4:0.5 G4 G4:0.5 A4:0.5 B4:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 B4:0.5 B4:0.5 A4:0.5 A4:2.5 B4:0.5 A4:0.5 A4:0.5 A4:0.5 G4 G4:4.5 R:0.5" },
+  { title: "夜曲", artist: "周杰伦", cat: "流行", level: "副歌两遍", keyPc: 0, bpm: 87, part: "副歌两遍 · 为你弹奏肖邦的夜曲到你埋葬的地方叫幽冥（虫虫钢琴总谱核对 原调Ab移C调 1=C）", tags: "zhoujielun jay yequ nocturne 流行 肖邦 为你弹奏",
+    srcName: "虫虫钢琴 · 夜曲总谱", srcUrl: "https://www.gangqinpu.com/jianpu/1153261.htm",
+    chords:["Am", "G", "F", "E7", "Am", "G", "F", "E7", "Am", "G", "F", "E7", "Am", "G", "F", "E7", "Am", "G", "F", "E7", "Am", "G"], notes: "A4:0.5 B4:0.5 C5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 E5 E5:3 A4:0.5 A4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 C5 C5:2 F4:0.5 F4:0.5 F4:0.5 F4:0.5 F4:0.5 E4:0.5 E4:0.5 D4:2.5 D4:0.5 C4:0.5 B3:0.5 C4:0.5 C4:0.5 B3:3.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 E5 E5:2.5 A4:0.5 A4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 C5 C5:2 F4:0.5 F4:0.5 F4:0.5 F4:0.5 E4:0.5 D4:0.5 B3:0.5 C4:0.5 A3:2 A4:0.5 B4:0.5 C5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 E5 E5:3 A4:0.5 A4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 C5 C5:2 F4:0.5 F4:0.5 F4:0.5 F4:0.5 F4:0.5 E4:0.5 E4:0.5 D4:2.5 D4:0.5 C4:0.5 B3:0.5 C4:0.5 C4:0.5 B3:3.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 E5 E5:2.5 A4:0.5 A4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 C5 C5:2 F4:0.5 F4:0.5 F4:0.5 F4:0.5 E4:0.5 D4:0.5 B3:0.5 C4:0.5 A3:2" },
+  { title: "简单爱", artist: "周杰伦", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 97, part: "主歌+副歌 · 说不上为什么到唱着歌一直走（kanpu和弦谱核对 C调 1=C）", tags: "zhoujielun jay jiandanai simplelove 流行 说不上为什么 牵着你的手",
+    srcName: "kanpu · 简单爱和弦谱", srcUrl: "https://www.kanpu8.com/cn/chords/simple-love/",
+    chords:["C", "G", "Am", "F", "C", "G", "Am", "F", "C", "G", "Am", "Em", "F", "C", "Dm7", "G", "C", "G", "Am", "F", "C", "G", "Am", "F", "C"], notes: "A4:0.5 A4:0.5 C5:0.5 C5:0.5 A4:0.5 C5:0.5 A4:0.5 A4:0.5 C5:0.5 C5:0.5 A4:0.5 C5:2.5 A4:0.5 A4:0.5 C5:0.5 C5:0.5 A4:0.5 C5:0.5 G4:0.5 A4:0.5 C5:0.5 A4:0.5 C5:0.5 D5:0.5 D5:0.5 C5:1.5 A4:0.5 A4:0.5 C5:0.5 C5:0.5 A4:0.5 C5:0.5 A4:0.5 A4:0.5 C5:0.5 C5:0.5 A4:0.5 C5:2.5 A4:0.5 A4:0.5 C5:0.5 C5:0.5 A4:0.5 C5:0.5 G4:0.5 A4:0.5 C5:0.5 A4:0.5 C5:0.5 D5:0.5 D5:0.5 C5:1.5 G4:0.5 C5:0.5 C5:0.5 C5:0.5 G4:0.5 C5:0.5 B4:0.5 A4:0.5 B4:0.5 C5:0.5 C5:0.5 D5:0.5 E5:2 F5:0.5 F5:0.5 F5:0.5 E5:0.5 D5:0.5 G4:0.5 F4:0.5 F5:0.5 F5:0.5 F5:0.5 E5:0.5 D5:0.5 C5:0.5 C5:1.5 G4:0.5 C5:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 E5:0.5 E5:0.5 D5:0.5 C5:0.5 B4:2 G4:0.5 C5:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 E5:0.5 E5:0.5 F5:0.5 E5:0.5 C5:2 C5:0.5 C5:0.5 A4:0.5 B4:0.5 B4:0.5 C5:0.5 C5:0.5 C5:0.5 G4:0.5 C5:0.5 G4:0.5 C5:0.5 B4:0.5 C5:1.5 C5:0.5 A4:0.5 D5:0.5 D5:0.5 E5:0.5 E5:0.5 F5:0.5 F5:0.5 F5:0.5 E5:0.5 D5:0.5 C5:2.5 G4:0.5 C5:0.5 C5:0.5 C5:0.5 G4:0.5 C5:0.5 B4:0.5 A4:0.5 B4:0.5 C5:0.5 C5:0.5 D5:0.5 E5:2 F5:0.5 F5:0.5 F5:0.5 E5:0.5 D5:0.5 G4:0.5 F4:0.5 F5:0.5 F5:0.5 F5:0.5 E5:0.5 D5:0.5 C5:0.5 C5:5 R:0.5" },
+  { title: "稻香", artist: "周杰伦", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 82, part: "主歌+副歌 · 对这个世界到回到最初的美好（kanpu和弦谱核对 原调A移C调 1=C）", tags: "zhoujielun jay daoxiang 流行 对这个世界 还记得你说家是唯一的城堡",
+    srcName: "kanpu · 稻香和弦谱", srcUrl: "https://www.kanpu8.com/cn/chords/rice-field/",
+    chords:["C>G", "Am>Em", "Dm>G", "C", "C>G", "Am>Em", "Dm>G", "C", "C>G", "Am>Em", "Dm>G", "C", "C>G", "Am>Em", "Dm>G", "C", "C>G", "Am>Em", "Dm>G", "C", "C>G", "Am>Em", "Dm>G", "C", "C>G"], notes: "C5:0.5 C5:0.5 A4:0.5 C5:0.5 A4:0.5 C5:0.5 C5:0.5 C5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 E5:0.5 C5 C5:0.5 A4:0.5 C5:0.5 C5:0.5 C5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 E5:0.5 C5:2.5 C5:0.5 A4:0.5 C5:0.5 C5:0.5 C5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:0.5 D5:0.5 E5:2 D5:0.5 E5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 A4:1.5 C5:0.5 A4:0.5 C5:0.5 C5:0.5 C5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 E5:0.5 C5:0.5 C5:0.5 C5:0.5 A4:0.5 C5:0.5 C5:0.5 C5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 E5:0.5 C5:2 G4:0.5 F4:0.5 E5:0.5 E5:0.5 D5:0.5 D5:0.5 C5:0.5 D5:0.5 C5:0.5 E5:0.5 C5:3 E5:0.5 E5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 E5:0.5 D5:0.5 C5 C5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 C5:0.5 A4:2 A4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:0.5 D5:0.5 E5:3 E5:0.5 E5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 G5:0.5 E5:0.5 D5:0.5 C5 C5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 E5:0.5 C5:0.5 A4:2.5 A4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:0.5 C5:3" },
+  { title: "告白气球", artist: "周杰伦", cat: "流行", level: "前奏+主歌+副歌", keyPc: 11, bpm: 90, part: "前奏+主歌+副歌 · 塞纳河畔左岸的咖啡到在说我愿意（虫虫钢琴五线谱核对 原调B调 1=B 前奏八度已修 速度90）", tags: "zhoujielun jay gaobaiqiqiu 流行 塞纳河畔 亲爱的爱上你",
+    srcName: "虫虫钢琴 · 告白气球钢琴谱", srcUrl: "https://www.gangqinpu.com/jianpu/977473.htm",
+    chords:["B>F#", "G#m>D#m", "E>F#", "B>F#", "B>F#", "G#m>D#m", "E>F#", "B>F#", "B>F#", "G#m>D#m", "E>F#", "B>F#", "B>F#", "G#m>D#m", "E>F#", "B>F#", "B>F#", "G#m>D#m", "E>F#", "B>F#", "B>F#", "G#m>D#m", "E>F#", "B>F#", "B>F#", "G#m>D#m", "E>F#", "B>F#", "B>F#", "G#m>D#m", "E>F#"], notes: "F#5:0.5 B5:0.5 A#5:0.5 F#5:0.5 B4:0.5 B4:0.5 F#5:0.5 C#5:0.5 D#5:0.5 D#5:0.5 D#5 D#5:0.5 F#5:0.5 B5:0.5 A#5:0.5 F#5:0.5 B4:0.5 B4:0.5 F#5:0.5 C#5:0.5 D#5:0.5 E5:0.5 D#4:2.5 D#4:0.5 F#4:0.5 C#5:0.5 B4:0.5 A#4:0.5 B4:0.5 B4:0.5 C#5:0.5 D#5:0.5 B4:0.5 B4:0.5 G#4:2.5 G#4:0.5 A#4:0.5 B4:0.5 F#4:0.5 F#4:0.5 B3:0.5 F#4:0.5 E4:0.5 D#4:0.5 C#4:0.5 B3:0.5 B3:2.5 B4:0.5 B4:0.5 A#4:0.5 B4:0.5 A#4:0.5 B4:0.5 A#4:0.5 B4:0.5 C#5:0.5 D#5:1.5 A#4:0.5 A#4:0.5 G#4:0.5 A#4:0.5 G#4:0.5 A#4:0.5 G#4:0.5 A#4:0.5 B4:2 G#4:0.5 B4:0.5 D#5:0.5 C#5:0.5 B4:0.5 D#5:0.5 D#5:3 B4:0.5 B4:0.5 A#4:0.5 B4:0.5 A#4:0.5 B4:0.5 A#4:0.5 B4:0.5 C#5:0.5 D#5:1.5 A#4:0.5 A#4:0.5 G#4:0.5 A#4:0.5 G#4:0.5 A#4:0.5 G#4:0.5 A#4:0.5 B4:2 G#4:0.5 B4:0.5 D#5:0.5 C#5:0.5 B4:0.5 B4:0.5 B4:2 G#4:0.5 A#4:0.5 B4:0.5 B4:0.5 B4:0.5 B4:0.5 G#4:0.5 G#4:0.5 A#4:0.5 B4:0.5 B4:0.5 B4:0.5 C#5:0.5 C#5:0.5 F#4:0.5 G#4:1.5 A#4:0.5 A#4:0.5 A#4:0.5 A#4:0.5 F#4:0.5 F#4:0.5 G#4:0.5 A#4:0.5 A#4:0.5 A#4:0.5 B4:0.5 B4:0.5 B4:0.5 B4:0.5 C#5 D#5:0.5 D#5:0.5 D#5:0.5 G#4:0.5 B4:0.5 B4:0.5 C#5:0.5 D#5:0.5 D#5:0.5 G#4:0.5 D#5:0.5 C#5:0.5 B4:0.5 B4:0.5 C#5 D#5:0.5 D#5:0.5 D#5:0.5 D#5:0.5 B4:0.5 D#5:0.5 C#5:0.5 C#5:2.5 F#4:0.5 E5:0.5 D#5:0.5 D#5:0.5 E5:0.5 D#5:0.5 C#5:0.5 C#5:0.5 B4:0.5 C#5:0.5 D#5:0.5 B4:0.5 B4:2 G#4:0.5 B4:0.5 F#5:0.5 B4:0.5 D#5:0.5 D#5:0.5 D#5:3 F#4:0.5 E5:0.5 D#5:0.5 D#5:0.5 E5:0.5 D#5:0.5 C#5:0.5 C#5:0.5 B4:0.5 C#5:0.5 D#5:0.5 G#5:0.5 G#5:2 F#5:0.5 A#4:0.5 B4:0.5 C#5:0.5 C#5:0.5 B4:0.5 B4:3" },
+  { title: "江南", artist: "林俊杰", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 60, part: "主歌+副歌 · 风到这里就是粘到心碎了才懂（Yopu和弦谱核对 原调Bb移C调 1=C）", tags: "linjunjie jj jiangnan 流行 风到这里就是粘 圈圈圆圆圈圈",
+    srcName: "Yopu · 江南和弦谱", srcUrl: "https://yopu.co/view/813EWmAP",
+    chords:["F", "G", "E7", "Am", "Dm", "F", "G", "Am", "F", "G", "E7", "Am", "Dm", "F", "G", "Am", "F", "G", "E7", "Am", "Dm", "F", "G", "Am", "F", "G", "E7", "Am", "Dm", "F", "G", "Am", "F", "G"], notes: "A4:0.5 B4:0.5 C5:0.5 G4:0.5 E4:0.5 C4:0.5 C4:0.5 A4:2.5 B4:0.5 B4:0.5 B4:0.5 C5:0.5 B4:0.5 G4:0.5 A4:3 A4:0.5 A4:0.5 B4:0.5 C5:0.5 G4:0.5 E4:0.5 C4:0.5 C4:0.5 A4:2 B4:0.5 B4:0.5 B4:0.5 C5:0.5 D5:0.5 C5:0.5 B4:0.5 G4:0.5 A4:2 A4:0.5 B4:0.5 C5:0.5 G4:0.5 E4:0.5 C4:0.5 C4:0.5 A4:2.5 B4:0.5 B4:0.5 B4:0.5 C5:0.5 B4:0.5 G4:0.5 A4:0.5 C5:0.5 A4:0.5 A4:1.5 A4:0.5 B4:0.5 C5:0.5 G4:0.5 E4:0.5 C4:0.5 C4:0.5 A4:2.5 B4:0.5 B4:0.5 B4:0.5 C5:0.5 D5:0.5 C5:0.5 B4:0.5 G4:0.5 A4:2 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:1.5 E4:0.5 D4:0.5 E4:0.5 F4:0.5 E4:0.5 C4:0.5 D4:0.5 C4:0.5 C4:2 C4:0.5 C4:0.5 G3:0.5 C4:0.5 C4:0.5 C4:0.5 A3:0.5 G3:0.5 C4:0.5 C4:0.5 C4:0.5 A3:0.5 G3:2 C4:0.5 D4:0.5 E4:0.5 F4:0.5 E4:0.5 F4:0.5 G4:0.5 F4:0.5 E4:0.5 C4:0.5 D4 D4:0.5 F4:0.5 E4:0.5 D4:2.5 C4:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.5 D4:0.5 B3 B3:0.5 G3:2 A4:0.5 A4:0.5 A4:0.5 C5:0.5 C5:0.5 G4:0.5 G4:0.5 C5:2.5 F4:0.5 E4:0.5 F4:0.5 E4:0.5 G4:0.5 F4:0.5 E4:0.5 C4:0.5 D4 D4:0.5 C4:0.5 D4:2 E4:0.5 F4:0.5 E4:0.5 F4:0.5 G4:0.5 F4:0.5 E4:0.5 C4:0.5 D4 D4:0.5 F4:0.5 E4:0.5 D4:1.5 C4:0.5 B3:0.5 C4:0.5 D4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.5 D4:0.5 B3 B4:0.5 C5:0.5 B4:0.5 G4 A4:0.5 A4:0.5 A4:0.5 C5:0.5 C5:0.5 G4:0.5 G4:0.5 C5:2.5 F4:0.5 E4:0.5 F4:0.5 E4:0.5 G4:0.5 F4:0.5 E4:0.5 C4:0.5 D4 F4:0.5 E4:0.5 D4:0.5 D4 C4:0.5 C4:3.5 R:0.5" },
+  { title: "小幸运", artist: "田馥甄", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 79, part: "主歌+副歌 · 我听见雨滴落在青青草地到她会有多幸运（kanpu和弦谱核对 原调F移C调 1=C）", tags: "tianfuzhen hebe xiaoxingyun 流行 我听见雨滴 原来你是我最想留住的幸运",
+    srcName: "kanpu · 小幸运和弦谱", srcUrl: "https://www.kanpu8.com/cn/chords2/little-luck/",
+    chords:["C", "D7", "G7", "C", "Am", "D7", "G7", "C", "F", "G7", "Em", "Am", "Dm7", "D7", "G", "G", "C", "D7", "G7", "C", "Am", "D7", "G7", "C", "F", "G7", "Em", "Am"], notes: "E4:0.5 E4:0.5 G4:0.5 G4:0.5 C5:0.5 C5:0.5 B4:0.5 B4:0.5 A4:0.5 E4:0.5 A4 A4:0.5 A4:0.5 B4:0.5 B4:0.5 E5:0.5 E5:0.5 B4:0.5 B4:0.5 G4:0.5 E4:0.5 G4 E4:0.5 E4:0.5 G4:0.5 G4:0.5 C5:0.5 C5:0.5 B4:0.5 B4:0.5 A4:0.5 E4:0.5 A4 A4:0.5 B4:0.5 A4:0.5 B4:0.5 E5:0.5 D5:0.5 C5:3 E4:0.5 E4:0.5 G4:0.5 G4:0.5 C5:0.5 C5:0.5 B4:0.5 B4:0.5 A4:0.5 E4:0.5 A4 A4:0.5 A4:0.5 B4:0.5 B4:0.5 E5:0.5 B4:0.5 B4:0.5 G4:0.5 E4:0.5 G4:1.5 E4:0.5 E4:0.5 G4:0.5 G4:0.5 C5:0.5 C5:0.5 B4:0.5 B4:0.5 A4:0.5 E4:0.5 A4 A4:0.5 B4:0.5 A4:0.5 B4:0.5 E5:0.5 E5:0.5 D5:0.5 C5:2.5 G4:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 E5:0.5 G4:0.5 D5:0.5 E5:0.5 G4:0.5 D5:0.5 E5:2.5 D5:0.5 D5:0.5 E5:0.5 F5:0.5 E5:0.5 D5:0.5 B4:0.5 C5:0.5 E4:0.5 A4:0.5 C5:0.5 E4:0.5 A4:0.5 B4:1.5 B4:0.5 B4:0.5 E5:0.5 G5:0.5 E5:0.5 C5:0.5 B4:0.5 A4:0.5 F5:0.5 F5:1.5 G5:0.5 F5:0.5 E5:0.5 G4:0.5 E5:0.5 E5:0.5 F5:0.5 E5:0.5 C5:0.5 F5:0.5 D5:0.5 D5:2.5 D5:0.5 C5:0.5 E5:0.5 D5:0.5 C5:0.5 E5:0.5 D5:0.5 C5:0.5 E5:0.5 G4:0.5 D5:0.5 E5:0.5 G4:0.5 D5:0.5 E5 D5:0.5 D5:0.5 E5:0.5 F5:0.5 E5:0.5 D5:0.5 B4:0.5 C5:0.5 E4:0.5 A4:0.5 C5:0.5 E4:0.5 A4:0.5 B4:1.5 B4:0.5 B4:0.5 E5:0.5 G5:0.5 E5:0.5 C5:0.5 B4:0.5 A4:0.5 F5:0.5 F5:1.5 G5:0.5 F5:0.5 E5:0.5 G4:0.5 E5:0.5 E5:0.5 F5:0.5 E5:0.5 C5:0.5 F5:0.5 D5:0.5 D5:0.5 E5:0.5 C5:0.5 C5:0.5 E5:0.5 D5:0.5 C5:3.5" },
+  { title: "起风了", artist: "买辣椒也用券", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 74, part: "主歌+副歌 · 这一路上走走停停到心之所动且就随缘去吧（kanpu和弦谱核对 移C调 1=C）", tags: "qifengle 流行 这一路上走走停停 我曾难自拔于世界之大 我曾将青春翻涌成她",
+    srcName: "kanpu · 起风了和弦谱", srcUrl: "https://kanpu8.com/cn/chords/the-wind-rises/",
+    chords:["F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am", "F>G", "Em>Am"], notes: "D4:0.5 C4:0.5 D4:0.5 C4:0.5 D4:0.5 E4:0.5 G4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.5 C4:0.5 D4:0.5 E4:0.5 D4:0.5 C4:0.5 G3:2 D4:0.5 C4:0.5 D4:0.5 C4:0.5 D4:0.5 E4:0.5 G4:0.5 E4:0.5 D4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:2 D4:0.5 C4:0.5 D4:0.5 C4:0.5 D4:0.5 E4:0.5 G4:0.5 E4:0.5 D4:0.5 E4:0.5 D4:0.5 C4:0.5 A3:2 E4:0.5 D4:0.5 C4:0.5 D4:0.5 C4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.5 C4:0.5 G3:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.5 C4:2.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 A4:0.5 G4:0.5 A4:0.5 C4:0.5 B4:0.5 A4:0.5 B4 B4:0.5 A4:0.5 B4:0.5 E4:0.5 C5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:2 G4:0.5 A4:0.5 G4:0.5 A4:0.5 G4:0.5 A4:0.5 G4:0.5 A4:0.5 G4:0.5 D4:0.5 G4:0.5 E4:2.5 C4:0.5 D4:0.5 E4:0.5 C4:0.5 A4:0.5 G4:0.5 A4:0.5 C4:0.5 B4:0.5 A4:0.5 B4 B4:0.5 A4:0.5 B4:0.5 E4:0.5 C5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:2 G4:0.5 A4:0.5 E5:0.5 E5:0.5 G4:0.5 A4:0.5 E5:0.5 E5:0.5 G4:0.5 A4:0.5 A4 C5:0.5 D5:0.5 E5:0.5 A5:0.5 G5:0.5 A5:0.5 G5:0.5 A5:0.5 G5:0.5 D5:1.5 D5:0.5 E5:0.5 A5:0.5 G5:0.5 A5:0.5 G5:0.5 A5:0.5 G5:0.5 E5:2 C5:0.5 A4:0.5 C5:0.5 C5:0.5 D5:0.5 C5:0.5 A4:0.5 C5:0.5 E5:0.5 E5:0.5 D5 C5:0.5 D5:0.5 E5:0.5 A5:0.5 G5:0.5 A5:0.5 G5:0.5 A5:0.5 G5:2 D5:0.5 E5:0.5 A5:0.5 G5:0.5 A5:0.5 G5:0.5 A5:0.5 G5:2.5 E5:0.5 D5:0.5 C5:0.5 A4:0.5 E5:0.5 D5:0.5 C5:0.5 A4:0.5 C5:0.5 C5:3.5 C5:0.5 D5:0.5 E5:0.5 A5:0.5 G5:0.5 A5:0.5 G5:0.5 A5:0.5 G5:0.5 D5:1.5 E5:0.5 D5:0.5 C5:0.5 A4:0.5 E5:0.5 D5:0.5 C5:0.5 A4:0.5 C5:0.5 C5:5 R:0.5" },
+  { title: "成都", artist: "赵雷", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 90, beatsPerBar: 3, part: "主歌+副歌 · 让我掉下眼泪的不止昨夜的酒到坐在小酒馆的门口（kanpu和弦谱核对 原调D移C调 1=C 6/8拍）", tags: "zhaolei chengdu 流行 让我掉下眼泪 和我在成都的街头走一走",
+    srcName: "kanpu · 成都和弦谱", srcUrl: "https://kanpu8.com/cn/chords/chengdu/",
+    chords:["C", "Em", "F", "G", "C", "Em", "F", "G", "Em", "Am", "F", "G", "C", "Am", "F", "G", "C", "Em", "F", "G", "C", "Em", "F", "G", "Em", "Am", "F", "G", "C", "Am", "F", "G", "C"], notes: "G3:0.5 C4:0.5 C4:0.5 D4:0.5 E4:0.5 G4:0.5 E4:0.5 E4:0.5 E4:0.5 A4:0.5 C4:0.5 D4:0.5 C4:0.5 A4:0.5 G4:2 G3:0.5 C4:0.5 C4:0.5 D4:0.5 E4:0.5 A4:0.5 E4:0.5 G4:0.5 G4:0.5 E4:0.5 D4:0.5 C4:0.5 C4:0.5 D4:2.5 G3:0.5 D4:0.5 D4:0.5 E4:0.5 G4:0.5 G4:0.5 E4:0.5 G4:0.5 A4:0.5 C5:0.5 A4:0.5 A4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.5 E4 G3:0.5 C4:0.5 C4:0.5 D4:0.5 E4:0.5 G4:0.5 E4:0.5 E4:0.5 E4:0.5 A4:0.5 C4:0.5 D4:0.5 C4:0.5 A4:0.5 G4:2 G3:0.5 C4:0.5 C4:0.5 D4:0.5 E4:0.5 A4:0.5 E4:0.5 G4:0.5 G4:0.5 E4:0.5 D4:0.5 C4:0.5 C4:0.5 D4:2.5 G3:0.5 D4:0.5 D4:0.5 E4:0.5 G4:0.5 G4:0.5 E4:0.5 G4:0.5 A4:0.5 C5:0.5 A4:0.5 A4:0.5 E4:0.5 D4:0.5 C4:0.5 D4:0.5 E4 E4:0.5 G4:0.5 G4:0.5 G4:0.5 E4:0.5 G4:0.5 A4:0.5 A4:0.5 E4:0.5 D4:0.5 C4:0.5 C4:0.5 D4:0.5 G4:0.5 E4:0.5 E4:0.5 E4 G4:0.5 G4:0.5 E4:0.5 G4:0.5 A4:0.5 A4:0.5 E4:0.5 D4:0.5 C4:0.5 C4:0.5 D4:0.5 E4:0.5 D4:0.5 C4:0.5 C4:0.5 A4:0.5 A4:0.5 C4:0.5 C4:0.5 D4:0.5 D4:0.5 G4:0.5 E4:0.5 E4:0.5 E4:0.5 G4:2.5 A4:0.5 G4:0.5 A4:0.5 G4:0.5 D4:0.5 E4:0.5 E4:0.5 C4:0.5 D4:0.5 D4:0.5 C4:0.5 A4:0.5 D4:0.5 E4:0.5 D4:0.5 C4:1.5 D4:0.5 D4:0.5 D4:0.5 D4:0.5 E4:0.5 A4:0.5 G4:0.5 G4:0.5 E4:0.5 G4:0.5 A4:0.5 A4:0.5 E4:0.5 D4:0.5 C4:0.5 C4:0.5 D4:0.5 G4:0.5 E4:0.5 E4:0.5 E4:2" },
+  { title: "花海", artist: "周杰伦", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 76, part: "主歌+副歌 · 静止了所有的花开到爱已不存在（kanpu和弦谱核对 原调A移C调 1=C）", tags: "zhoujielun jay huahai 流行 静止了所有的花开 不要你离开",
+    srcName: "kanpu · 花海和弦谱", srcUrl: "https://kanpu8.com/cn/chords2/floral-sea/",
+    chords:["C", "G", "Am", "F", "F", "C", "Dm", "G", "C", "G", "Am", "F", "F", "C", "Dm", "G", "C", "G", "Am", "F", "F", "C", "Dm"], notes: "C5:0.5 E5:0.5 E5:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 E5:2.5 C5:0.5 E5:0.5 E5:0.5 F5:0.5 E5:0.5 G5:0.5 C5:3 C5:0.5 F5:0.5 F5:0.5 F5:0.5 E5:0.5 C5:0.5 G4:0.5 E5:0.5 C5:0.5 E5:0.5 D5:0.5 C5:0.5 E5:0.5 D5:0.5 C5:0.5 E5:0.5 D5:2 C5:0.5 E5:0.5 E5:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 G5:2.5 C5:0.5 E5:0.5 E5:0.5 F5:0.5 E5:0.5 G5:0.5 C5:3 C5:0.5 F5:0.5 F5:0.5 F5:0.5 E5:0.5 C5:0.5 G4:0.5 E5:0.5 C5:0.5 G5:0.5 F5:0.5 F5:0.5 C5:0.5 C5:0.5 B4:0.5 C5:2.5 C5:0.5 D5:0.5 E5:0.5 G5:0.5 G5:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 D5:0.5 E5:0.5 B4:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 A4:0.5 G4:2 C5:0.5 D5:0.5 E5:0.5 G5:0.5 G5:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 C5:0.5 C5:0.5 D5:0.5 E5:0.5 G5:0.5 G5:0.5 F5:0.5 F5:0.5 E5:0.5 C5:0.5 E5:0.5 E5:0.5 D5:1.5 C5:0.5 D5:0.5 E5:0.5 G5:0.5 G5:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 D5:0.5 E5:0.5 B4:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 A4:0.5 G4:2 C5:0.5 D5:0.5 E5:0.5 G5:0.5 G5:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 C5:0.5 D5:0.5 E5:0.5 G5:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 B4:0.5 C5:3" },
+  { title: "七里香", artist: "周杰伦", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 71, part: "主歌+副歌 · 窗外的麻雀在电线杆上多嘴到你是我唯一想要的了解（kanpu和弦谱核对 原调Eb移C调 1=C）", tags: "zhoujielun jay qilixiang 流行 窗外的麻雀 雨下整夜我的爱溢出就像雨水",
+    srcName: "kanpu · 七里香和弦谱", srcUrl: "https://www.kanpu8.com/cn/chords/orange-jasmine/",
+    chords:["Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C", "Am>F", "G>C"], notes: "G4:0.5 D5:0.5 C5:0.5 C5:0.5 D5:0.5 C5:0.5 E5:0.5 E5:0.5 D5:0.5 D5:0.5 D5 G4:0.5 G4:0.5 F4:0.5 E4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 A4:0.5 D4:0.5 F4:0.5 F4:0.5 E4:2 G4:0.5 C5:0.5 B4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 C5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:0.5 G4 C5:0.5 B4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 B4:0.5 B4:0.5 A4:0.5 A4:0.5 B4:0.5 A4:0.5 A4:0.5 G4:0.5 G4:2.5 G4:0.5 C5:0.5 C5:0.5 E4:0.5 A4:0.5 A4:0.5 G4:0.5 D5:0.5 D5:0.5 D4:0.5 F4:0.5 F4:0.5 F4:0.5 E4:1.5 G4:0.5 G4:0.5 F4:0.5 F4:0.5 E4:0.5 E4:0.5 E4:0.5 D4:0.5 D4:0.5 D4:0.5 C4:0.5 E4:0.5 D4:0.5 D4:0.5 F4:0.5 E4:2.5 G4:0.5 C5:0.5 C5:0.5 E4:0.5 A4:0.5 A4:0.5 G4:0.5 G4:0.5 D5:0.5 D5:0.5 D4:0.5 D4:0.5 F4:0.5 E4:1.5 G4:0.5 G4:0.5 E5:0.5 E5:0.5 D5:0.5 D5:0.5 C5:0.5 C5:0.5 D5:0.5 C5:0.5 E5:0.5 E5:0.5 D5:0.5 D5:0.5 D5 G4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 B4:0.5 C5:0.5 D5:0.5 C5:0.5 C5 G4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 D5:0.5 E5:0.5 F5:0.5 E5:0.5 E5:0.5 E5:2.5 G4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 C5:0.5 C5:2.5 C5:0.5 C5:0.5 E5:0.5 D5:0.5 C5:0.5 C5:0.5 B4:0.5 D5:0.5 C5:0.5 C5:3.5 G4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 B4:0.5 C5:0.5 D5:0.5 C5:0.5 C5 G4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 D5:0.5 E5:0.5 F5:0.5 E5:0.5 E5 G4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 D5:0.5 C5:0.5 D5:0.5 F5:0.5 E5:0.5 E5:0.5 C5:2 C5:0.5 C5:0.5 E5:0.5 D5:0.5 C5:0.5 C5:0.5 B4:0.5 D5:0.5 C5:0.5 C5:0.5 C5:3" },
+  { title: "修炼爱情", artist: "林俊杰", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 67, part: "主歌+副歌 · 凭什么要失望到我会受不了这样（kanpu和弦谱核对 原调Eb移C调 1=C）", tags: "linjunjie jj xiulianaiqing 流行 凭什么要失望 修炼爱情的心酸",
+    srcName: "kanpu · 修炼爱情和弦谱", srcUrl: "https://www.kanpu8.com/cn/chords/practice-love/",
+    chords:["C", "F", "C", "F", "Am", "Em", "Dm7", "G", "F", "G", "Em", "Am", "Dm7", "G", "C", "C", "C", "F", "C", "F", "Am", "Em", "Dm7", "G", "F", "G", "Em", "Am", "Dm7", "G"], notes: "E4:0.5 E4:0.5 E4:0.5 G4:0.5 G4:0.5 A4:0.5 A4:0.5 G4:0.5 F4:0.5 F4:3.5 E4:0.5 E4:0.5 E4:0.5 G4:0.5 G4:0.5 A4:0.5 A4:0.5 G4:0.5 F4:0.5 F4:2 A4:0.5 B4 B4:0.5 C5:0.5 C5:0.5 C5:0.5 E4:0.5 B4:0.5 A4:0.5 A4:0.5 A4:0.5 G4:0.5 F4:0.5 F4:2.5 A4:0.5 B4:0.5 B4:0.5 C5:0.5 C5:0.5 C5:0.5 D5:0.5 B4:0.5 A4:0.5 A4:0.5 A4:0.5 G4:0.5 F4:0.5 F4:3.5 E4:0.5 D4:2 D5:0.5 E5:0.5 D5:0.5 C5:2 A4:0.5 D5:0.5 D5:0.5 D5 D5:0.5 E5:0.5 D5:0.5 C5:2 G4:0.5 D5:0.5 D5:0.5 D5:0.5 B4:0.5 C5:0.5 C5 C5:0.5 D5:1.5 E5:0.5 F5:0.5 F5:0.5 F5:0.5 A5:0.5 C5:0.5 B4:0.5 A4:0.5 A4:0.5 B4:1.5 A4:0.5 G4:2 D5:0.5 E5:0.5 D5:0.5 C5:2 C5:0.5 A4:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 C5:0.5 A4:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 C5:0.5 G4:0.5 D5:0.5 D5:0.5 B4:0.5 C5:0.5 C5 F4:0.5 C5:0.5 C5:0.5 C5:0.5 A4:0.5 B4:0.5 C5:0.5 B4:0.5 C5:0.5 C5:0.5 D5 D5:2 D5:0.5 E5:0.5 D5:0.5 C5:0.5 A4:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 G4:0.5 D5:0.5 D5:0.5 D5:0.5 B4:0.5 C5:0.5 C5:0.5 C5:0.5 D5:2 E5:0.5 F5:0.5 F5:0.5 F5:0.5 A5:0.5 C5:0.5 B4:0.5 A4:0.5 A4:0.5 B4:1.5 B4:0.5 A4:0.5 G4:2 D5:0.5 E5:0.5 D5:0.5 C5:1.5 C5:0.5 A4:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 C5:0.5 A4:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 C5:0.5 G4:0.5 G4:0.5 G4:0.5 B4:0.5 C5:0.5 C5:4.5 R:0.5" },
+  { title: "她说", artist: "林俊杰", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 85, part: "主歌+副歌 · 他静悄悄地来过到我想只是害怕清醒（和弦间和弦谱与MIDI速度核对 C调 1=C）", tags: "linjunjie jj tashuo 流行 他静悄悄地来过 等不到天黑烟火不会太完美",
+    srcName: "和弦间 · 她说和弦谱", srcUrl: "https://chord.cafe/songs/2986-%E5%A5%B9%E8%AF%B4",
+    chords:["F", "G", "Em", "Am", "Dm", "G", "C", "C", "F", "G", "Em", "Am", "Dm", "G", "C", "C", "F", "G", "Em", "Am", "Dm", "G", "C", "C", "F", "G"], notes: "C5:0.5 C5:0.5 B4:0.5 B4:0.5 G4:0.5 C4:0.5 A4:3 C5:0.5 C5:0.5 B4:0.5 B4:0.5 G4:0.5 C4:0.5 G4:3 C5:0.5 C5:0.5 B4:0.5 B4:0.5 C5:0.5 D5:0.5 D5:3 C5:0.5 C5:0.5 B4:0.5 B4:0.5 C5:0.5 D5:0.5 D5 C5:0.5 E5:1.5 C5:0.5 C5:0.5 D5:0.5 C5:0.5 D5:0.5 C5:0.5 A5:3 C5:0.5 C5:0.5 D5:0.5 C5:0.5 D5:0.5 C5:0.5 G5 E5:0.5 D5:1.5 D5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 C5:0.5 D5:0.5 D5:2.5 C5:0.5 C5:0.5 B4:0.5 C5:0.5 D5:0.5 C5:3.5 F5:0.5 E5:0.5 F5:0.5 E5:0.5 F5:0.5 E5:0.5 F5:0.5 E5:2.5 E5:0.5 G5:0.5 G5:0.5 E5:0.5 F5:0.5 G5:0.5 C5 A5:0.5 C5:0.5 B4:0.5 A4:0.5 B4:0.5 C5:0.5 A5 G5 D5:0.5 E5:0.5 F5:0.5 E5:1.5 G5:0.5 B4:0.5 A4:0.5 G4:0.5 A4:0.5 B4:0.5 G5 E5:0.5 D5:0.5 C5 D5:0.5 E5:0.5 F5:0.5 E5:0.5 F5:0.5 E5:0.5 F5:0.5 G5:2.5 G5:0.5 F5:0.5 E5:0.5 E5:2.5 E5:0.5 F5:0.5 G5:0.5 C5:0.5 A5:0.5 C5:0.5 B4:0.5 A4:0.5 B4:0.5 C5:0.5 B4 G5 D5:0.5 E5:0.5 F5:0.5 E5:0.5 G5:0.5 G5:0.5 E5:0.5 G5:0.5 E5:0.5 G5:0.5 A5:2 E5:0.5 E5:0.5 E5:0.5 D5:0.5 D5:0.5 E5:0.5 F5:0.5 F5:4 R:0.5" },
+  { title: "蒲公英的约定", artist: "周杰伦", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 68, part: "主歌+副歌 · 小学篱笆旁的蒲公英到错过的爱情（kanpu和弦谱核对 C调 1=C）", tags: "zhoujielun jay pugongyingdeyueding 流行 小学篱笆旁的蒲公英 一起长大的约定",
+    srcName: "kanpu · 蒲公英的约定和弦谱", srcUrl: "https://kanpu8.com/cn/chords/dandelions-promise/",
+    chords:["C", "G", "Am", "F", "Dm7", "G", "C", "G", "F", "G", "Em", "Am", "Dm7", "G", "C", "C", "C", "G", "Am", "F", "Dm7", "G", "C", "G", "F", "G", "Em", "Am", "Dm7", "G", "C"], notes: "E4:0.5 F4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 A4:0.5 B4:0.5 C5:2 C5:0.5 C5:0.5 B4:0.5 D5:0.5 A4:0.5 G4:0.5 G4:0.5 G4:0.5 D5:0.5 C5:0.5 C5:0.5 E5:0.5 E5:2 C5:0.5 D5:0.5 E5:0.5 E5:0.5 F5:0.5 E5:0.5 D5:0.5 E5:0.5 C5:0.5 C5:0.5 A4:0.5 A4:2.5 A4:0.5 B4:0.5 C5:0.5 D5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 F5:0.5 D5:3.5 D5 E4:0.5 F4:0.5 G4:0.5 G4:0.5 G4:0.5 A4:0.5 B4:0.5 C5:3.5 C5:0.5 C5:0.5 B4:0.5 D5:0.5 A4:0.5 G4:0.5 G4:0.5 G4:0.5 D5:0.5 C5:0.5 C5:0.5 E5:0.5 E5:2 C5:0.5 D5:0.5 E5:0.5 E5:0.5 F5:0.5 E5:0.5 D5:0.5 E5:0.5 C5:0.5 C5:0.5 A4:0.5 A4:2.5 A4:0.5 B4:0.5 C5:0.5 D5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 F5:0.5 D5:3.5 E4:0.5 G4:0.5 C5:0.5 E5:0.5 E5 F5:0.5 D5:2.5 D5:0.5 G5:0.5 B4:0.5 C5:2.5 E5:0.5 F5:0.5 G5:0.5 C5:0.5 C5:0.5 D5:0.5 E5:0.5 E5:2.5 E4:0.5 G4:0.5 C5 E5:0.5 E5 F5:0.5 D5:2 D5:0.5 G5:0.5 B4:0.5 C5:2.5 E5:0.5 F5:0.5 G5:0.5 C5:0.5 C5:0.5 D5 C5:2.5 A5:0.5 G5:0.5 E5:0.5 D5:0.5 C5:0.5 E5 F5:0.5 D5:2 A5:0.5 G5:0.5 B4:0.5 C5:2.5 E5:0.5 F5:0.5 G5:0.5 C5:0.5 C5:0.5 D5:0.5 E5:0.5 E5:2.5 E4:0.5 G4:0.5 C5:0.5 E5:0.5 E5 D5:0.5 D5:0.5 D5:2 D5:0.5 G5:0.5 B4:0.5 D5:0.5 C5:0.5 C5:0.5 E5:0.5 F5:0.5 G5:0.5 C5:0.5 C5:0.5 D5:0.5 C5:2" },
+  { title: "圣诞结", artist: "陈奕迅", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 78, part: "主歌+副歌 · 我住的城市从不下雪到爱被我们打了死结（kanpu和弦谱核对 C调 1=C）", tags: "chenyixun eason shengdanjie 流行 我住的城市从不下雪 merry merry christmas lonely lonely christmas",
+    srcName: "kanpu · 圣诞结和弦谱", srcUrl: "https://www.kanpu8.com/cn/chords2/%e8%81%96%e8%aa%95%e7%b5%90/",
+    chords:["C", "F", "Fm", "C", "Em", "F", "Fm", "G", "C", "F", "Fm", "C", "Em", "F", "Fm", "G", "C", "F", "Fm", "C", "Em", "F", "Fm", "G", "C", "F"], notes: "C4:0.5 D4:0.5 C4:0.5 E4:0.5 G4:0.5 G4:0.5 F4:0.5 E4:0.5 C4:2 C4:0.5 D4:0.5 C4:0.5 E4:0.5 G4:0.5 E4:0.5 G4:3 F4:0.5 G4:0.5 G4:0.5 F4:0.5 G4:0.5 G4:0.5 F4:0.5 G4:0.5 E4:0.5 E4:0.5 D4:0.5 E4:0.5 D4:0.5 C4:0.5 C4:0.5 D4:0.5 E4:2 A4:0.5 F4:0.5 G4:0.5 F4:0.5 G4:0.5 E4:0.5 D4:3 C4:0.5 D4:0.5 C4:0.5 E4:0.5 G4:0.5 G4:0.5 F4:0.5 E4:0.5 C4:2 C4:0.5 D4:0.5 C4:0.5 E4:0.5 G4:0.5 E4:0.5 G4:3 F4:0.5 G4:0.5 G4:0.5 F4:0.5 G4:0.5 G4:0.5 F4:0.5 G4:0.5 E4:0.5 E4:0.5 D4:0.5 E4:0.5 D4:0.5 C4:0.5 C4:0.5 D4:0.5 E4:2 A4:0.5 F4:0.5 G4:0.5 F4:0.5 G4:0.5 E4:0.5 D4:3 E4:0.5 G4:0.5 E4:0.5 G4:0.5 D4:0.5 E4:3.5 E4:0.5 G4:0.5 E4:0.5 G4:0.5 E4:0.5 D4:0.5 E4:3 A4:0.5 A4:0.5 A4:0.5 A4:0.5 A4:0.5 C5:0.5 A4:0.5 C5:2.5 A4:0.5 G4:0.5 F4:0.5 F4:0.5 F4:0.5 F4:3.5 E4:0.5 G4:0.5 E4:0.5 G4:0.5 D4:0.5 E4:3.5 E4:0.5 G4:0.5 E4:0.5 G4:0.5 E4:0.5 D4:0.5 E4:3 A4:0.5 A4:0.5 A4:0.5 A4:0.5 A4:0.5 C5:0.5 A4:0.5 C5:2.5 A4:0.5 G4:0.5 F4:0.5 F4:0.5 C5:3.5 R:0.5" },
+  { title: "特别的人", artist: "方大同", cat: "流行", level: "主歌+副歌", keyPc: 0, bpm: 70, part: "主歌+副歌 · 爱一个人或许要慷慨到特别的人（kanpu和弦谱与Yopu数字谱核对 原调B移C调 1=C）", tags: "fangdatong tebiederen 流行 爱一个人或许要慷慨 我们是对方特别的人",
+    srcName: "kanpu · 特别的人和弦谱", srcUrl: "https://www.kanpu8.com/cn/chords/special-someone/",
+    chords:["F", "Em", "Am", "Dm7", "G", "C", "E7", "Am", "F", "Dm7", "G", "C", "C", "E7", "Am", "F", "F", "Em", "Am", "Dm7", "G", "C", "E7", "Am", "F", "Dm7", "G", "C", "C", "E7"], notes: "E5:0.5 D5:0.5 C5:0.5 E5:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 D5:2 G4:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 D5 A4:2.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 F4:0.5 F5:0.5 E5:0.5 E5:0.5 E5:2 E5:0.5 E5:0.5 E5:0.5 F5:0.5 E5:0.5 E5:0.5 E5:0.5 D5:0.5 C5:0.5 E5:1.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 G4:0.5 C5:0.5 C5:0.5 D5:0.5 E5:1.5 F5:0.5 E5:0.5 C5:0.5 A4:0.5 C5 D5:0.5 E5:2.5 F5:0.5 E5:0.5 C5:0.5 A4:0.5 C5 D5 D5:0.5 D5:1.5 E5:0.5 D5:0.5 C5:0.5 E5:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 D5:2 G4:0.5 E5:0.5 D5:0.5 C5:0.5 D5:0.5 D5 A4:2.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 F4:0.5 F5:0.5 E5:0.5 E5:0.5 E5:2 E5:0.5 E5:0.5 E5:0.5 F5:0.5 E5:0.5 E5:0.5 E5:0.5 A5:0.5 E5:0.5 D5:0.5 E5:0.5 D5 G4:0.5 G4 D5:2 C#5:0.5 D5:0.5 E5:0.5 A4:0.5 E5:0.5 E5:0.5 D5:0.5 E5:0.5 D5:0.5 E5:0.5 A4:0.5 G5:2.5 G4:0.5 A4:0.5 C5:0.5 D5:0.5 E5 G5:0.5 E5:0.5 D5:0.5 E5:3.5 G5:0.5 E5:0.5 D5:0.5 E5 G5:0.5 E5:0.5 D5:0.5 E5:2 G5:0.5 E5:0.5 D5:0.5 E5:0.5 C5:0.5 C5:0.5 A4:0.5 D5:2.5 G4:0.5 A4:0.5 C5:0.5 D5:0.5 E5 G5:0.5 E5:0.5 D5:0.5 E5:1.5 G5:0.5 E5:0.5 D5:0.5 E5 G5:0.5 E5:0.5 D5:0.5 E5:2 G5:0.5 E5:0.5 D5:0.5 E5:0.5 C5:0.5 C5:0.5 A4:0.5 D5:2.5 G4:0.5 C5:0.5 D5:0.5 C5:0.5 C5:2" },
+];
+var MODE_DESC = {
+  wait: "亮块掉到琴键上方会停住等你——弹对发光的键才继续。停得越久判定越低，尽量跟上节奏；弹错会降一档。",
+  rhythm: "亮块按节奏不停掉落，在它碰到琴键的瞬间按下对应的键。判定会告诉你早了还是晚了多少毫秒，越准分越高。",
+  demo: "先听一遍、看一遍：亮块自己掉、琴键自己响。记住旋律，再切到跟弹练习试试。",
+  free: "自由弹：没有亮块、没有分数，整架钢琴随便弹。点琴键、滑动、电脑键盘都行。"
+};
+
+/* ================= 音高工具 ================= */
+var LOW = 55, HIGH = 83; /* G3..B5 */
+var PC_NAME = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+var PC_NUM  = ["1","#1","2","#2","3","4","#4","5","#5","6","#6","7"];
+var LETTER_PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+function isBlack(m) { return [1,3,6,8,10].indexOf(m % 12) >= 0; }
+function noteLabel(m) {
+  var tonic = (typeof currentSong === "function" && chart) ? (currentSong().keyPc || 0) : 0;
+  var rel = ((m - tonic) % 12 + 12) % 12;
+  var base = 60 + tonic;
+  return PC_NUM[rel] + (m >= base + 12 ? "′" : m < base ? "̲" : "");
+}
+function refreshKeyLabels() {
+  for (var m = LOW; m <= HIGH; m++) {
+    var el = keyEls[m] && keyEls[m].querySelector(".num");
+    if (el) el.textContent = noteLabel(m);
+  }
+}
+function parseSong(song) {
+  var spb = 60 / song.bpm, t = 0, out = [];
+  song.notes.trim().split(/\s+/).forEach(function (tok) {
+    var parts = tok.split(":"), beats = parts[1] ? parseFloat(parts[1]) : 1;
+    var name = parts[0];
+    if (name !== "R") {
+      var letter = name[0], rest = name.slice(1), acc = 0;
+      if (rest[0] === "#") { acc = 1; rest = rest.slice(1); }
+      else if (rest[0] === "b") { acc = -1; rest = rest.slice(1); }
+      var oct = parseInt(rest, 10);
+      var midi = (oct + 1) * 12 + LETTER_PC[letter] + acc;
+      out.push({ midi: midi, time: t, dur: beats * spb, state: "pending" });
+    }
+    t += beats * spb;
+  });
+  return { notes: out, duration: t };
+}
+
+/* ================= 状态 ================= */
+var songIdx = 0, mode = "wait", speed = 1;
+var state = "ready";
+var chart = null, songTime = -1.7, lastTs = 0;
+var score = 0, combo = 0, maxCombo = 0;
+var counts = { perfect: 0, good: 0, ok: 0, miss: 0, wrong: 0 };
+var particles = [], ripples = [], nextKeyMidi = -1, endAt = -1;
+var pedalOn = false, volumeLevel = 1;
+var timing = { sumMs: 0, n: 0, early: 0, late: 0 };
+var anchorPerf = 0, anchorSong = -1.7, frozen = false, waitSincePerf = 0;
+var demoAudioIdx = 0, demoVisualIdx = 0;
+var FALL_WINDOW = 3.3;
+var LEAD_IN = 1.9;
+var $ = function (id) { return document.getElementById(id); };
+var stageEl = $("stage"), canvas = $("fall"), ctx = canvas.getContext("2d");
+var pianoEl = $("piano");
+var keyEls = {}, keyGeom = {}; /* midi -> {x,w} 相对舞台 */
+
+function currentSong() { return SONGS[songIdx]; }
+
+/* ================= 琴键 ================= */
+var KB_MAP = { a:60, w:61, s:62, e:63, d:64, f:65, t:66, g:67, y:68, h:69, u:70, j:71,
+               k:72, o:73, l:74, p:75, ";":76, "'":77, "]":79 };
+var MIDI_KB = {};
+Object.keys(KB_MAP).forEach(function (k) { MIDI_KB[KB_MAP[k]] = k; });
+
+(function buildPiano() {
+  var whites = [];
+  for (var m = LOW; m <= HIGH; m++) if (!isBlack(m)) whites.push(m);
+  whites.forEach(function (m) {
+    var b = document.createElement("button");
+    b.className = "wkey"; b.dataset.midi = m;
+    b.setAttribute("aria-label", PC_NAME[m % 12] + (Math.floor(m / 12) - 1));
+    b.innerHTML = '<span class="num">' + noteLabel(m) + '</span>' +
+                  '<span class="name">' + PC_NAME[m % 12] + (Math.floor(m / 12) - 1) + '</span>' +
+                  (MIDI_KB[m] ? '<span class="kb">' + MIDI_KB[m] + '</span>' : '');
+    pianoEl.appendChild(b); keyEls[m] = b;
+  });
+  var whiteIndex = 0;
+  for (var m2 = LOW; m2 <= HIGH; m2++) {
+    if (!isBlack(m2)) { whiteIndex++; continue; }
+    var bk = document.createElement("button");
+    bk.className = "bkey"; bk.dataset.midi = m2;
+    bk.setAttribute("aria-label", PC_NAME[m2 % 12] + (Math.floor(m2 / 12) - 1));
+    bk.style.left = (whiteIndex / whites.length * 100) + "%";
+    bk.style.width = "calc(100% / " + whites.length + " * 0.62)";
+    bk.innerHTML = MIDI_KB[m2] ? '<span class="kb">' + MIDI_KB[m2] + '</span>' : '';
+    pianoEl.appendChild(bk); keyEls[m2] = bk;
+  }
+})();
+
+function measureKeys() {
+  var sr = stageEl.getBoundingClientRect();
+  for (var m = LOW; m <= HIGH; m++) {
+    var r = keyEls[m].getBoundingClientRect();
+    keyGeom[m] = { x: r.left - sr.left, w: r.width };
+  }
+}
+
+/* ================= 音频：合成钢琴音色 =================
+   按网上查到的真实钢琴声学参数合成（2026-12-29 复核）：
+   · 弦的非谐性 f_n = n·f0·√(1+B·n²)，B 低音大、中高音小（约 0.0002–0.0007）
+   · 琴槌敲在弦长约 1/8 处，泛音强度按 sin(nπ/8) 加权，第 8 泛音被抑制
+   · 两段衰减：先是快速衰减的「瞬时声」，再是慢衰减的「余音」（Weinreich 1977），
+     衰减速率随频率升高（约 f^0.7），高泛音先消失、音色随时间变暗
+   · 同音两三根弦微失谐产生拍频；力度越大琴槌越硬、频谱越亮（不只是更响）
+   · 琴槌敲击噪声 + 低音琴体敲击 + 音板共振 + 小厅混响；松手制音器止音并带轻微摩擦声。 */
+var AC = null, master = null, verbIn = null, noiseBuf = null;
+var userVoices = {};   /* midi -> [voice] */
+var scheduled = [];    /* 提前排好的伴奏 / 演示音，暂停时可撤回还没响的 */
+function ensureAudio() {
+  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  var Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return;
+  AC = new Ctor();
+  var comp = AC.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5;
+  comp.attack.value = 0.003; comp.release.value = 0.24;
+  comp.connect(AC.destination);
+  master = AC.createGain(); master.gain.value = volumeLevel * 1.12;
+  /* 音板共振：低频和中频几个宽峰，给合成音加上木头琴体的厚度 */
+  var boardIn = AC.createGain();
+  var boardOut = boardIn;
+  [[165, 0.9, 2.2], [420, 1.1, 1.4], [1150, 1.6, 0.8]].forEach(function (pk) {
+    var f = AC.createBiquadFilter();
+    f.type = "peaking"; f.frequency.value = pk[0]; f.Q.value = pk[1]; f.gain.value = pk[2];
+    boardOut.connect(f); boardOut = f;
+  });
+  boardOut.connect(comp);
+  master.connect(boardIn);
+  /* 小厅混响：指数衰减噪声 + 低通 + 18ms 预延迟，湿声克制不糊 */
+  var verb = AC.createConvolver();
+  var len = Math.floor(AC.sampleRate * 1.7), buf = AC.createBuffer(2, len, AC.sampleRate);
+  for (var ch = 0; ch < 2; ch++) {
+    var d = buf.getChannelData(ch), lp = 0;
+    for (var i = 0; i < len; i++) {
+      var w = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.9);
+      lp += 0.26 * (w - lp); d[i] = lp * 1.7;
+    }
+  }
+  verb.buffer = buf;
+  var preDelay = AC.createDelay(0.05); preDelay.delayTime.value = 0.018;
+  var wetLp = AC.createBiquadFilter(); wetLp.type = "lowpass"; wetLp.frequency.value = 4200;
+  var wet = AC.createGain(); wet.gain.value = 0.34;
+  verbIn = AC.createGain(); verbIn.gain.value = 1;
+  verbIn.connect(preDelay); preDelay.connect(verb);
+  verb.connect(wetLp); wetLp.connect(wet); wet.connect(comp);
+  master.connect(verbIn);
+  noiseBuf = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.05), AC.sampleRate);
+  var nd = noiseBuf.getChannelData(0);
+  for (var j = 0; j < nd.length; j++) nd[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / nd.length, 1.6);
+}
+function stopVoice(voice, when, fade) {
+  if (!voice || voice.stopped) return;
+  voice.stopped = true;
+  var t = Math.max(when || 0, AC ? AC.currentTime : 0);
+  try {
+    voice.out.gain.cancelScheduledValues(t);
+    voice.out.gain.setTargetAtTime(0, t, Math.max(0.012, (fade || 0.16) / 3));
+  } catch (e) {}
+  voice.oscs.forEach(function (o) { try { o.stop(t + (fade || 0.16) + 0.12); } catch (e) {} });
+}
+function cancelFutureScheduled() {
+  if (!AC) { scheduled = []; return; }
+  var now = AC.currentTime;
+  scheduled = scheduled.filter(function (v) {
+    if (v.startAt > now + 0.03 && !v.stopped) {
+      stopVoice(v, now, 0.03);
+      if (v.kind === "acc" && v.bar != null) accBar = Math.min(accBar, v.bar);
+      if (v.kind === "demo" && v.index != null) demoAudioIdx = Math.min(demoAudioIdx, v.index);
+      return false;
+    }
+    return v.startAt > now - 4 && !v.stopped;
+  });
+}
+function dampAllUser() {
+  Object.keys(userVoices).forEach(function (m) {
+    (userVoices[m] || []).forEach(function (v) { stopVoice(v, AC ? AC.currentTime : 0, 0.12); });
+  });
+  userVoices = {};
+}
+function releaseUserNote(midi) {
+  var list = userVoices[midi];
+  if (!list || !list.length || !AC) return;
+  var voice = list.shift();
+  if (pedalOn) return;               /* 踏板踩着：松手也继续响 */
+  var minRingUntil = voice.startAt + 0.42;  /* 轻点也至少响一小下，不发闷 */
+  var when = Math.max(AC.currentTime, minRingUntil);
+  /* 制音器落回弦上：高音止得快、低音止得慢，带一丝毛毡摩擦声 */
+  stopVoice(voice, when, midi > 76 ? 0.16 : midi < 60 ? 0.42 : 0.28);
+  if (noiseBuf && when - AC.currentTime < 0.05) {
+    var ns = AC.createBufferSource(); ns.buffer = noiseBuf;
+    var nf = AC.createBiquadFilter(); nf.type = "lowpass"; nf.frequency.value = 900;
+    var ng = AC.createGain();
+    ng.gain.setValueAtTime(0.012, when);
+    ng.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
+    ns.connect(nf); nf.connect(ng); ng.connect(master); ns.start(when);
+  }
+}
+function playTone(midi, vel, delay, opts) {
+  ensureAudio(); if (!AC) return null;
+  opts = opts || {};
+  vel = Math.max(0.05, Math.min(1, vel == null ? 0.85 : vel));
+  /* 同一个键重复敲：旧弦先被制音器压住，不叠成一团 */
+  if (!opts.kind && userVoices[midi] && userVoices[midi].length) {
+    userVoices[midi].forEach(function (v) { stopVoice(v, AC.currentTime, 0.07); });
+    userVoices[midi] = [];
+  }
+  var freq = 440 * Math.pow(2, (midi - 69) / 12);
+  var t = AC.currentTime + Math.max(0, delay || 0);
+  var out = AC.createGain(); out.gain.value = 1;
+  var filter = AC.createBiquadFilter();
+  filter.type = "lowpass"; filter.Q.value = 0.35;
+  /* 力度越大琴槌毛毡越硬、频谱越亮；随后高频先衰减，音色自然变暗 */
+  var bright = Math.min(12500, (650 + freq * 6.5) * (0.32 + Math.pow(vel, 1.6) * 1.35));
+  filter.frequency.setValueAtTime(bright, t);
+  filter.frequency.exponentialRampToValueAtTime(Math.max(650, bright * 0.3), t + 0.85);
+  var dest = master;
+  if (AC.createStereoPanner) {
+    var pan = AC.createStereoPanner();
+    pan.pan.value = Math.max(-0.5, Math.min(0.5, (midi - 69) / 38));
+    filter.connect(pan); pan.connect(master);
+    var send = AC.createGain(); send.gain.value = opts.kind === "acc" ? 0.34 : 0.2;
+    pan.connect(send); send.connect(verbIn);
+  } else {
+    filter.connect(master);
+  }
+  out.connect(filter);
+  /* 基频的余音时长：低音长、高音短；力度大略长。伴奏音收短一点不糊旋律 */
+  var tail = Math.max(1.7, Math.min(6.2, 5.6 * Math.pow(261.6 / freq, 0.34))) *
+             (0.82 + vel * 0.3) * (opts.kind === "acc" ? 0.62 : 1);
+  /* 非谐性系数 B：低音弦粗而短 B 大，中高音 B 小 */
+  var B = 0.00006 + 0.0009 * Math.exp(-(midi - 48) / 16);
+  var maxN = opts.kind === "acc" ? 8 : 14;
+  var oscs = [];
+  function addPartial(n, detuneCents, ampScale, tailScale) {
+    var pf = freq * n * Math.sqrt(1 + B * n * n) * Math.pow(2, detuneCents / 1200);
+    if (pf > 13500) return;
+    /* 琴槌敲击点在弦长约 1/8 处：泛音按 sin(nπ/8) 加权并随 n 衰减，
+       力度越小高泛音越弱（毛毡软、接触时间长） */
+    var strike = Math.abs(Math.sin(n * Math.PI / 8)) / Math.sin(Math.PI / 8);
+    var amp = strike / Math.pow(n, 1.68) * Math.exp(-n * (1 - vel) * 0.22);
+    var peak = Math.pow(vel, 1.25) * 0.34 * amp * ampScale;
+    if (peak < 0.0006) return;
+    /* 衰减速率随泛音频率升高（约 f^0.7）：高泛音先消失 */
+    var pd = Math.max(0.14, tail * tailScale / Math.pow(n, 0.72));
+    var promptT = Math.min(pd * 0.55, 0.16 + 0.85 / Math.pow(n, 0.7) *
+                    Math.pow(261.6 / freq, 0.25));
+    var o = AC.createOscillator(); o.type = "sine"; o.frequency.value = pf;
+    var g = AC.createGain();
+    var attack = 0.0025 + (1 - vel) * 0.0035;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + attack);
+    /* 两段衰减：瞬时声快速掉到约 -14dB，之后余音慢慢拖尾 */
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * 0.42),
+                                        t + Math.min(0.2, promptT * 0.35));
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * 0.13), t + promptT);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + pd);
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + pd + 0.1);
+    oscs.push(o);
+  }
+  for (var n = 1; n <= maxN; n++) {
+    addPartial(n, 0, 1, 1);
+    /* 同音的另一根弦微失谐（约 1 音分）且衰减稍慢，产生拍频和余音感；
+       只给低次泛音加，伴奏不加，省性能 */
+    if (opts.kind !== "acc" && n <= 4)
+      addPartial(n, n % 2 ? 1.1 : -0.9, 0.38, 1.25);
+  }
+  /* 琴槌敲击瞬态：约 25ms 的带通噪声，力度越大越明显 */
+  var ns = AC.createBufferSource(); ns.buffer = noiseBuf;
+  var nf = AC.createBiquadFilter(); nf.type = "bandpass";
+  nf.frequency.value = Math.min(7200, 1100 + freq * 4.2); nf.Q.value = 0.8;
+  var ng = AC.createGain();
+  ng.gain.setValueAtTime(Math.pow(vel, 1.5) * 0.085, t);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
+  ns.connect(nf); nf.connect(ng); ng.connect(master); ns.start(t); oscs.push(ns);
+  /* 低音的琴体敲击声（约 150Hz 一带）+ 次八度共鸣 */
+  if (midi < 72) {
+    var th = AC.createOscillator(); th.type = "sine";
+    th.frequency.value = midi < 60 ? freq / 2 : 150;
+    var tg = AC.createGain();
+    tg.gain.setValueAtTime(vel * (midi < 60 ? 0.09 : 0.035), t);
+    tg.gain.exponentialRampToValueAtTime(0.0001, t + (midi < 60 ? 0.5 : 0.13));
+    th.connect(tg); tg.connect(out); th.start(t);
+    th.stop(t + (midi < 60 ? 0.55 : 0.18)); oscs.push(th);
+  }
+  var voice = { midi: midi, out: out, oscs: oscs, startAt: t, kind: opts.kind || "user",
+                index: opts.index, bar: opts.bar, stopped: false };
+  if (voice.kind === "user") (userVoices[midi] = userVoices[midi] || []).push(voice);
+  else scheduled.push(voice);
+  return voice;
+}
+
+/* ================= 自动伴奏：按小节和弦分解 ================= */
+var accOn = true, accBar = 0;
+function chordMidis(name) {
+  var m = name.match(/^([A-G])(#|b)?(m|7|maj7)?/); if (!m) return [48,52,55];
+  var root = LETTER_PC[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+  var third = (m[3] === "m") ? 3 : 4;
+  var tones = [root, root + third, root + 7];
+  if (/7/.test(name)) tones.push(root + (m[3] === "maj7" ? 11 : 10));
+  return tones.map(function (pc) { return 48 + ((pc % 12) + 12) % 12; });
+}
+function playChordBar(name, spb, beats, delay, barIdx) {
+  if (!accOn || !name) return;
+  /* "Em>C" 表示一小节内半小节换一次和弦（晴天/七里香/稻香等原曲进行） */
+  var parts = String(name).split(">");
+  if (parts.length > 1) {
+    var seg = (beats || 4) / parts.length;
+    parts.forEach(function (p, i) {
+      playChordBar(p, spb, seg, (delay || 0) + i * seg * spb / speed, barIdx);
+    });
+    return;
+  }
+  var tones = chordMidis(name), bass = tones[0] - 12;
+  var top = tones[tones.length - 1] + 12;
+  /* 两小节一种走向，避免机械重复；伴奏音量压在旋律下面 */
+  var pat = (barIdx % 2 === 0)
+    ? [[bass, 0, 0.42], [tones[1], 0.5, 0.2], [tones[2], 1, 0.22], [top, 1.5, 0.17],
+       [tones[1] + 12, 2, 0.19], [tones[2], 2.5, 0.17], [bass + 7, 3, 0.3], [tones[1], 3.5, 0.16]]
+    : [[bass, 0, 0.42], [tones[2], 0.5, 0.2], [tones[1] + 12, 1, 0.2], [tones[2], 1.5, 0.17],
+       [bass + 7, 2, 0.3], [tones[1], 2.5, 0.17], [top, 3, 0.18], [tones[2], 3.5, 0.16]];
+  pat.forEach(function (n) {
+    if (!beats || n[1] < beats)
+      playTone(n[0], n[2], (delay || 0) + n[1] * spb / speed, { kind: "acc", bar: barIdx });
+  });
+}
+$("accBtn").addEventListener("click", function () {
+  accOn = !accOn;
+  this.textContent = accOn ? "🎹 伴奏开" : "🎹 伴奏关";
+  this.classList.toggle("off", !accOn);
+  this.setAttribute("aria-pressed", String(accOn));
+  if (!accOn) cancelFutureScheduled();
+});
+$("pedalBtn").addEventListener("click", function () {
+  pedalOn = !pedalOn;
+  this.textContent = pedalOn ? "踏板开" : "踏板关";
+  this.classList.toggle("off", !pedalOn);
+  this.setAttribute("aria-pressed", String(pedalOn));
+});
+var VOL_STEPS = [[1, "🔊"], [0.7, "🔉"], [0.4, "🔈"], [0, "🔇"]];
+var volIdx = 0;
+$("volBtn").addEventListener("click", function () {
+  volIdx = (volIdx + 1) % VOL_STEPS.length;
+  volumeLevel = VOL_STEPS[volIdx][0];
+  this.textContent = VOL_STEPS[volIdx][1];
+  ensureAudio();
+  if (master) master.gain.setTargetAtTime(volumeLevel * 1.12, AC.currentTime, 0.03);
+});
+
+/* ================= 判定与反馈 =================
+   判定窗口按真实时间算（改速度不改变手感难度），并告诉你早/晚多少毫秒。
+   跟弹模式停住等太久、或弹错过，判定都会降档，不再白送完美。 */
+var judgeEl = $("judge"), judgeSubEl = $("judgeSub"), timingEl = $("timing");
+var judgeHideTimer = 0;
+function showJudge(text, color, sub, offsetMs) {
+  judgeEl.textContent = text;
+  judgeEl.style.color = color;
+  judgeEl.classList.remove("pop");
+  void judgeEl.offsetWidth;
+  judgeEl.classList.add("pop");
+  judgeSubEl.textContent = sub || "";
+  judgeSubEl.style.opacity = sub ? "1" : "0";
+  if (offsetMs != null) {
+    var clamped = Math.max(-220, Math.min(220, offsetMs));
+    $("timingDot").style.left = (50 + clamped / 220 * 50) + "%";
+    timingEl.style.opacity = "1";
+  } else timingEl.style.opacity = "0";
+  clearTimeout(judgeHideTimer);
+  judgeHideTimer = setTimeout(function () {
+    judgeSubEl.style.opacity = "0"; timingEl.style.opacity = "0";
+  }, 950);
+}
+var flashTimers = {};
+function flashKey(midi, cls, ms) {
+  var el = keyEls[midi]; if (!el) return;
+  el.classList.add(cls);
+  var k = midi + cls;
+  clearTimeout(flashTimers[k]);
+  flashTimers[k] = setTimeout(function () { el.classList.remove(cls); }, ms || 220);
+}
+function burst(midi, perfect) {
+  var g = keyGeom[midi]; if (!g) return;
+  var cx = g.x + g.w / 2, cy = stageEl.clientHeight - 4;
+  ripples.push({ x: cx, y: cy, age: 0, life: 0.5, color: perfect ? "#ffd23f" : "#cfe0ff" });
+  var n = perfect ? 22 : 14;
+  for (var i = 0; i < n; i++) {
+    var a = -Math.PI / 2 + (Math.random() - 0.5) * 1.7;
+    var sp = 90 + Math.random() * 240;
+    particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: 0.55 + Math.random() * 0.45, age: 0,
+      color: perfect && i % 3 === 0 ? "#ffd23f" : (Math.random() < 0.55 ? "#ffffff" : "#ffd98a"),
+      r: 2 + Math.random() * 3, glyph: perfect && i % 7 === 0 ? (Math.random() < 0.5 ? "♪" : "♫") : null });
+  }
+  if (particles.length > 260) particles.splice(0, particles.length - 260);
+}
+function updateHud() {
+  $("score").textContent = score;
+  var box = $("comboBox");
+  if (combo >= 2) { box.classList.add("show"); $("comboNum").textContent = combo; }
+  else box.classList.remove("show");
+  var done = 0;
+  if (chart) for (var i = 0; i < chart.notes.length; i++) if (chart.notes[i].state !== "pending") done++;
+  $("hudSub").textContent = (state === "playing" || state === "paused")
+    ? currentSong().title + " · " + done + " / " + chart.notes.length + " 个音"
+    : currentSong().title + " · " + chart.notes.length + " 个音";
+}
+var GRADE_ORDER = ["perfect", "good", "ok"];
+function award(rawKind, note, offsetMs, sub) {
+  var idx = GRADE_ORDER.indexOf(rawKind);
+  var downgraded = Math.min(2, note.wrongCount || 0);
+  idx = Math.min(2, idx + downgraded);
+  var kind = GRADE_ORDER[idx];
+  var pts = { perfect: 300, good: 200, ok: 100 }[kind];
+  combo++; maxCombo = Math.max(maxCombo, combo);
+  score += pts + Math.min(combo, 50) * 2;
+  counts[kind]++;
+  note.state = "hit";
+  if (offsetMs != null) {
+    timing.sumMs += offsetMs; timing.n++;
+    if (offsetMs < -25) timing.early++; else if (offsetMs > 25) timing.late++;
+  }
+  burst(note.midi, kind === "perfect");
+  var label = kind === "perfect" ? "完美！" : kind === "good" ? "不错" : "还行";
+  var detail = sub || "";
+  if (!detail && offsetMs != null)
+    detail = Math.abs(offsetMs) <= 25 ? "正好踩在拍子上"
+      : (offsetMs < 0 ? "早了 " : "晚了 ") + Math.abs(Math.round(offsetMs)) + " 毫秒";
+  if (downgraded && idx > GRADE_ORDER.indexOf(rawKind)) detail += (detail ? " · " : "") + "弹错过，降一档";
+  if (combo > 0 && combo % 20 === 0) detail = combo + " 连击！";
+  showJudge(label, kind === "perfect" ? "#ffd23f" : kind === "good" ? "#37e0b0" : "#8fd0ff",
+            detail, offsetMs);
+  if (combo > 0 && combo % 10 === 0) {
+    var box = $("comboBox");
+    box.classList.remove("pulse"); void box.offsetWidth; box.classList.add("pulse");
+  }
+  updateHud();
+}
+function penalize(pts) { score = Math.max(0, score - pts); }
+var nextHint = 0;
+function nextPending() {
+  if (!chart) return null;
+  while (nextHint < chart.notes.length && chart.notes[nextHint].state !== "pending") nextHint++;
+  return nextHint < chart.notes.length ? chart.notes[nextHint] : null;
+}
+function rhythmWindows() {
+  var fast = currentSong().bpm >= 95;
+  return { perfect: 0.07, good: 0.13, ok: fast ? 0.19 : 0.21 };
+}
+
+/* 按下一个键（触摸 / 鼠标 / 键盘都走这里） */
+function pressNote(midi, vel) {
+  if (state === "playing") syncSongTime(performance.now());
+  playTone(midi, vel == null ? 0.9 : vel);
+  flashKey(midi, "active", 280);
+  if (state !== "playing" || mode === "demo" || mode === "free") return;
+
+  if (mode === "wait") {
+    var n = nextPending(); if (!n) return;
+    var offsetReal = (songTime - n.time) / speed;   /* 负=还没到，正=已停住等 */
+    if (midi === n.midi) {
+      if (frozen) {
+        var waitSec = Math.max(0, (performance.now() - waitSincePerf) / 1000);
+        var kind = waitSec <= 0.16 ? "perfect" : waitSec <= 0.45 ? "good" : "ok";
+        unfreeze();
+        award(kind, n, Math.min(220, waitSec * 1000),
+              waitSec > 0.45 ? "等了 " + waitSec.toFixed(1) + " 秒才弹" : "");
+      } else if (offsetReal >= -0.35) {
+        award(Math.abs(offsetReal) <= 0.08 ? "perfect" : Math.abs(offsetReal) <= 0.18 ? "good" : "ok",
+              n, offsetReal * 1000);
+      }
+      /* 太早按对键不算数，等亮块到了再弹 */
+    } else if (frozen || offsetReal >= -0.35) {
+      counts.wrong++; combo = 0; n.wrongCount = (n.wrongCount || 0) + 1;
+      penalize(30);
+      flashKey(midi, "wrong", 300);
+      showJudge("不对哦", "#ff8a9a", "看发光的那个键", null);
+      updateHud();
+    }
+    return;
+  }
+  /* rhythm */
+  nextPending();
+  var win = rhythmWindows();
+  var best = null, bestOff = 1e9, nearNote = null, nearOff = 1e9;
+  for (var i = nextHint; i < chart.notes.length; i++) {
+    var note = chart.notes[i];
+    var off = (songTime - note.time) / speed;
+    if (off < -win.ok) break;
+    if (note.state !== "pending" || Math.abs(off) > win.ok) continue;
+    if (Math.abs(off) < Math.abs(nearOff)) { nearNote = note; nearOff = off; }
+    if (note.midi === midi && Math.abs(off) < Math.abs(bestOff)) { best = note; bestOff = off; }
+  }
+  if (best) {
+    var a = Math.abs(bestOff);
+    award(a <= win.perfect ? "perfect" : a <= win.good ? "good" : "ok", best, bestOff * 1000);
+  } else if (nearNote) {
+    counts.wrong++; combo = 0;
+    nearNote.wrongCount = (nearNote.wrongCount || 0) + 1;
+    penalize(50);
+    flashKey(midi, "wrong", 300);
+    showJudge("弹错键啦", "#ff8a9a", "这个亮块要弹发光的键", nearOff * 1000);
+    updateHud();
+  } else if (songTime > 0.05 && nextPending()) {
+    counts.wrong++; combo = 0;
+    penalize(20);
+    showJudge("空弹", "#9aa1dd", "这里没有亮块，别乱按", null);
+    updateHud();
+  }
+}
+
+/* ================= 流程控制 =================
+   时间轴用锚点时钟：songTime 由 performance.now() 推算，不逐帧累加，
+   掉帧也不会让亮块忽快忽慢；伴奏和演示提前 0.35 秒排进音频时钟。 */
+function syncSongTime(now) {
+  if (state === "playing" && !frozen)
+    songTime = anchorSong + (now - anchorPerf) / 1000 * speed;
+}
+function reanchor(now) { anchorPerf = now; anchorSong = songTime; }
+function freezeAt(time, arrivedPerf) {
+  songTime = time; frozen = true; waitSincePerf = arrivedPerf;
+  reanchor(performance.now());
+}
+function unfreeze() { frozen = false; reanchor(performance.now()); }
+var waitElapsedAtPause = 0;
+function pauseGame() {
+  if (state !== "playing") return;
+  syncSongTime(performance.now());
+  if (frozen) waitElapsedAtPause = performance.now() - waitSincePerf;
+  cancelFutureScheduled();
+  dampAllUser();
+  state = "paused";
+  $("playBtn").textContent = "▶ 继续";
+}
+function resumeGame() {
+  state = "playing";
+  if (frozen) waitSincePerf = performance.now() - waitElapsedAtPause;
+  reanchor(performance.now());
+  $("playBtn").textContent = "⏸ 暂停";
+}
+function scheduleAhead() {
+  var horizon = songTime + 0.35 * speed;
+  if (mode === "wait") {
+    var np = nextPending();
+    if (np) horizon = Math.min(horizon, np.time + 0.02);
+    if (frozen) horizon = Math.min(horizon, songTime + 0.02);
+  }
+  var spb = 60 / currentSong().bpm;
+  var chords = currentSong().chords || [];
+  var bpb = currentSong().beatsPerBar || 4;
+  while (chords.length && accBar * bpb * spb < chart.duration &&
+         accBar * bpb * spb < horizon) {
+    var barTime = accBar * bpb * spb;
+    if (accOn)
+      playChordBar(chords[accBar % chords.length], spb, bpb,
+                   Math.max(0, (barTime - songTime) / speed), accBar);
+    accBar++;
+  }
+  if (mode === "demo") {
+    while (demoAudioIdx < chart.notes.length &&
+           chart.notes[demoAudioIdx].time < horizon) {
+      var note = chart.notes[demoAudioIdx];
+      var beatPos = (note.time / spb) % (currentSong().beatsPerBar || 4);
+      var vel = beatPos < 0.01 ? 0.95 : beatPos % 1 < 0.01 ? 0.86 : 0.78;
+      playTone(note.midi, vel, Math.max(0, (note.time - songTime) / speed),
+               { kind: "demo", index: demoAudioIdx });
+      demoAudioIdx++;
+    }
+  }
+}
+function reset(toReady) {
+  cancelFutureScheduled();
+  dampAllUser();
+  chart = parseSong(currentSong());
+  chart.notes.forEach(function (n) { n.wrongCount = 0; });
+  FALL_WINDOW = Math.max(2.7, Math.min(4.4, 4.5 * 60 / currentSong().bpm));
+  refreshKeyLabels();
+  songTime = -1.7; accBar = 0; score = 0; combo = 0; maxCombo = 0; endAt = -1;
+  nextHint = 0; demoAudioIdx = 0; demoVisualIdx = 0; frozen = false;
+  timing = { sumMs: 0, n: 0, early: 0, late: 0 };
+  counts = { perfect: 0, good: 0, ok: 0, miss: 0, wrong: 0 };
+  particles = []; ripples = [];
+  reanchor(performance.now());
+  state = toReady ? "ready" : state;
+  $("endOverlay").hidden = true;
+  $("startOverlay").hidden = !toReady;
+  $("playBtn").textContent = "▶ 开始";
+  $("progBar").style.width = "0%";
+  refreshCard(); updateHud(); setNextKey(-1);
+}
+function refreshCard() {
+  var s = currentSong();
+  $("cardTitle").textContent = s.title;
+  $("cardMeta").textContent = (s.artist ? s.artist + " · " : "") + s.level + " · " + s.bpm + " BPM · " +
+    chart.notes.length + " 个音 · 约 " + Math.round(chart.duration) + " 秒" +
+    (s.part ? "\n" + s.part : "");
+  $("cardMeta").style.whiteSpace = "pre-line";
+  var srcEl = $("cardSrc");
+  if (s.srcUrl) { srcEl.hidden = false; srcEl.href = s.srcUrl; srcEl.textContent = "谱源：" + (s.srcName || "网上原谱") + " ↗ 点开看原谱"; }
+  else { srcEl.hidden = true; srcEl.removeAttribute("href"); }
+  $("cardDesc").textContent = MODE_DESC[mode];
+  $("libraryBtn").textContent = "♪ " + s.title + (s.artist ? " · " + s.artist : "") + " ▾";
+}
+function start() {
+  ensureAudio();
+  if (mode === "free") { $("startOverlay").hidden = true; return; }
+  reset(false);
+  state = "playing";
+  songTime = -LEAD_IN;
+  frozen = false;
+  reanchor(performance.now());
+  $("startOverlay").hidden = true;
+  $("playBtn").textContent = "⏸ 暂停";
+  updateHud();
+}
+function togglePlay() {
+  ensureAudio();
+  if (mode === "free") { $("startOverlay").hidden = true; return; }
+  if (state === "playing") pauseGame();
+  else if (state === "paused") resumeGame();
+  else start();
+}
+function finish() {
+  state = "finished";
+  frozen = false;
+  cancelFutureScheduled();
+  $("playBtn").textContent = "▶ 再来";
+  var total = chart.notes.length;
+  var weighted = counts.perfect + counts.good * 0.7 + counts.ok * 0.4;
+  var acc = total ? weighted / (total + counts.wrong * 0.4) : 0;
+  var stars = mode === "demo" ? 3 : acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : acc >= 0.45 ? 1 : 0;
+  var grade = mode === "demo" ? "♪" :
+    acc >= 0.95 && counts.miss === 0 ? "S" : acc >= 0.88 ? "A" :
+    acc >= 0.72 ? "B" : acc >= 0.5 ? "C" : "D";
+  $("endGrade").textContent = grade;
+  var starHtml = "";
+  for (var i = 0; i < 3; i++) starHtml += i < stars ? "★" : '<span class="dim">★</span>';
+  $("endStars").innerHTML = starHtml;
+  $("endTitle").textContent = mode === "demo" ? "演示结束" :
+    stars === 3 ? "太棒了！" : stars === 2 ? "弹得不错" : stars === 1 ? "完成啦" : "再练一练";
+  $("endMeta").textContent = "《" + currentSong().title + "》· " +
+    (mode === "wait" ? "跟弹练习" : mode === "rhythm" ? "节奏挑战" : "自动演示") +
+    (mode === "demo" ? "" : " · 完美 " + counts.perfect + " · 不错 " + counts.good +
+      " · 还行 " + counts.ok + " · 错过 " + counts.miss);
+  if (mode !== "demo" && timing.n) {
+    var avg = timing.sumMs / timing.n;
+    $("endNote").textContent = "平均偏差 " + (avg >= 0 ? "+" : "") + Math.round(avg) + " 毫秒（" +
+      (Math.abs(avg) <= 25 ? "节奏很稳" : avg < 0 ? "整体偏早，稍微等一等" : "整体偏晚，提前一点下手") +
+      "）· 弹错 " + counts.wrong + " 次";
+  } else $("endNote").textContent = mode === "demo" ? "切到跟弹练习，自己试一遍吧" : "";
+  $("endScore").textContent = mode === "demo" ? "—" : score;
+  $("endAcc").textContent = mode === "demo" ? "—" : Math.round(acc * 100) + "%";
+  $("endCombo").textContent = mode === "demo" ? "—" : maxCombo;
+  $("endOverlay").hidden = false;
+  updateHud();
+}
+function setNextKey(midi) {
+  if (midi === nextKeyMidi) return;
+  if (nextKeyMidi >= 0 && keyEls[nextKeyMidi]) keyEls[nextKeyMidi].classList.remove("next");
+  nextKeyMidi = midi;
+  if (midi >= 0 && keyEls[midi]) keyEls[midi].classList.add("next");
+}
+
+/* ================= 曲库搜索 / 导入乐谱 ================= */
+var libCat = "全部";
+var LIB_CATS = ["全部", "周杰伦", "流行", "我的导入"];
+function escapeHtml(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function normStr(t) { return String(t || "").toLowerCase().replace(/[\s·・\-_]/g, ""); }
+function isSubseq(q, hay) {
+  var i = 0;
+  for (var j = 0; j < hay.length && i < q.length; j++) if (hay[j] === q[i]) i++;
+  return i === q.length;
+}
+function songMatches(s, q) {
+  if (!q) return true;
+  var hay = normStr(s.title + " " + (s.artist || "") + " " + (s.cat || "") + " " +
+    (s.level || "") + " " + (s.tags || ""));
+  return q.split(/\s+/).every(function (tok) {
+    var t = normStr(tok);
+    return !t || hay.indexOf(t) >= 0 || isSubseq(t, hay);
+  });
+}
+function inCat(s) {
+  if (libCat === "全部") return true;
+  if (libCat === "周杰伦") return s.artist === "周杰伦";
+  return s.cat === libCat;
+}
+function songStats(s) {
+  if (!s._stats) {
+    var c = parseSong(s);
+    s._stats = { n: c.notes.length, sec: Math.round(c.duration) };
+  }
+  return s._stats;
+}
+function renderCats() {
+  var row = $("catRow"); row.innerHTML = "";
+  LIB_CATS.forEach(function (cat) {
+    var count = SONGS.filter(function (s) {
+      return cat === "全部" ? true : cat === "周杰伦" ? s.artist === "周杰伦" : s.cat === cat;
+    }).length;
+    if (cat === "我的导入" && count === 0) return;
+    var b = document.createElement("button");
+    b.textContent = cat + " " + count;
+    b.className = cat === libCat ? "on" : "";
+    b.addEventListener("click", function () { libCat = cat; renderCats(); renderSongs(); });
+    row.appendChild(b);
+  });
+}
+function renderSongs() {
+  var q = $("songSearch").value.trim();
+  var grid = $("songGrid"); grid.innerHTML = "";
+  var shown = 0;
+  SONGS.forEach(function (s, i) {
+    if (!inCat(s) || !songMatches(s, q)) return;
+    shown++;
+    var st = songStats(s);
+    var b = document.createElement("button");
+    b.className = "song-item" + (i === songIdx ? " now" : "");
+    b.innerHTML = '<span class="t">' + escapeHtml(s.title) +
+      (i === songIdx ? '<span class="now-tag">正在弹</span>' : "") + "</span>" +
+      '<span class="m"><b>' + escapeHtml(s.artist || "未知歌手") + "</b> · " +
+      escapeHtml(s.cat || "") + " · " + escapeHtml(s.level || "") + "<br>" +
+      s.bpm + " BPM · " + st.n + " 个音 · 约 " + st.sec + " 秒" +
+      (s.part ? "<br>" + escapeHtml(s.part) : "") +
+      (s.srcName ? "<br>谱源：" + escapeHtml(s.srcName) : "") + "</span>";
+    b.addEventListener("click", function () { selectSong(i, false); });
+    grid.appendChild(b);
+  });
+  $("libEmpty").hidden = shown > 0;
+  grid.hidden = shown === 0;
+}
+function selectSong(i, autoplay) {
+  songIdx = i;
+  closeLibrary();
+  reset(true);
+  if (autoplay) start();
+}
+function switchTab(which) {
+  if (which === true) which = "import";
+  if (!which) which = "search";
+  $("tabSearch").classList.toggle("on", which === "search");
+  $("tabImport").classList.toggle("on", which === "import");
+  $("tabWeb").classList.toggle("on", which === "web");
+  $("paneSearch").hidden = which !== "search";
+  $("paneImport").hidden = which !== "import";
+  $("paneWeb").hidden = which !== "web";
+  if (which === "web" && !$("webSearch").value.trim())
+    $("webSearch").value = $("songSearch").value.trim() ||
+      (currentSong().title + " " + (currentSong().artist || ""));
+}
+function openLibrary(which) {
+  if (state === "playing") pauseGame();
+  switchTab(which || "search");
+  renderCats(); renderSongs();
+  $("library").hidden = false;
+  if (!which && window.innerWidth > 700)
+    setTimeout(function () { $("songSearch").focus(); }, 60);
+}
+function closeLibrary() { $("library").hidden = true; }
+$("libraryBtn").addEventListener("click", function () { openLibrary("search"); });
+$("libClose").addEventListener("click", closeLibrary);
+$("library").addEventListener("click", function (e) { if (e.target === this) closeLibrary(); });
+$("tabSearch").addEventListener("click", function () { switchTab("search"); });
+$("tabImport").addEventListener("click", function () { switchTab("import"); });
+$("tabWeb").addEventListener("click", function () { switchTab("web"); });
+$("emptyImportBtn").addEventListener("click", function () { switchTab("import"); });
+$("emptyWebBtn").addEventListener("click", function () {
+  $("webSearch").value = $("songSearch").value.trim();
+  switchTab("web");
+});
+$("songSearch").addEventListener("input", function () {
+  if (this.value.trim() && libCat !== "全部") { libCat = "全部"; renderCats(); }
+  renderSongs();
+});
+$("songSearch").addEventListener("keydown", function (e) {
+  if (e.key !== "Enter") return;
+  var q = this.value.trim();
+  for (var i = 0; i < SONGS.length; i++)
+    if (songMatches(SONGS[i], q)) { selectSong(i, false); return; }
+});
+
+/* ---- 网上搜谱：跳到搜索引擎 / 乐谱站找简谱 ---- */
+var WEB_ENGINES = [
+  { name: "必应搜简谱", url: function (q) { return "https://www.bing.com/search?q=" + encodeURIComponent(q + " 简谱 钢琴谱"); } },
+  { name: "百度搜简谱", url: function (q) { return "https://www.baidu.com/s?wd=" + encodeURIComponent(q + " 简谱 钢琴谱"); } },
+  { name: "Google 搜谱", url: function (q) { return "https://www.google.com/search?q=" + encodeURIComponent(q + " 简谱 钢琴谱 sheet music"); } },
+  { name: "虫虫钢琴", url: function (q) { return "https://www.bing.com/search?q=" + encodeURIComponent("site:gangqinpu.com " + q); } },
+  { name: "kanpu和弦谱", url: function (q) { return "https://www.bing.com/search?q=" + encodeURIComponent("site:kanpu8.com " + q + " 和弦"); } },
+  { name: "MidiShow", url: function (q) { return "https://www.bing.com/search?q=" + encodeURIComponent("site:midishow.com " + q + " MIDI"); } },
+  { name: "自由钢琴谱", url: function (q) { return "https://www.bing.com/search?q=" + encodeURIComponent("site:autopiano.cn " + q); } }
+];
+function webQuery() {
+  return $("webSearch").value.trim() || $("songSearch").value.trim() ||
+    (currentSong().title + " " + (currentSong().artist || ""));
+}
+(function buildWebEngines() {
+  var box = $("webEngines");
+  WEB_ENGINES.forEach(function (eng) {
+    var b = document.createElement("button");
+    b.textContent = "🔍 " + eng.name;
+    b.addEventListener("click", function () {
+      window.open(eng.url(webQuery()), "_blank", "noopener");
+    });
+    box.appendChild(b);
+  });
+})();
+$("webSearch").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") window.open(WEB_ENGINES[0].url(webQuery()), "_blank", "noopener");
+});
+$("findScoreBtn").addEventListener("click", function () {
+  $("webSearch").value = currentSong().title + " " + (currentSong().artist || "");
+  openLibrary("web");
+});
+
+/* ---- 简谱 / 音名谱 -> 亮块曲谱 ---- */
+function midiName(m) { return PC_NAME[m % 12] + (Math.floor(m / 12) - 1); }
+function fmtDur(d) { return d === 1 ? "" : ":" + String(Math.round(d * 100) / 100); }
+function fitToPiano(list) {
+  var midis = list.filter(function (n) { return n.midi != null; })
+                   .map(function (n) { return n.midi; });
+  if (!midis.length) throw new Error("没读到音符，检查一下谱子写法");
+  var lo = Math.min.apply(null, midis), hi = Math.max.apply(null, midis), shift = 0;
+  while (lo + shift < LOW && hi + shift + 12 <= HIGH) shift += 12;
+  while (hi + shift > HIGH && lo + shift - 12 >= LOW) shift -= 12;
+  return list.map(function (n) {
+    if (n.midi == null) return "R" + fmtDur(n.dur);
+    var m = n.midi + shift;
+    while (m < LOW) m += 12;
+    while (m > HIGH) m -= 12;
+    return midiName(m) + fmtDur(n.dur);
+  }).join(" ");
+}
+function parseScoreText(text, keyPc) {
+  text = String(text || "").trim();
+  if (!text) throw new Error("先粘贴一段简谱，或者选一个乐谱文件");
+  /* 音名谱：C4 D#5 A4:2 R */
+  if (/[A-Ga-g][#b]?[0-9]/.test(text) && !/(^|\s)[1-7](\s|'|,|-|:|$)/.test(text)) {
+    var toks = text.split(/[\s|,，]+/).filter(Boolean);
+    var list = toks.map(function (tok) {
+      var m = tok.match(/^(R|[A-Ga-g][#b]?\d)(?::([\d.]+))?$/);
+      if (!m) throw new Error("音名谱里有个看不懂的记号：" + tok);
+      var dur = m[2] ? parseFloat(m[2]) : 1;
+      if (/^r$/i.test(m[1])) return { midi: null, dur: dur };
+      var name = m[1][0].toUpperCase() + m[1].slice(1);
+      var letter = name[0], rest = name.slice(1), acc = 0;
+      if (rest[0] === "#") { acc = 1; rest = rest.slice(1); }
+      else if (rest[0] === "b") { acc = -1; rest = rest.slice(1); }
+      return { midi: (parseInt(rest, 10) + 1) * 12 + LETTER_PC[letter] + acc, dur: dur };
+    });
+    return fitToPiano(list);
+  }
+  text = text.replace(/[０-９]/g, function (c) {
+    return String.fromCharCode(c.charCodeAt(0) - 0xfee0);
+  }).replace(/（/g, "(").replace(/）/g, ")");
+  /* 数字简谱：1-7 音，0 休止，- 延长，' 高八度，, 或 (6 低八度，#4/b7 升降，5:0.5 半拍 */
+  var DEG = [0, 2, 4, 5, 7, 9, 11], out = [], acc2 = 0, i = 0, lowNext = 0;
+  while (i < text.length) {
+    var ch = text[i];
+    if (ch === "(") { lowNext = -1; i++; continue; }
+    if (ch === "#" || ch === "♯") { acc2 = 1; i++; continue; }
+    if (ch === "b" || ch === "♭") { acc2 = -1; i++; continue; }
+    if (ch < "0" || ch > "7") { i++; continue; }
+    var deg = ch.charCodeAt(0) - 48, oct = lowNext, dur2 = 1;
+    lowNext = 0;
+    i++;
+    while (i < text.length) {
+      var sfx = text[i];
+      if (sfx === "'" || sfx === "’" || sfx === "^") { oct++; i++; }
+      else if (sfx === ",") { oct--; i++; }
+      else if (sfx === "-") { dur2 += 1; i++; }
+      else if (sfx === ".") { dur2 *= 1.5; i++; }
+      else if (sfx === ":") {
+        var num = "";
+        i++;
+        while (i < text.length && /[0-9.]/.test(text[i])) num += text[i++];
+        if (num) dur2 = parseFloat(num);
+      } else break;
+    }
+    out.push(deg === 0 ? { midi: null, dur: dur2 }
+      : { midi: 60 + keyPc + DEG[deg - 1] + acc2 + oct * 12, dur: dur2 });
+    acc2 = 0;
+    if (out.length > 1200) throw new Error("谱子太长了，先截一段主旋律导入吧");
+  }
+  if (out.filter(function (n) { return n.midi != null; }).length < 4)
+    throw new Error("音符太少，至少要有 4 个音");
+  return fitToPiano(out);
+}
+function addImportedSong(info) {
+  var bpm = Math.max(40, Math.min(200, Math.round(info.bpm) || 90));
+  var song = {
+    title: (info.title || "导入的歌").trim() || "导入的歌",
+    artist: (info.artist || "我的导入").trim() || "我的导入",
+    cat: "我的导入", level: "导入乐谱", bpm: bpm, keyPc: info.keyPc || 0,
+    tags: "导入 import", chords: ["C","G","Am","F"], notes: info.notes
+  };
+  if (parseSong(song).notes.length < 4) throw new Error("音符太少，至少要有 4 个音");
+  SONGS.push(song);
+  selectSong(SONGS.length - 1, true);
+  return song;
+}
+function impSay(msg, ok) {
+  var el = $("impMsg");
+  el.textContent = msg;
+  el.className = "imp-msg " + (ok ? "ok" : "err");
+}
+$("impGo").addEventListener("click", function () {
+  try {
+    var notes = parseScoreText($("impNotes").value, parseInt($("impKey").value, 10));
+    addImportedSong({ title: $("impTitle").value, artist: $("impArtist").value,
+      bpm: parseFloat($("impBpm").value), notes: notes,
+      keyPc: parseInt($("impKey").value, 10) });
+  } catch (err) { impSay(err.message || "导入失败，检查一下谱子", false); }
+});
+$("impDemo").addEventListener("click", function () {
+  $("impTitle").value = "青花瓷 · 副歌示例";
+  $("impArtist").value = "周杰伦";
+  $("impKey").value = "7"; $("impBpm").value = "96";
+  $("impNotes").value = "5:0.5 5:0.5 3:0.5 2:0.5 3 6, 2:0.5 3:0.5 5 3 2\n5:0.5 5:0.5 3:0.5 2:0.5 3 5 2:0.5 3:0.5 5 2 1 1:0.5";
+  impSay("例子填好了，点「导入并开始弹」试试", true);
+});
+
+/* ---- MIDI 文件导入：取音符最多的轨道，转成单旋律亮块 ---- */
+function parseMidi(buf) {
+  var dv = new DataView(buf), pos = 0;
+  function str(n) { var s = ""; for (var i = 0; i < n; i++) s += String.fromCharCode(dv.getUint8(pos++)); return s; }
+  function u32() { var v = dv.getUint32(pos); pos += 4; return v; }
+  function u16() { var v = dv.getUint16(pos); pos += 2; return v; }
+  if (str(4) !== "MThd") throw new Error("这个文件不是 MIDI 乐谱");
+  var headLen = u32(); u16();
+  var nTracks = u16(), division = u16();
+  pos += headLen - 6;
+  var ppq = division & 0x8000 ? 480 : (division || 480);
+  var tempo = 500000, tracks = [];
+  for (var t = 0; t < nTracks && pos + 8 <= dv.byteLength; t++) {
+    if (str(4) !== "MTrk") break;
+    var len = u32(), end = Math.min(dv.byteLength, pos + len);
+    var tick = 0, running = 0, open = {}, notes = [];
+    function vlq() {
+      var v = 0, b;
+      do { b = dv.getUint8(pos++); v = (v << 7) | (b & 0x7f); } while (b & 0x80 && pos < end);
+      return v;
+    }
+    while (pos < end) {
+      tick += vlq();
+      var status = dv.getUint8(pos);
+      if (status & 0x80) { pos++; running = status; } else status = running;
+      var type = status & 0xf0, chan = status & 0x0f;
+      if (status === 0xff) {
+        var meta = dv.getUint8(pos++), mlen = vlq();
+        if (meta === 0x51 && mlen === 3)
+          tempo = (dv.getUint8(pos) << 16) | (dv.getUint8(pos + 1) << 8) | dv.getUint8(pos + 2);
+        pos += mlen;
+      } else if (status === 0xf0 || status === 0xf7) {
+        pos += vlq();
+      } else if (type === 0x90 || type === 0x80) {
+        var note = dv.getUint8(pos++), vel = dv.getUint8(pos++);
+        var key = chan + ":" + note;
+        if (type === 0x90 && vel > 0 && chan !== 9) {
+          (open[key] = open[key] || []).push(tick);
+        } else if (open[key] && open[key].length) {
+          notes.push({ midi: note, start: open[key].shift(), end: tick });
+        }
+      } else if (type === 0xc0 || type === 0xd0) { pos += 1; }
+      else { pos += 2; }
+    }
+    pos = end;
+    if (notes.length) tracks.push(notes);
+  }
+  if (!tracks.length) throw new Error("MIDI 里没找到音符");
+  tracks.sort(function (a, b) { return b.length - a.length; });
+  var raw = tracks[0].sort(function (a, b) { return a.start - b.start || b.midi - a.midi; });
+  var byBeat = {}, beats = [];
+  raw.forEach(function (n) {
+    var beat = Math.round(n.start / ppq * 4) / 4;
+    var dur = Math.max(0.25, Math.round((n.end - n.start) / ppq * 4) / 4);
+    if (!byBeat[beat] || n.midi > byBeat[beat].midi) byBeat[beat] = { midi: n.midi, dur: dur };
+  });
+  Object.keys(byBeat).forEach(function (k) { beats.push(parseFloat(k)); });
+  beats.sort(function (a, b) { return a - b; });
+  var list = [], cursor = beats[0];
+  beats.slice(0, 800).forEach(function (beat) {
+    if (beat > cursor + 0.01) list.push({ midi: null, dur: Math.round((beat - cursor) * 100) / 100 });
+    var n = byBeat[beat];
+    list.push({ midi: n.midi, dur: Math.min(n.dur, 4) });
+    cursor = beat + Math.min(n.dur, 4);
+  });
+  return { notes: fitToPiano(list), bpm: Math.round(60000000 / tempo) };
+}
+$("impFile").addEventListener("change", function () {
+  var file = this.files && this.files[0];
+  this.value = "";
+  if (!file) return;
+  var base = file.name.replace(/\.[^.]+$/, "");
+  var reader = new FileReader();
+  reader.onerror = function () { impSay("文件读不出来，换一个试试", false); };
+  if (/\.midi?$/i.test(file.name)) {
+    reader.onload = function () {
+      try {
+        var got = parseMidi(reader.result);
+        addImportedSong({ title: $("impTitle").value || base,
+          artist: $("impArtist").value || "我的导入", bpm: got.bpm, notes: got.notes });
+      } catch (err) { impSay(err.message || "MIDI 导入失败", false); }
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    reader.onload = function () {
+      try {
+        var text = String(reader.result || "").trim(), info = null;
+        if (text[0] === "{") {
+          var j = JSON.parse(text);
+          info = { title: j.title || base, artist: j.artist || "我的导入", bpm: j.bpm || 90,
+            notes: j.notes && /[A-Ga-g][#b]?[0-9]/.test(j.notes)
+              ? parseScoreText(j.notes, 0)
+              : parseScoreText(j.jianpu || j.notes || "", parseInt($("impKey").value, 10)) };
+        } else {
+          info = { title: $("impTitle").value || base, artist: $("impArtist").value || "我的导入",
+            bpm: parseFloat($("impBpm").value),
+            notes: parseScoreText(text, parseInt($("impKey").value, 10)) };
+        }
+        addImportedSong(info);
+      } catch (err) { impSay(err.message || "文件导入失败，检查一下内容", false); }
+    };
+    reader.readAsText(file);
+  }
+});
+
+$("modes").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-mode]"); if (!btn) return;
+  mode = btn.dataset.mode;
+  Array.prototype.forEach.call(this.children, function (c) {
+    c.classList.toggle("on", c === btn);
+  });
+  reset(true);
+  if (mode === "free") {
+    $("startOverlay").hidden = true;
+    $("hudSub").textContent = "自由弹 · 随便弹整架钢琴";
+    $("playBtn").textContent = "🎹 自由弹中";
+  }
+});
+$("speed").addEventListener("change", function () {
+  if (state === "playing") { syncSongTime(performance.now()); cancelFutureScheduled(); }
+  speed = parseFloat(this.value);
+  reanchor(performance.now());
+});
+$("playBtn").addEventListener("click", togglePlay);
+$("cardStart").addEventListener("click", start);
+$("againBtn").addEventListener("click", start);
+$("restartBtn").addEventListener("click", function () {
+  if (state === "ready") { start(); } else { start(); }
+});
+$("nextSongBtn").addEventListener("click", function () {
+  songIdx = (songIdx + 1) % SONGS.length;
+  reset(true);
+  start();
+});
+
+/* ================= 输入：触摸 / 鼠标滑动 / 键盘 ================= */
+var pointerKey = {}; /* pointerId -> midi */
+function keyAtPoint(x, y) {
+  var el = document.elementFromPoint(x, y);
+  while (el && el !== pianoEl) {
+    if (el.dataset && el.dataset.midi) return parseInt(el.dataset.midi, 10);
+    el = el.parentElement;
+  }
+  return -1;
+}
+pianoEl.addEventListener("pointerdown", function (e) {
+  e.preventDefault();
+  try { pianoEl.setPointerCapture(e.pointerId); } catch (err) {}
+  var m = keyAtPoint(e.clientX, e.clientY);
+  if (m >= 0) {
+    pointerKey[e.pointerId] = m;
+    pressNote(m, e.pressure > 0 ? 0.62 + e.pressure * 0.38 : 0.9);
+  }
+});
+pianoEl.addEventListener("pointermove", function (e) {
+  if (!(e.pointerId in pointerKey)) return;
+  var m = keyAtPoint(e.clientX, e.clientY);
+  if (m >= 0 && m !== pointerKey[e.pointerId]) {
+    releaseUserNote(pointerKey[e.pointerId]);
+    pointerKey[e.pointerId] = m; pressNote(m, 0.72);   /* 滑奏 */
+  }
+});
+["pointerup", "pointercancel"].forEach(function (ev) {
+  pianoEl.addEventListener(ev, function (e) {
+    if (e.pointerId in pointerKey) releaseUserNote(pointerKey[e.pointerId]);
+    delete pointerKey[e.pointerId];
+  });
+});
+pianoEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+var heldKeys = {};
+window.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !$("library").hidden) { closeLibrary(); return; }
+  var tag = e.target && e.target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (!$("library").hidden) return;
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); return; }
+  var m = KB_MAP[e.key.toLowerCase()];
+  if (m !== undefined && !heldKeys[e.key]) { heldKeys[e.key] = true; pressNote(m, 0.88); }
+});
+window.addEventListener("keyup", function (e) {
+  delete heldKeys[e.key];
+  var m = KB_MAP[e.key.toLowerCase()];
+  if (m !== undefined) releaseUserNote(m);
+});
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden && state === "playing") pauseGame();
+});
+
+/* ================= 绘制亮块 =================
+   透视轨道 + 提前排好的时间轴；渐变和车道几何都缓存，
+   只画看得见的亮块，不用逐块 shadowBlur，手机上也顺。 */
+var drawCache = null;
+function resizeCanvas() {
+  var r = stageEl.getBoundingClientRect();
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(r.width * dpr);
+  canvas.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawCache = null;
+  measureKeys();
+}
+window.addEventListener("resize", resizeCanvas);
+window.addEventListener("orientationchange", function () { setTimeout(resizeCanvas, 180); });
+
+var STARS = [];
+for (var si = 0; si < 110; si++)
+  STARS.push({ x: Math.random(), y: Math.random() * 0.55, r: 0.6 + Math.random() * 1.4, p: Math.random() * 6.28 });
+
+function draw(now) {
+  var W = stageEl.clientWidth, H = stageEl.clientHeight;
+  if (!W || !H) return;
+  var horizonY = H * 0.06, hitY = H - 2;
+  var vpX = W / 2, vpY = -H * 0.8;
+  function kAt(y) { return (y - vpY) / (hitY - vpY); }
+  function xAt(xb, y) { return vpX + (xb - vpX) * kAt(y); }
+  function yFor(time) {
+    var pr = 1 - (time - songTime) / FALL_WINDOW;
+    pr = Math.max(0, Math.min(1.18, pr));
+    return horizonY + (hitY - horizonY) * Math.pow(pr, 1.85);
+  }
+  function quad(xb1, xb2, yTop, yBot) {
+    ctx.beginPath();
+    ctx.moveTo(xAt(xb1, yTop), yTop);
+    ctx.lineTo(xAt(xb2, yTop), yTop);
+    ctx.lineTo(xAt(xb2, yBot), yBot);
+    ctx.lineTo(xAt(xb1, yBot), yBot);
+    ctx.closePath();
+  }
+  if (!drawCache || drawCache.W !== W || drawCache.H !== H) {
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#0c1138"); bg.addColorStop(0.45, "#070a24"); bg.addColorStop(1, "#04050f");
+    var floor = ctx.createLinearGradient(0, horizonY, 0, hitY);
+    floor.addColorStop(0, "#171e4c"); floor.addColorStop(0.5, "#0a0e2a"); floor.addColorStop(1, "#05070f");
+    var sheen = ctx.createRadialGradient(W / 2, hitY, 10, W / 2, hitY, W * 0.55);
+    sheen.addColorStop(0, "rgba(190,205,255,0.14)"); sheen.addColorStop(1, "rgba(190,205,255,0)");
+    var vig = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.35, W / 2, H * 0.5, Math.max(W, H) * 0.78);
+    vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.42)");
+    drawCache = { W: W, H: H, bg: bg, floor: floor, sheen: sheen, vig: vig };
+  }
+  ctx.fillStyle = drawCache.bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#cdd6ff";
+  STARS.forEach(function (st) {
+    ctx.globalAlpha = 0.22 + 0.42 * (0.5 + 0.5 * Math.sin(now / 1100 + st.p));
+    ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  /* 两束舞台光 */
+  ctx.fillStyle = "rgba(170,190,255,0.045)";
+  [[W * 0.22, W * 0.02], [W * 0.78, W * 0.98]].forEach(function (cone) {
+    ctx.beginPath();
+    ctx.moveTo(cone[0], 0); ctx.lineTo(cone[1], hitY); ctx.lineTo(W / 2, hitY);
+    ctx.closePath(); ctx.fill();
+  });
+
+  quad(0, W, horizonY, hitY); ctx.fillStyle = drawCache.floor; ctx.fill();
+  quad(0, W, horizonY, hitY); ctx.fillStyle = drawCache.sheen; ctx.fill();
+  ctx.strokeStyle = "rgba(160,180,255,0.45)"; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(xAt(0, horizonY), horizonY); ctx.lineTo(xAt(W, horizonY), horizonY);
+  ctx.stroke();
+
+  /* 下一个键的车道先亮起来，眼睛不用找 */
+  if (nextKeyMidi >= 0 && keyGeom[nextKeyMidi]) {
+    var ng = keyGeom[nextKeyMidi];
+    var laneGrad = ctx.createLinearGradient(0, horizonY, 0, hitY);
+    laneGrad.addColorStop(0, "rgba(255,196,80,0)");
+    laneGrad.addColorStop(1, "rgba(255,196,80,0.16)");
+    quad(ng.x, ng.x + ng.w, horizonY, hitY);
+    ctx.fillStyle = laneGrad; ctx.fill();
+  }
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  for (var m2 = LOW; m2 <= HIGH; m2++) {
+    if (!isBlack(m2)) continue;
+    var g2 = keyGeom[m2]; if (!g2) continue;
+    quad(g2.x, g2.x + g2.w, horizonY, hitY); ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(175,188,255,0.15)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (var m = LOW; m <= HIGH; m++) {
+    if (isBlack(m)) continue;
+    var g = keyGeom[m]; if (!g) continue;
+    ctx.moveTo(xAt(g.x, horizonY), horizonY); ctx.lineTo(g.x, hitY);
+    if (m >= HIGH - 1) { ctx.moveTo(xAt(g.x + g.w, horizonY), horizonY); ctx.lineTo(g.x + g.w, hitY); }
+  }
+  ctx.stroke();
+
+  /* 节拍横线：小节线更亮，跟着音乐往下走 */
+  var spb = 60 / currentSong().bpm;
+  var bpb = currentSong().beatsPerBar || 4;
+  var firstBeatIdx = Math.max(0, Math.ceil(Math.max(0, songTime) / spb));
+  for (var bi = firstBeatIdx; bi * spb < songTime + FALL_WINDOW; bi++) {
+    var by = yFor(bi * spb);
+    if (by < horizonY + 3) continue;
+    var bp = 1 - (bi * spb - songTime) / FALL_WINDOW;
+    var isBar = bi % bpb === 0;
+    ctx.strokeStyle = "rgba(200,212,255," + ((isBar ? 0.1 : 0.035) + (isBar ? 0.16 : 0.07) * bp).toFixed(3) + ")";
+    ctx.lineWidth = isBar ? 1.6 : 1;
+    ctx.beginPath();
+    ctx.moveTo(xAt(0, by), by); ctx.lineTo(xAt(W, by), by); ctx.stroke();
+  }
+  ctx.lineWidth = 1;
+
+  /* 只画看得见的那一段亮块，远的先画 */
+  var notes = chart.notes;
+  var lo = 0, hi = notes.length;
+  while (lo < hi) {
+    var mid = (lo + hi) >> 1;
+    if (notes[mid].time + notes[mid].dur < songTime - 0.9) lo = mid + 1; else hi = mid;
+  }
+  var next = nextPending();
+  for (var ni = notes.length - 1; ni >= lo; ni--) {
+    var note = notes[ni];
+    if (note.time - songTime > FALL_WINDOW) continue;
+    var geom = keyGeom[note.midi]; if (!geom) continue;
+    var yBot = yFor(note.time);
+    var yTop = Math.max(horizonY, yFor(note.time + note.dur));
+    var drawBot = Math.min(yBot, hitY);
+    if (yTop >= drawBot - 2 || yTop > H + 30) continue;
+    var pad = isBlack(note.midi) ? 1.5 : 3.5;
+    var xb1 = geom.x + pad, xb2 = geom.x + geom.w - pad;
+    var isNext = note === next && state === "playing" && mode !== "demo";
+    if (note.state === "missed") {
+      var fade = Math.max(0, 0.5 - (songTime - note.time) * 0.65);
+      if (fade <= 0) continue;
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = "rgba(125,132,165,0.85)";
+      quad(xb1, xb2, yTop, drawBot); ctx.fill();
+      ctx.globalAlpha = 1;
+      continue;
+    }
+    var black = isBlack(note.midi);
+    /* 光晕：放大一圈的半透明块，代替昂贵的 shadowBlur */
+    var glowPad = isNext ? 7 + Math.sin(now / 150) * 2.5 : 4;
+    ctx.fillStyle = isNext ? "rgba(255,205,110,0.32)" : black ? "rgba(255,196,110,0.16)" : "rgba(190,210,255,0.18)";
+    quad(xb1 - glowPad, xb2 + glowPad, yTop, drawBot); ctx.fill();
+    var grad = ctx.createLinearGradient(0, yTop, 0, drawBot);
+    if (isNext) { grad.addColorStop(0, "#ffe9ae"); grad.addColorStop(1, "#fffdf4"); }
+    else if (black) { grad.addColorStop(0, "#e8b96a"); grad.addColorStop(0.55, "#ffd98a"); grad.addColorStop(1, "#fff3d6"); }
+    else { grad.addColorStop(0, "#aebdf0"); grad.addColorStop(0.55, "#eef2ff"); grad.addColorStop(1, "#ffffff"); }
+    if (note.state === "hit") ctx.globalAlpha = 0.88;
+    ctx.fillStyle = grad;
+    quad(xb1, xb2, yTop, drawBot); ctx.fill();
+    var inset = (xb2 - xb1) * 0.2;
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    quad(xb1 + inset, xb2 - inset, yTop, drawBot); ctx.fill();
+    /* 长音中间一条延音线，提醒按住别松太早 */
+    if (note.dur > spb * 1.2 && drawBot - yTop > 44) {
+      ctx.strokeStyle = black ? "rgba(146,96,20,0.55)" : "rgba(90,110,190,0.5)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xAt((xb1 + xb2) / 2, yTop + 8), yTop + 8);
+      ctx.lineTo(xAt((xb1 + xb2) / 2, drawBot - 26), drawBot - 26);
+      ctx.stroke(); ctx.lineWidth = 1;
+    }
+    if (isNext) {
+      ctx.strokeStyle = "rgba(255,190,80,0.95)"; ctx.lineWidth = 2;
+      quad(xb1, xb2, yTop, drawBot); ctx.stroke(); ctx.lineWidth = 1;
+    }
+    ctx.globalAlpha = 1;
+    var wBot = (xb2 - xb1) * kAt(drawBot);
+    if (drawBot - yTop > 36 && wBot > 20) {
+      ctx.fillStyle = "rgba(24,28,64,0.78)";
+      ctx.font = "800 " + Math.min(16, wBot * 0.5) + "px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(noteLabel(note.midi), xAt((xb1 + xb2) / 2, drawBot - 14), drawBot - 14);
+    }
+  }
+
+  /* 判定线随节拍呼吸 */
+  var beatPhase = state === "playing" && songTime > 0 ? 1 - ((songTime / spb) % 1) : 0.4;
+  var lg = ctx.createLinearGradient(0, 0, W, 0);
+  lg.addColorStop(0, "rgba(255,255,255,0)");
+  lg.addColorStop(0.5, "rgba(255,255,255," + (0.55 + beatPhase * 0.45).toFixed(3) + ")");
+  lg.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = lg;
+  ctx.fillRect(0, hitY - 1.5, W, 3);
+
+  /* 击中涟漪 + 粒子 */
+  ripples = ripples.filter(function (r) { return r.age < r.life; });
+  ripples.forEach(function (r) {
+    var pr2 = r.age / r.life;
+    ctx.globalAlpha = (1 - pr2) * 0.75;
+    ctx.strokeStyle = r.color; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(r.x, r.y, 8 + pr2 * 42, 3 + pr2 * 12, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.globalAlpha = 1; ctx.lineWidth = 1;
+  particles = particles.filter(function (pt) { return pt.age < pt.life; });
+  particles.forEach(function (pt) {
+    ctx.globalAlpha = 1 - pt.age / pt.life;
+    if (pt.glyph) {
+      ctx.fillStyle = pt.color;
+      ctx.font = "700 17px 'PingFang SC',sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(pt.glyph, pt.x, pt.y);
+    } else {
+      ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = drawCache.vig; ctx.fillRect(0, 0, W, H);
+}
+
+/* ================= 主循环 ================= */
+function frame() {
+  requestAnimationFrame(frame);
+  /* 全程只用 performance.now() 一个时钟，和按键判定同源，不混 rAF 时间戳 */
+  var ts = performance.now();
+  var dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0);
+  lastTs = ts;
+  particles.forEach(function (pt) {
+    pt.age += dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 520 * dt;
+  });
+  ripples.forEach(function (r) { r.age += dt; });
+
+  if (state === "playing") {
+    syncSongTime(ts);
+    if (mode === "wait" && !frozen) {
+      var n = nextPending();
+      if (n && songTime >= n.time)
+        freezeAt(n.time, ts - (songTime - n.time) / speed * 1000);
+    }
+    scheduleAhead();
+
+    if (mode === "demo") {
+      var changed = false;
+      while (demoVisualIdx < chart.notes.length &&
+             chart.notes[demoVisualIdx].time <= songTime) {
+        var dn = chart.notes[demoVisualIdx++];
+        dn.state = "hit";
+        flashKey(dn.midi, "active", Math.max(200, dn.dur * 1000 / speed * 0.9));
+        burst(dn.midi, false);
+        changed = true;
+      }
+      if (changed) updateHud();
+    }
+    if (mode === "rhythm") {
+      var win = rhythmWindows();
+      var missedAny = false;
+      for (var i = nextHint; i < chart.notes.length; i++) {
+        var note = chart.notes[i];
+        if (note.time >= songTime - win.ok * speed) break;
+        if (note.state === "pending") {
+          note.state = "missed"; counts.miss++; combo = 0; missedAny = true;
+          timing.late++; timing.n++; timing.sumMs += 220;
+          showJudge("错过了", "#9aa1dd", "晚了超过 " + Math.round(win.ok * 1000) + " 毫秒", 220);
+        }
+      }
+      if (missedAny) updateHud();
+    }
+
+    var np = nextPending();
+    setNextKey(mode !== "demo" && np && songTime > -LEAD_IN + 0.2 ? np.midi : -1);
+
+    var ci = $("countin");
+    if (songTime < 0) {
+      ci.textContent = songTime < -1 ? "2" : "1";
+      ci.style.opacity = String(0.35 + 0.65 * (1 - Math.abs(songTime % 1)));
+    } else ci.style.opacity = "0";
+
+    $("progBar").style.width =
+      Math.max(0, Math.min(100, songTime / chart.duration * 100)) + "%";
+
+    if (!nextPending() && endAt < 0) endAt = Math.max(songTime, chart.duration - 0.4) + 0.55;
+    if ((endAt >= 0 && songTime >= endAt) || songTime > chart.duration + 0.8) finish();
+  } else {
+    $("countin").style.opacity = "0";
+    if (state !== "paused") setNextKey(-1);
+  }
+  draw(ts);
+}
+
+/* ================= 启动 ================= */
+chart = parseSong(currentSong());
+reset(true);
+resizeCanvas();
+requestAnimationFrame(function () { lastTs = performance.now(); requestAnimationFrame(frame); });
+window.addEventListener("load", resizeCanvas);
+setTimeout(resizeCanvas, 120);
+</script>
+</body>
+</html>
