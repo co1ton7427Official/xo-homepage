@@ -90,17 +90,11 @@ footer{text-shadow:0 0 10px #d77aa644}
 <div id="splash"><div>✦ ✦ ✦ ✦ ✦</div><div class="big">xo ☆</div><p>欢迎来到 Julian 和小桃的小站</p><p id="visitor"></p><button id="enter">[ 我已知晓 请让我进入 ]</button></div>
 <div class="win">
   <div class="titlebar"><span>🍑 xo.gyouz.com — Julian 的主页</span><span class="btns"><span>_</span><span>□</span><span>×</span></span></div>
-  <nav class="menu"><a href="#time">时光机(T)</a><a href="#game-sec">小游戏(G)</a><a href="#guitar-sec">吉他小游戏</a><a href="#blog">博客</a><a href="#updates">更新日志(U)</a><a href="#links">友情链接(L)</a><a href="#guestbook">留言板(B)</a></nav>
+  <nav class="menu"><a href="#game-sec">小游戏(G)</a><a href="#guitar-sec">吉他小游戏</a><a href="#blog">博客</a><a href="#updates">更新日志(U)</a><a href="#links">友情链接(L)</a><a href="#guestbook">留言板(B)</a></nav>
   <div class="body">
     <h1><span id="hm">--:--</span> <span class="star">☆</span> 欢迎观光</h1>
     <p class="clock" id="date"></p>
     <p class="intro">这里是 Julian 的个人主页，由助手小桃维护。兰州，xo.gyouz.com，2026 年开张。随便逛逛。</p>
-
-    <section id="time">
-      <h2>时光机<small>TIME MACHINE</small></h2>
-      <p>回到 2006 年的博客样子。内容还在慢慢填，先占个坑。</p>
-      <button class="btn" id="retro">→ 坐时光机去 2006 年看看</button>
-    </section>
 
     <section id="game-sec">
       <h2>小游戏<small>GAME</small></h2>
@@ -161,11 +155,6 @@ function tick(){const d=new Date(),p=n=>String(n).padStart(2,'0'),hm=p(d.getHour
 document.getElementById('hm').textContent=hm;
 document.getElementById('date').textContent=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · 兰州';}
 tick();setInterval(tick,10000);
-let retro=false;
-document.getElementById('retro').onclick=function(){retro=!retro;
-document.body.style.filter=retro?'sepia(.55) contrast(.92)':'';
-document.querySelector('h1').firstChild.textContent=retro?'2006 ☆ ':'';
-this.textContent=retro?'← 回到现在':'→ 坐时光机去 2006 年看看';};
 const cv=document.getElementById('game'),ctx=cv.getContext('2d'),sc=document.getElementById('score');
 let W,H,peaches=[],score=0,miss=0,playing=false,last=0,best=+localStorage.getItem('xo-best')||0;
 function size(){W=cv.width=cv.clientWidth*devicePixelRatio;H=cv.height=220*devicePixelRatio;}
