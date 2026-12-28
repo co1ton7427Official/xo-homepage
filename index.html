@@ -33,6 +33,7 @@ section p{line-height:1.85;color:#4a3644;font-size:14px}
 .links a:last-child{border-bottom:none}
 .links small{color:#a06a88}
 #game{display:block;width:100%;height:220px;background:#241a2e;margin-top:14px;cursor:pointer;touch-action:manipulation}
+#guitar{display:block;width:min(100%,360px);height:340px;background:#241a2e;margin:14px auto 0;cursor:pointer;touch-action:manipulation}
 .score{margin-top:10px;font-size:13px;color:#8a6b7d;letter-spacing:.1em}
 .taskbar{position:fixed;left:0;right:0;bottom:0;background:#f3e9ef;border-top:2px solid #fff;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#5b3a50;z-index:9}
 .taskbar .start{font-weight:700;padding:5px 16px;border:2px solid;border-color:#fff #6b5468 #6b5468 #fff}
@@ -62,9 +63,17 @@ footer{margin-top:26px;text-align:center;color:#a06a88;font-size:12px;letter-spa
       <p class="score" id="score">点一下画面开始</p>
     </section>
 
+    <section id="guitar-sec">
+      <h2>吉他小游戏<small>GUITAR</small></h2>
+      <p>✦ 赵小六分享的吉他小游戏轻量版 —— 绿色音符沿着弦往下流，流到判定线时点那根弦，也可以按键盘 1 到 6。长音按住不松有加分。</p>
+      <canvas id="guitar"></canvas>
+      <p class="score" id="gscore">点画面开始弹《小星星》</p>
+    </section>
+
     <section id="updates">
       <h2>更新日志<small>UPDATES &amp; NEWS</small></h2>
       <ul class="log">
+        <li><time>2026-12-28</time>加入赵小六分享的吉他小游戏</li>
         <li><time>2026-12-28</time>主页改成粉色 Win98 风，去掉照片加载更快</li>
         <li><time>2026-12-28</time>选区器挂上 survey.xo.gyouz.com</li>
         <li><time>2026-12-28</time>xo.gyouz.com 正式上线</li>
@@ -121,6 +130,64 @@ cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePix
 if(!playing){playing=true;score=0;miss=0;peaches=[];last=0;return;}
 const i=peaches.findIndex(p=>Math.hypot(p.x-x,p.y-y)<p.r+16*devicePixelRatio);
 if(i>=0){peaches.splice(i,1);score++;}};
+// 吉他小游戏轻量版：音符沿弦下落到判定线点弦，WebAudio 合成琴声
+const gc=document.getElementById('guitar'),gx=gc.getContext('2d'),gs=document.getElementById('gscore');
+const SONG=[[1,1],[1,1],[5,1],[5,1],[6,1],[6,1],[5,2],[4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2],
+[5,1],[5,1],[4,1],[4,1],[3,1],[3,1],[2,2],[5,1],[5,1],[4,1],[4,1],[3,1],[3,1],[2,2],
+[1,1],[1,1],[5,1],[5,1],[6,1],[6,1],[5,2],[4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2]];
+const FREQ={1:261.63,2:293.66,3:329.63,4:349.23,5:392,6:440};
+const LANE={1:5,2:4,3:3,4:2,5:1,6:0}; // 音高越高弦越靠左
+let GW,GH,gnotes=[],gplay=false,gstart=0,gscore=0,gcombo=0,ghit=0,gdone=0,ac=null,held=null;
+function gsize(){GW=gc.width=gc.clientWidth*devicePixelRatio;GH=gc.height=340*devicePixelRatio;}
+gsize();addEventListener('resize',gsize);
+function pluck(f,long){ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+const t=ac.currentTime,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
+o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;
+const g2=ac.createGain();g2.gain.value=.25;
+g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+(long?1.6:.9));
+o.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+1.7);o2.stop(t+1.7);}
+const BEAT=620,FALL=1900;
+function gbegin(){gnotes=[];let at=0;SONG.forEach(([d,len])=>{gnotes.push({d,len,at,state:0});at+=len*BEAT;});
+gplay=true;gscore=0;gcombo=0;ghit=0;gdone=0;gstart=performance.now()+FALL;}
+function gstat(){const acc=gdone?Math.round(ghit/gdone*100)+'%':'—';
+gs.textContent='得分 '+gscore+' · 连击 '+gcombo+' · 准确率 '+acc+' · 进度 '+gdone+'/'+SONG.length;}
+function gdraw(){gx.clearRect(0,0,GW,GH);const laneW=GW/6,lineY=GH-46*devicePixelRatio,now=performance.now();
+for(let i=0;i<6;i++){gx.strokeStyle='rgba(255,215,232,.55)';gx.lineWidth=(1+i*.35)*devicePixelRatio;
+gx.beginPath();gx.moveTo(laneW*(i+.5),0);gx.lineTo(laneW*(i+.5),GH);gx.stroke();
+gx.fillStyle='#7ee787';gx.beginPath();gx.arc(laneW*(i+.5),lineY,9*devicePixelRatio,0,7);gx.fill();
+gx.fillStyle='#241a2e';gx.font='bold '+(11*devicePixelRatio)+'px sans-serif';gx.textAlign='center';
+gx.fillText(i+1,laneW*(i+.5),lineY+4*devicePixelRatio);}
+gx.strokeStyle='#7ee787';gx.lineWidth=2*devicePixelRatio;
+gx.beginPath();gx.moveTo(0,lineY);gx.lineTo(GW,lineY);gx.stroke();
+if(gplay){let alive=false;
+gnotes.forEach(n=>{const tHit=gstart+n.at,y=lineY-(tHit-now)/FALL*lineY;
+if(n.state===0&&now>tHit+260){n.state=2;gcombo=0;gdone++;gstat();}
+if(n.state!==0||y<-30)return;alive=true;
+const x=laneW*(LANE[n.d]+.5);
+if(n.len>1){gx.fillStyle='rgba(126,231,135,.45)';
+gx.fillRect(x-7*devicePixelRatio,y-BEAT/FALL*lineY,14*devicePixelRatio,BEAT/FALL*lineY);}
+gx.fillStyle='#7ee787';gx.beginPath();gx.arc(x,y,15*devicePixelRatio,0,7);gx.fill();
+gx.fillStyle='#12351a';gx.font='bold '+(14*devicePixelRatio)+'px sans-serif';
+gx.fillText(n.d,x,y+5*devicePixelRatio);});
+if(!alive&&gdone>=SONG.length){gplay=false;
+gs.textContent='弹完啦 得分 '+gscore+' · 准确率 '+Math.round(ghit/SONG.length*100)+'% · 点画面再来';}}
+else{gx.fillStyle='#ffd7e8';gx.font=(16*devicePixelRatio)+'px sans-serif';
+gx.fillText('点画面开始',GW/2,GH/2);}
+requestAnimationFrame(gdraw);}
+requestAnimationFrame(gdraw);
+function gpress(lane){if(!gplay){gbegin();gstat();return;}
+const now=performance.now();let best=null,bd=1e9;
+gnotes.forEach(n=>{if(n.state!==0||LANE[n.d]!==lane)return;
+const d=Math.abs(gstart+n.at-now);if(d<bd){bd=d;best=n;}});
+if(best&&bd<300){best.state=1;ghit++;gdone++;gcombo++;
+gscore+=bd<130?100:60;if(best.len>1){held={n:best,at:now};gscore+=20;}
+pluck(FREQ[best.d],best.len>1);}
+else{gcombo=0;pluck(164.81,false);}
+gstat();}
+gc.addEventListener('pointerdown',e=>{const r=gc.getBoundingClientRect();
+gpress(Math.min(5,Math.floor((e.clientX-r.left)/r.width*6)));});
+addEventListener('pointerup',()=>{if(held&&performance.now()-held.at>350){gscore+=40;gstat();}held=null;});
+addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='6')gpress(+e.key-1);});
 </script>
 </body>
 </html>
