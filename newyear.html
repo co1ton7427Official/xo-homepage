@@ -16,7 +16,22 @@ h1{margin:0 0 6px;font-size:clamp(28px,6vw,44px);letter-spacing:2px;color:#111}
 button{margin-top:24px;font:inherit;font-weight:700;background:#ffd6e7;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:10px 22px;cursor:pointer}
 button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
 .foot{margin-top:18px;font-size:12px;color:#666}
-</style></head><body>
+
+.stars{position:fixed;inset:0;background:radial-gradient(circle at 20% 20%,#fff 1px,transparent 2px),radial-gradient(circle at 80% 30%,#ffd6ea 1px,transparent 2px),radial-gradient(circle at 60% 80%,#fff 1px,transparent 2px);background-size:90px 90px,130px 130px,110px 110px;opacity:.8}
+.wrap{position:relative;max-width:720px;margin:28px auto;padding:14px}
+.win{background:#c0c0c0;border:3px solid #000;box-shadow:8px 8px 0 #000}
+.bar{background:linear-gradient(90deg,#ff7eb6,#7b61ff);color:#fff;padding:10px 12px;font-weight:700;display:flex;justify-content:space-between}
+.body{padding:18px;background:#fff7fb}
+h1{margin:4px 0 8px;font-size:34px;letter-spacing:1px}
+.sub{color:#444;margin-bottom:16px;line-height:1.7}
+.row{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:140px;padding:11px;border:2px solid #000;font:inherit;background:#fff}
+button{padding:11px 16px;border:2px solid #000;background:#ffd6ea;font:inherit;font-weight:700;box-shadow:3px 3px 0 #000;cursor:pointer}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.wishes{display:grid;gap:10px;margin-top:16px}
+.card{background:#fff;border:2px solid #000;padding:12px;box-shadow:4px 4px 0 #ffb3d1;word-break:break-word}
+.name{color:#d63384;font-weight:700;margin-bottom:5px}
+.note{margin-top:14px;color:#666;font-size:13px;line-height:1.6}
+.spark{position:fixed;width:7px;height:7px;pointer-events:none;z-index:9}</style></head><body>
 <canvas id="sky"></canvas>
 <main class="win"><div class="bar"><span>newyear.exe</span><span>— □ ×</span></div>
 <div class="body"><h1>☆ 2027 跨年倒计时</h1><p class="sub">Julian 的小站陪你一起跨年</p>
@@ -41,4 +56,21 @@ document.getElementById('boom').onclick=()=>burst(W/2,H*.32);
 addEventListener('pointerdown',e=>{if(e.target.id!=='boom')burst(e.clientX,e.clientY)});
 (function draw(t){x.clearRect(0,0,W,H);for(const s of stars){x.globalAlpha=.45+.4*Math.sin(t/700+s.p);x.fillStyle='#fff';x.fillRect(s.x*W,s.y*H,s.r,s.r)}x.globalAlpha=1;
 parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.life--;x.fillStyle=p.col;x.fillRect(p.x,p.y,3,3)}requestAnimationFrame(draw)})(0);
+</script><main class="wrap"><section class="win">
+<div class="bar"><span>NEWYEAR_WISHES.EXE</span><span>□ ×</span></div>
+<div class="body">
+<h1>2027 跨年许愿墙</h1>
+<div class="sub">把新年的愿望贴在这里<br>点空白处还会放小烟花哦</div>
+<div class="row"><input id="wishName" maxlength="16" placeholder="你的名字"><input id="wishText" maxlength="80" placeholder="写下愿望吧"><button id="wishAdd">贴上去</button></div>
+<div class="wishes" id="wishList"></div>
+<div class="note">愿望存在自己浏览器里哦</div>
+</div></section></main><script>
+const KEY='xo-newyear-wishes';
+let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const list=document.getElementById('wishList');
+function render(){list.innerHTML='';if(!items.length){list.innerHTML='<div class="card">墙上还空空的 等第一个愿望来啦</div>';return}
+items.slice().reverse().forEach(x=>{const d=document.createElement('div');d.className='card';const n=document.createElement('div');n.className='name';n.textContent=x.name;const w=document.createElement('div');w.textContent=x.wish;d.append(n,w);list.appendChild(d)})}
+document.getElementById('wishAdd').onclick=()=>{const name=document.getElementById('wishName').value.trim()||'路过的朋友';const wish=document.getElementById('wishText').value.trim();if(!wish)return;items.push({name,wish});localStorage.setItem(KEY,JSON.stringify(items.slice(-50)));document.getElementById('wishText').value='';render();burst(innerWidth/2,180)};
+function burst(x,y){for(let i=0;i<22;i++){const s=document.createElement('div');s.className='spark';s.style.background=['#ff7eb6','#ffd166','#8ecae6','#b8f1cc'][i%4];s.style.left=x+'px';s.style.top=y+'px';document.body.appendChild(s);const a=Math.random()*Math.PI*2,d=45+Math.random()*85;s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+35}px)`,opacity:0}],{duration:750,easing:'ease-out'}).onfinish=()=>s.remove()}}
+render();
 </script></body></html>
