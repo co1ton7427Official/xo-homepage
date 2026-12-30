@@ -146,6 +146,7 @@ h2{text-shadow:none}h1{text-shadow:none}
       <input id="gname" placeholder="你的名字" maxlength="20"><textarea id="gtext" placeholder="说点什么" maxlength="200" rows="3"></textarea>
       <button class="btn" id="gsend">留下留言</button><div id="glist"></div></div>
     </section>
+<section id="wishwall"><h2>跨年许愿墙<small>WISHES</small></h2><div class="guest"><p>把新年的愿望贴在这里 愿望会保存下来 大家都能看见</p><input id="wname" placeholder="你的名字" maxlength="16"><textarea id="wtext" placeholder="写下愿望吧" maxlength="80" rows="2"></textarea><button class="btn" id="wsend">贴上去</button><div id="wlist"></div></div></section>
 <section id="guitar-sec">
       <h2>吉他小游戏<small>GUITAR</small></h2>
       <p>✦ YaoMing分享的吉他小游戏 —— 完整版单独成页，点开就能玩。下面还有个轻量小星星版，绿色音符沿着弦往下流，流到判定线时点那根弦，也可以按键盘 1 到 6。</p>
@@ -305,6 +306,11 @@ const text=document.getElementById('gtext').value.trim();if(!text)return;
 try{const r=await fetch(API+'/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,text})});
 showGuest(await r.json());document.getElementById('gtext').value='';}catch(e){alert('留言没发出去 等下再试')}};
 
+function showWish(list){document.getElementById('wlist').innerHTML=list.map(m=>'<div class="msg"><b>'+escG(m.name)+'</b><small>'+new Date(m.t).toLocaleDateString()+'</small><br>'+escG(m.text)+'</div>').join('')||'<p class="score">墙上还空空的 等第一个愿望来啦</p>';}
+async function renderWish(){try{showWish(await(await fetch(API+'/wish')).json())}catch(e){showWish([])}}
+renderWish();
+document.getElementById('wsend').onclick=async()=>{const name=document.getElementById('wname').value.trim()||'路过的朋友';const text=document.getElementById('wtext').value.trim();if(!text)return;
+try{showWish(await(await fetch(API+'/wish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,text})})).json());document.getElementById('wtext').value='';}catch(e){alert('愿望没贴上 等下再试')}};
 // 光标光晕 卡片倾斜 点击星爆
 const glow=document.getElementById('glow');
 addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
