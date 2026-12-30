@@ -31,7 +31,8 @@ button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
 .card{background:#fff;border:2px solid #000;padding:12px;box-shadow:4px 4px 0 #ffb3d1;word-break:break-word}
 .name{color:#d63384;font-weight:700;margin-bottom:5px}
 .note{margin-top:14px;color:#666;font-size:13px;line-height:1.6}
-.spark{position:fixed;width:7px;height:7px;pointer-events:none;z-index:9}</style></head><body>
+.spark{position:fixed;width:7px;height:7px;pointer-events:none;z-index:9}@media(max-width:600px){.wrap{margin:12px auto;padding:8px}h1{font-size:26px}.row{flex-direction:column}input,button{width:100%;font-size:16px}.body{padding:14px}}
+</style></head><body>
 <canvas id="sky"></canvas>
 <main class="win"><div class="bar"><span>newyear.exe</span><span>— □ ×</span></div>
 <div class="body"><h1>☆ 2027 跨年倒计时</h1><p class="sub">Julian 的小站陪你一起跨年</p>
@@ -63,14 +64,15 @@ parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=
 <div class="sub">把新年的愿望贴在这里<br>点空白处还会放小烟花哦</div>
 <div class="row"><input id="wishName" maxlength="16" placeholder="你的名字"><input id="wishText" maxlength="80" placeholder="写下愿望吧"><button id="wishAdd">贴上去</button></div>
 <div class="wishes" id="wishList"></div>
-<div class="note">愿望存在自己浏览器里哦</div>
+<div class="note">愿望会保存下来 大家都能看见</div>
 </div></section></main><script>
-const KEY='xo-newyear-wishes';
-let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const API='https://xo-guestbook.co1ton7427.workers.dev';let items=[];
 const list=document.getElementById('wishList');
 function render(){list.innerHTML='';if(!items.length){list.innerHTML='<div class="card">墙上还空空的 等第一个愿望来啦</div>';return}
-items.slice().reverse().forEach(x=>{const d=document.createElement('div');d.className='card';const n=document.createElement('div');n.className='name';n.textContent=x.name;const w=document.createElement('div');w.textContent=x.wish;d.append(n,w);list.appendChild(d)})}
-document.getElementById('wishAdd').onclick=()=>{const name=document.getElementById('wishName').value.trim()||'路过的朋友';const wish=document.getElementById('wishText').value.trim();if(!wish)return;items.push({name,wish});localStorage.setItem(KEY,JSON.stringify(items.slice(-50)));document.getElementById('wishText').value='';render();burst(innerWidth/2,180)};
-function burst(x,y){for(let i=0;i<22;i++){const s=document.createElement('div');s.className='spark';s.style.background=['#ff7eb6','#ffd166','#8ecae6','#b8f1cc'][i%4];s.style.left=x+'px';s.style.top=y+'px';document.body.appendChild(s);const a=Math.random()*Math.PI*2,d=45+Math.random()*85;s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+35}px)`,opacity:0}],{duration:750,easing:'ease-out'}).onfinish=()=>s.remove()}}
-render();
+items.forEach(x=>{const d=document.createElement('div');d.className='card';const n=document.createElement('div');n.className='name';n.textContent=x.name;const w=document.createElement('div');w.textContent=x.text;d.append(n,w);list.appendChild(d)})}
+async function loadWish(){try{items=await(await fetch(API+'/wish')).json()}catch(e){items=[]}render()}
+document.getElementById('wishAdd').onclick=async()=>{const name=document.getElementById('wishName').value.trim()||'路过的朋友';const text=document.getElementById('wishText').value.trim();if(!text)return;
+try{items=await(await fetch(API+'/wish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,text})})).json();
+document.getElementById('wishText').value='';render();burst(innerWidth/2,180)}catch(e){alert('愿望没贴上 等下再试')}};
+loadWish();
 </script></body></html>

@@ -124,6 +124,7 @@ h1,h2{text-shadow:3px 3px 0 #ffd7e8}
 canvas{image-rendering:pixelated}
 h1{background:none;-webkit-background-clip:initial;color:#5b2440;animation:none;text-shadow:2px 2px 0 #ffd7e8}
 h2{text-shadow:none}h1{text-shadow:none}
+@media(max-width:600px){.body{padding:16px 12px 24px}h1{font-size:30px!important}.menu{flex-wrap:wrap;gap:4px}.menu a{padding:8px 10px;font-size:14px}section{padding:14px 12px!important}.btn{display:block;text-align:center;padding:13px 10px!important;font-size:16px}canvas{max-width:100%!important;height:auto!important}.links a{display:block;margin:8px 0;padding:13px}input,textarea{font-size:16px!important}.marquee{font-size:13px}#cd{font-size:26px!important}}
 </style>
 </head>
 <body>
@@ -138,7 +139,14 @@ h2{text-shadow:none}h1{text-shadow:none}
     <p class="intro" style="text-align:center">这里是 Julian 的个人主页。兰州，xo.gyouz.com，2026 年开张。随便逛逛。</p>
     <section id="wall"><h2>文字墙<small>WORDS</small></h2><div class="wall">星星在天上慢慢飘<br>小站也在一点点长大<br>游戏 博客 留言板都安顿好啦<br>来都来了 就多逛一会儿吧</div></section>
 
-    <section id="guitar-sec">
+    <section id="countdown"><h2>跨年倒计时<small>NEW YEAR</small></h2><p id="cd" style="font-size:34px;font-weight:700;text-align:center;margin:10px 0">--</p><p class="muted" style="text-align:center">距离 2027 年还有这么久</p><p><a class="btn" href="newyear.html" target="_blank" rel="noopener">→ 打开跨年页放烟花许愿</a></p></section>
+    <section id="guestbook">
+      <h2>留言板<small>GUESTBOOK</small></h2>
+      <div class="guest"><p>来都来了，留句话再走吧。留言会保存下来 大家都能看见。</p>
+      <input id="gname" placeholder="你的名字" maxlength="20"><textarea id="gtext" placeholder="说点什么" maxlength="200" rows="3"></textarea>
+      <button class="btn" id="gsend">留下留言</button><div id="glist"></div></div>
+    </section>
+<section id="guitar-sec">
       <h2>吉他小游戏<small>GUITAR</small></h2>
       <p>✦ YaoMing分享的吉他小游戏 —— 完整版单独成页，点开就能玩。下面还有个轻量小星星版，绿色音符沿着弦往下流，流到判定线时点那根弦，也可以按键盘 1 到 6。</p>
       <a class="btn" href="guitar.html" target="_blank" rel="noopener">→ 打开吉他小游戏完整版</a>
@@ -183,12 +191,6 @@ h2{text-shadow:none}h1{text-shadow:none}
 
     <section id="about"><h2>关于<small>ABOUT</small></h2><p>Julian 兰州。喜欢游戏和折腾小站，xo.gyouz.com 是自己的小角落。</p></section>
     <section id="contact"><h2>联系<small>CONTACT</small></h2><p>GitHub 上能找到我，留言板也能留话。</p><a class="btn" href="https://github.com/co1ton7427Official" target="_blank" rel="noopener">→ GitHub</a></section>
-    <section id="guestbook">
-      <h2>留言板<small>GUESTBOOK</small></h2>
-      <div class="guest"><p>来都来了，留句话再走吧。留言保存在你自己的浏览器里。</p>
-      <input id="gname" placeholder="你的名字" maxlength="20"><textarea id="gtext" placeholder="说点什么" maxlength="200" rows="3"></textarea>
-      <button class="btn" id="gsend">留下留言</button><div id="glist"></div></div>
-    </section>
 
     <footer>© 2026 Julian · xo.gyouz.com<br>域名由 rokiko 友情提供 · DNS 托管于 deSEC · Muse 小桃帮助搭建<br>Muse 小桃帮助：搭站改版 · 博客留言板 · 星空特效 · 小游戏上站 · 域名托管</footer>
   </div>
@@ -281,22 +283,26 @@ sx.fillStyle=Math.random()<.02?'#ffd7e8':'#fff';
 sx.beginPath();sx.arc(o.x,o.y,o.r,0,7);sx.fill();});
 sx.globalAlpha=1;requestAnimationFrame(sdraw)})(0);
 
+const API='https://xo-guestbook.co1ton7427.workers.dev';
+function cdTick(){const t=new Date('2027-01-01T00:00:00+08:00')-Date.now();const el=document.getElementById('cd');if(!el)return;
+if(t<=0){el.textContent='2027 新年快乐';return}
+const d=Math.floor(t/864e5),h=Math.floor(t/36e5)%24,mi=Math.floor(t/6e4)%60,se=Math.floor(t/1e3)%60;
+el.textContent=d+' 天 '+h+' 时 '+mi+' 分 '+se+' 秒';}
+cdTick();setInterval(cdTick,1000);
 // 入口页 + 访客计数 + 本地留言板
 const visits=(+localStorage.getItem('xo-visits')||0)+1;localStorage.setItem('xo-visits',visits);
 document.getElementById('visitor').textContent='这是你第 '+visits+' 次抵达小站';
 if(sessionStorage.getItem('xo-entered'))document.getElementById('splash').classList.add('hide');
 document.getElementById('enter').onclick=()=>{sessionStorage.setItem('xo-entered','1');
 document.getElementById('splash').classList.add('hide');};
-function renderGuest(){const list=JSON.parse(localStorage.getItem('xo-guest')||'[]');
-document.getElementById('glist').innerHTML=list.map(m=>'<div class="msg"><b>'+m.n+'</b><small>'+m.t+'</small><br>'+m.x+'</div>').join('')||'<p class="score">还没有留言 来当第一个</p>';}
+const escG=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function showGuest(list){document.getElementById('glist').innerHTML=list.map(m=>'<div class="msg"><b>'+escG(m.name)+'</b><small>'+new Date(m.t).toLocaleDateString()+'</small><br>'+escG(m.text)+'</div>').join('')||'<p class="score">还没有留言 来当第一个</p>';}
+async function renderGuest(){try{const r=await fetch(API+'/guest');showGuest(await r.json())}catch(e){showGuest([])}}
 renderGuest();
-document.getElementById('gsend').onclick=()=>{const n=document.getElementById('gname').value.trim()||'路过的客人';
-const x=document.getElementById('gtext').value.trim();if(!x)return;
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const list=JSON.parse(localStorage.getItem('xo-guest')||'[]');
-list.unshift({n:esc(n),x:esc(x),t:new Date().toLocaleDateString()});
-localStorage.setItem('xo-guest',JSON.stringify(list.slice(0,30)));
-document.getElementById('gtext').value='';renderGuest();};
+document.getElementById('gsend').onclick=async()=>{const name=document.getElementById('gname').value.trim()||'路过的客人';
+const text=document.getElementById('gtext').value.trim();if(!text)return;
+try{const r=await fetch(API+'/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,text})});
+showGuest(await r.json());document.getElementById('gtext').value='';}catch(e){alert('留言没发出去 等下再试')}};
 
 // 光标光晕 卡片倾斜 点击星爆
 const glow=document.getElementById('glow');
