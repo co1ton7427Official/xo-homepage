@@ -13,7 +13,7 @@ canonical:
 # Links
 # google_scholar:
 # cv_link:
-# github_link:
+github_link: https://github.com/co1ton7427Official
 # linkedin:
 # twitter:
 
@@ -23,7 +23,7 @@ favicon: ./assets/img/favicon.png
 favicon_dark: ./assets/img/favicon-dark.png
 
 # Footnote
-enable_footnote: true
+enable_footnote: false
 
 # Google Analytics ID
 # google_analytics:
