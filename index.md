@@ -36,16 +36,16 @@ layout: homepage
 (function () {
   var API = 'https://xo-guestbook.co1ton7427.workers.dev';
   function escG(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function loadG() {
+  function showG(list) {
     var box = document.getElementById('glist');
     if (!box) return;
-    fetch(API).then(function (r) { return r.json(); }).then(function (d) {
-      var list = (d && d.messages) || [];
-      if (!list.length) { box.innerHTML = '<p>还没有留言，来坐第一排。</p>'; return; }
-      box.innerHTML = list.map(function (m) {
-        return '<div class="gmsg"><b>' + escG(m.name) + '</b> <span>' + escG(m.time || '') + '</span><p>' + escG(m.text) + '</p></div>';
-      }).join('');
-    }).catch(function () { box.innerHTML = '<p>留言加载失败，刷新试试。</p>'; });
+    if (!list || !list.length) { box.innerHTML = '<p>还没有留言，来当第一个</p>'; return; }
+    box.innerHTML = list.map(function (m) {
+      return '<div class="gmsg"><b>' + escG(m.name) + '</b> <small>' + escG(m.t ? new Date(m.t).toLocaleDateString() : '') + '</small><br>' + escG(m.text) + '</div>';
+    }).join('');
+  }
+  function loadG() {
+    fetch(API + '/guest').then(function (r) { return r.json(); }).then(showG).catch(function () { showG([]); });
   }
   var btn = document.getElementById('gsend');
   if (btn) {
@@ -54,10 +54,10 @@ layout: homepage
       var text = document.getElementById('gtext').value.trim();
       if (!text) { alert('先写点什么吧'); return; }
       btn.disabled = true;
-      fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, text: text }) })
+      fetch(API + '/guest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, text: text }) })
         .then(function (r) { return r.json(); })
-        .then(function () { document.getElementById('gtext').value = ''; loadG(); })
-        .catch(function () { alert('发送失败，再试一次'); })
+        .then(function (list) { document.getElementById('gtext').value = ''; showG(list); })
+        .catch(function () { alert('留言没发出去，等下再试'); })
         .then(function () { btn.disabled = false; });
     });
   }
