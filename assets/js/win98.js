@@ -20,17 +20,7 @@
   var mainWindow = document.getElementById('mainWindow');
   var taskbar = document.getElementById('taskbar');
 
-  var bootMessages = [
-    'Initializing academic publications...',
-    'Loading computer vision modules...',
-    'Connecting to Penn State network...',
-    'Parsing MICCAI proceedings...',
-    'Calibrating neural networks...',
-    'Loading EmotionCLIP weights...',
-    'Analyzing placenta photographs...',
-    'Rendering homepage...',
-    'Welcome to Emu 98!'
-  ];
+  var bootMessages = ['Loading Julian homepage...','Loading games...','Loading friends and guestbook...','Waking pixel Xiaotao...','Rendering Win98 desktop...','Welcome to Emu 98!'];
 
   var bootStep = 0;
   var afterReveal = [];
