@@ -140,7 +140,7 @@ em { font-style: italic; }
 
 
 
-/* Maximized: fill entire screen above taskbar */
+/* 最大化d: fill entire screen above taskbar */
 .main-window.maximized {
   position: fixed;
   top: 0;
@@ -1031,10 +1031,10 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
         var div = document.getElementById('newsmore');
         if (div.style.display === 'none') {
           div.style.display = 'block';
-          link.textContent = 'Show less';
+          link.textContent = '收起';
         } else {
           div.style.display = 'none';
-          link.textContent = 'Show more';
+          link.textContent = '展开';
         }
       }
     </script>
@@ -1064,9 +1064,9 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
             <span class="window-title">Julian - Personal Homepage - Emu Internet Explorer</span>
           </div>
           <div class="titlebar-buttons">
-            <button class="title-btn" id="win98-btn-minimize" title="Minimize">_</button>
-            <button class="title-btn" id="win98-btn-maximize" title="Maximize">&#9723;</button>
-            <button class="title-btn" id="win98-btn-close" title="Close">&#10005;</button>
+            <button class="title-btn" id="win98-btn-minimize" title="最小化">_</button>
+            <button class="title-btn" id="win98-btn-maximize" title="最大化">&#9723;</button>
+            <button class="title-btn" id="win98-btn-close" title="关闭">&#10005;</button>
           </div>
         </div>
 
@@ -1081,7 +1081,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
 
         <!-- Address Bar -->
         <div class="address-bar">
-          <span class="address-label">Address</span>
+          <span class="address-label">地址</span>
           <div class="address-field">
             <span>&#128196;</span>
             <span class="address-url">https://home.xo.gyouz.com/</span>
@@ -1096,7 +1096,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
             <!-- Marquee -->
             
             <div class="marquee-container">
-              <span class="marquee-text">&#9733; Welcome to Julian's Homepage! &#9733; 个人主页 @  &#9733;  &#9733;</span>
+              <span class="marquee-text">&#9733; 欢迎来到 Julian's Homepage! &#9733; 个人主页 @  &#9733;  &#9733;</span>
             </div>
             
 
@@ -1125,14 +1125,14 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
 
             <!-- Floating Section Navigation (sticky inside the browser window) -->
             <nav class="tab-bar" id="sectionNav" aria-label="Page sections">
-              <a class="tab active" href="#section-about">&#128203; About Me</a>
+              <a class="tab active" href="#section-about">&#128203; 关于我</a>
               <a class="tab" href="#section-news">&#128240; News</a>
               
               <a class="tab" href="#section-services">&#128295; Julian</a>
             </nav>
 
             <div class="tab-content">
-              <!-- About Me -->
+              <!-- 关于我 -->
               <section class="content-section" id="section-about">
                 <h2 id="julian-个人主页">Julian 个人主页</h2>
 
@@ -1276,7 +1276,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
           <rect x="0" y="8" width="7" height="7" fill="#0000FF"/>
           <rect x="8" y="8" width="7" height="7" fill="#FFFF00"/>
         </svg>
-        <span>Start</span>
+        <span>开始</span>
       </button>
 
       <div class="taskbar-items">
@@ -1520,7 +1520,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
   var ANIM_MS = 200;
 
   // Compute translate + scale to shrink window onto taskbar button
-  function getMinimizeTransform() {
+  function get最小化Transform() {
     if (!mainWindow || !taskBtn) return { tx: 0, ty: 0, sx: 0.1, sy: 0.05 };
     var wr = mainWindow.getBoundingClientRect();
     var tr = taskBtn.getBoundingClientRect();
@@ -1532,10 +1532,10 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
     };
   }
 
-  function animateMinimize(callback) {
+  function animate最小化(callback) {
     if (!mainWindow || animating) return;
     animating = true;
-    var t = getMinimizeTransform();
+    var t = get最小化Transform();
     var anim = mainWindow.animate([
       { transform: 'translate(0, 0) scale(1, 1)', opacity: 1 },
       { transform: 'translate(' + t.tx + 'px, ' + t.ty + 'px) scale(' + t.sx + ', ' + t.sy + ')', opacity: 0.2 }
@@ -1555,7 +1555,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
     mainWindow.style.visibility = 'hidden';
     mainWindow.style.display = 'block';
     mainWindow.offsetHeight;
-    var t = getMinimizeTransform();
+    var t = get最小化Transform();
     mainWindow.style.visibility = '';
     if (taskBtn) taskBtn.classList.add('active');
     var anim = mainWindow.animate([
@@ -1572,7 +1572,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
   // Saved windowed geometry
   var savedWin = { left: null, top: null, width: null, height: null };
 
-  function animateMaximize() {
+  function animate最大化() {
     if (!mainWindow || animating) return;
     animating = true;
     // Save windowed position/size before maximizing
@@ -1630,7 +1630,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
 
   if (minimizeBtn) {
     minimizeBtn.addEventListener('click', function () {
-      animateMinimize();
+      animate最小化();
     });
   }
 
@@ -1650,7 +1650,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
       if (mainWindow.classList.contains('maximized')) {
         animateUnmaximize();
       } else {
-        animateMaximize();
+        animate最大化();
       }
     });
   }
@@ -1697,7 +1697,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
       if (isHidden) {
         animateRestore();
       } else {
-        animateMinimize();
+        animate最小化();
       }
     });
   }
@@ -1868,7 +1868,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
       if (mainWindow.classList.contains('maximized')) {
         animateUnmaximize();
       } else {
-        animateMaximize();
+        animate最大化();
       }
     });
   }
