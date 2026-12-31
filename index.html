@@ -318,5 +318,21 @@ b.className='burst';b.textContent='✦';b.style.left=e.clientX+'px';b.style.top=
 const a=i/10*6.28;b.style.setProperty('--dx',Math.cos(a)*70+'px');b.style.setProperty('--dy',Math.sin(a)*70+'px');
 document.body.appendChild(b);setTimeout(()=>b.remove(),850);}});
 </script>
+<section id="desktop-sec"><h2>桌面小工具 DESKTOP</h2>
+<p><button class="btn" onclick="toggleTheme()">切换深浅主题</button> <button class="btn" onclick="playSynth()">合成波小曲</button> <button class="btn" onclick="tidy()">窗口排版</button></p>
+<p class="muted" id="cal"></p>
+<textarea id="note" rows="4" style="width:100%" placeholder="记事本 写了自动保存"></textarea>
+<p><input id="search" placeholder="搜索小游戏" oninput="filterGames(this.value)"></p></section>
+<script>
+function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('xo-theme',document.body.classList.contains('light')?'light':'dark')}
+if(localStorage.getItem('xo-theme')==='light')document.body.classList.add('light');
+let AC;function playSynth(){AC=AC||new(window.AudioContext||webkitAudioContext)();[220,277,330,440,330,277].forEach((f,i)=>{let o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.08,AC.currentTime+i*.22);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+i*.22+.2);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.22);o.stop(AC.currentTime+i*.22+.21)})}
+function tidy(){document.querySelectorAll('section').forEach((e,i)=>{e.style.transform='rotate('+((i%3-1)*.4)+'deg)'})}
+document.getElementById('cal').textContent=new Date().toLocaleString('zh-CN',{dateStyle:'full',timeStyle:'medium'});
+let note=document.getElementById('note');note.value=localStorage.getItem('xo-note')||'';note.oninput=()=>localStorage.setItem('xo-note',note.value);
+function filterGames(q){document.querySelectorAll('section').forEach(e=>{e.style.display=e.textContent.toLowerCase().includes(q.toLowerCase())?'':'none'})}
+document.querySelectorAll('section h2').forEach(h=>{h.style.cursor='move';h.onpointerdown=e=>{let sec=h.parentElement,x=e.clientX,y=e.clientY,dx=0,dy=0;function mv(ev){dx+=ev.clientX-x;dy+=ev.clientY-y;x=ev.clientX;y=ev.clientY;sec.style.transform='translate('+dx+'px,'+dy+'px)'}function up(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up)}addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+</script>
+<style>body.light{filter:invert(1) hue-rotate(180deg)}body.light img{filter:invert(1) hue-rotate(180deg)}</style>
 </body>
 </html>
