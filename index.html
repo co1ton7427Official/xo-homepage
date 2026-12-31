@@ -25,9 +25,9 @@
     <script>
       // Apply saved theme immediately to prevent flash
       (function() {
-        var saved = localStorage.getItem('emu98-theme');
+        var saved = 'light';
         if (saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark-theme');
+          document.documentElement.classList.remove('dark-theme');
         }
       })();
     </script>
@@ -1106,7 +1106,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
                 
               </div>
               <div class="profile-info">
-                <h1>Julian</h1>
+                <img src="https://github.com/co1ton7427Official.png" width="96" height="96" style="border:2px solid #000"><h1>Julian</h1>
                 
                 <p><strong>个人主页</strong> @ </p>
                 
@@ -1904,7 +1904,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
         document.documentElement.classList.remove('dark-theme');
         localStorage.setItem('emu98-theme', 'light');
       } else {
-        document.documentElement.classList.add('dark-theme');
+        document.documentElement.classList.remove('dark-theme');
         localStorage.setItem('emu98-theme', 'dark');
       }
       updateThemeLabel();
