@@ -1,0 +1,31 @@
+name: Copy homepage from xo-homepage-ymp
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy all files, keep games and CNAME
+        run: |
+          set -eux
+          mkdir -p /tmp/keep
+          for f in CNAME guitar.html sign.html piano.html run.html fish.html newyear.html; do test -f "$f"; cp "$f" /tmp/keep/; done
+          git clone --depth 1 --branch master https://github.com/co1ton7427Official/xo-homepage-ymp.git /tmp/src
+          rm -rf /tmp/src/.git
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/src/. .
+          cp /tmp/keep/CNAME /tmp/keep/guitar.html /tmp/keep/sign.html /tmp/keep/piano.html /tmp/keep/run.html /tmp/keep/fish.html /tmp/keep/newyear.html .
+          test -f index.md
+          test ! -e index.html
+          test ! -e .github/workflows/copy-homepage.yml
+          grep -qx 'home.xo.gyouz.com' CNAME
+          ls -la
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Copy homepage from xo-homepage-ymp, keep games and CNAME'
+          git push origin HEAD:main
