@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>孙燕姿三秒猜歌</title>
-<style>body{margin:0;background:#ffd7e8;font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif;color:#222}.win{max-width:560px;margin:24px auto;background:#fff0f6;border:3px solid #222;box-shadow:8px 8px 0 #222}.bar{background:linear-gradient(90deg,#ff7eb6,#ffb3d1);padding:10px 14px;font-weight:bold;border-bottom:3px solid #222}.body{padding:20px;text-align:center}button{display:block;width:100%;margin:10px 0;padding:14px;background:#fff;border:3px solid #222;box-shadow:4px 4px 0 #222;font-size:18px;cursor:pointer}button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #222}.play{background:#ff7eb6;color:#fff;font-weight:bold}.ok{background:#9be7a8}.bad{background:#ffb3b3}#msg{min-height:28px;font-size:18px}</style></head>
+<style>body{margin:0;min-height:100vh;background:linear-gradient(160deg,#1a1033,#4a1042 55%,#ff7eb6);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;display:flex;align-items:center;justify-content:center}.win{width:min(430px,94vw);aspect-ratio:9/16;max-height:96vh;background:rgba(255,255,255,.08);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.25);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}.bar{padding:22px;text-align:center;font-size:26px;font-weight:800;letter-spacing:2px}.body{padding:18px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center}button{display:block;width:100%;margin:8px 0;padding:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:16px;color:#fff;font-size:19px;cursor:pointer}button:active{transform:scale(.98)}.play{background:linear-gradient(90deg,#ff7eb6,#ffb86b);border:none;font-weight:800;font-size:21px}.ok{background:#2ecc71}.bad{background:#e74c3c}#msg{min-height:30px;font-size:18px}#info{opacity:.85}</style></head>
 <body><div class="win"><div class="bar">孙燕姿三秒猜歌挑战</div><div class="body">
 <div id="info">共10题 每题只听3秒</div><button class="play" id="play">开始挑战</button><div id="opts"></div><div id="msg"></div>
 </div></div>
@@ -12,7 +12,7 @@ function next(){
  round++; if(round>10){$('info').textContent='挑战结束';$('msg').textContent='得分 '+score+' / 10';$('opts').innerHTML='';$('play').textContent='再来一局';round=0;score=0;return}
  answer=names[Math.floor(Math.random()*names.length)];
  $('info').textContent='第 '+round+' / 10 题 得分 '+score;
- $('msg').textContent='听3秒 猜是哪首';
+ $('msg').textContent='听3秒前奏 猜是哪首';
  $('play').textContent='播放3秒';
  let opts=shuffle([answer,...shuffle(names.filter(n=>n!==answer)).slice(0,3)]);
  $('opts').innerHTML='';
@@ -22,7 +22,7 @@ function next(){
 function play(){
  if(playing)return; playing=true;
  audio.src=SONGS[answer];
- audio.onloadedmetadata=()=>{audio.currentTime=Math.random()*Math.max(1,audio.duration-5);audio.play();clearTimeout(timer);timer=setTimeout(()=>{audio.pause();playing=false},3000)};
+ audio.onloadedmetadata=()=>{audio.currentTime=0;audio.play();clearTimeout(timer);timer=setTimeout(()=>{audio.pause();playing=false},3000)};
 }
 function pick(b,n){
  audio.pause();playing=false;clearTimeout(timer);
