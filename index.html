@@ -1644,7 +1644,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
   if (maximizeBtn) {
     maximizeBtn.addEventListener('click', function () {
       if (isMobile()) {
-        showDialog('Emu Internet Explorer', '&#128187;', 'Your screen is too small for windowed mode.');
+        showDialog('Emu Internet Explorer', '&#128187;', '屏幕太小啦 没法窗口模式');
         return;
       }
       if (mainWindow.classList.contains('maximized')) {
@@ -1686,7 +1686,7 @@ body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
       showDialog(
         'Emu Internet Explorer',
         '&#9888;',
-        'This is not a real browser, so you cannot close it.<br>Please enjoy the website instead!'
+        '这不是真的浏览器 关不掉哦<br>好好逛逛这个网站吧'
       );
     });
   }
