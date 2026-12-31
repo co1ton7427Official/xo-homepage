@@ -1,99 +1,322 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Julian 的小站</title>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>xo ☆ 欢迎观光</title>
+<meta name="description" content="Julian 的个人主页">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍑</text></svg>">
 <style>
-*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif;color:#111;background:#120826}
-#bg{position:fixed;inset:0;background:linear-gradient(#160b36,#3b1054 45%,#8e2a6b 72%,#ff7e5f)}
-#sun{position:absolute;left:50%;top:15%;width:min(46vmin,420px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(#ffe259,#ff7518 60%,#ff2e88);box-shadow:0 0 90px #ff5e8a88;overflow:hidden}
-#sun:after{content:"";position:absolute;inset:52% 0 0;background:repeating-linear-gradient(transparent 0 10px,#2a0a44 10px 14px)}
-#grid{position:absolute;left:-25%;right:-25%;bottom:0;height:38%;background:repeating-linear-gradient(90deg,#00e5ff55 0 2px,transparent 2px 64px),repeating-linear-gradient(0deg,#ff2eaa66 0 2px,transparent 2px 34px);transform:perspective(320px) rotateX(62deg);transform-origin:bottom}
-.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%}
-#title{position:absolute;top:5%;left:0;right:0;text-align:center;color:#fff;text-shadow:0 0 18px #ff2eaa,3px 3px 0 #00bcd4;font-size:clamp(28px,6vw,58px);font-weight:900;letter-spacing:.12em;pointer-events:none}
-#desktop{position:fixed;inset:0 0 42px;padding:18px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:8px;z-index:2}
-.icon{width:86px;padding:8px 2px;background:none;border:1px dotted transparent;color:#fff;text-align:center;cursor:pointer;text-shadow:1px 1px 2px #000;font:inherit;font-size:13px}
-.icon:hover{border-color:#fff;background:#ffffff22}.icon b{display:block;font-size:34px}
-.win{position:fixed;width:min(520px,94vw);max-height:calc(100vh - 70px);display:none;flex-direction:column;background:#c0c0c0;border:2px solid;border-color:#fff #222 #222 #fff;box-shadow:8px 8px 24px #0009;z-index:10}
-.win.open{display:flex}.win.max{inset:0 0 42px!important;width:auto!important;max-height:none}
-.bar{display:flex;align-items:center;gap:6px;padding:4px 6px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;font-size:14px;cursor:move;touch-action:none;user-select:none}
-body.pink .bar{background:linear-gradient(90deg,#c2185b,#ff7eb6)}
-.bar span{flex:1;white-space:nowrap;overflow:hidden}
-.bar button,.btn,.taskbtn,#start{background:#c0c0c0;border:2px solid;border-color:#fff #222 #222 #fff;font:inherit;cursor:pointer;color:#111}
-.bar button{width:24px;height:22px;padding:0;font-weight:bold}
-.btn{display:inline-block;padding:6px 14px;margin:4px 4px 4px 0;text-decoration:none}
-.body{padding:14px;overflow:auto;line-height:1.65;font-size:15px}
-.inset{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:10px}
-a{color:#000080}.muted{color:#444}
-input,textarea{width:100%;padding:7px;margin:5px 0;border:2px solid;border-color:#808080 #fff #fff #808080;font:inherit}
-#taskbar{position:fixed;left:0;right:0;bottom:0;height:42px;z-index:100;display:flex;align-items:center;gap:6px;padding:4px;background:#c0c0c0;border-top:2px solid #fff}
-#start{font-weight:bold;padding:5px 14px}#tasks{flex:1;display:flex;gap:5px;overflow:hidden}
-.taskbtn{padding:5px 10px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.taskbtn.on{border-color:#222 #fff #fff #222;background:#e8e8e8;font-weight:bold}
-#clock{border:2px solid;border-color:#808080 #fff #fff #808080;padding:5px 12px;white-space:nowrap}
-#menu{position:fixed;left:4px;bottom:44px;width:250px;z-index:101;display:none;background:#c0c0c0;border:2px solid;border-color:#fff #222 #222 #fff;box-shadow:6px 6px 18px #0008}
-#menu.open{display:block}#menu .side{writing-mode:vertical-rl;transform:rotate(180deg);background:linear-gradient(#000080,#1084d0);color:#fff;font-weight:bold;padding:10px 6px;float:left}
-body.pink #menu .side{background:linear-gradient(#c2185b,#ff7eb6)}
-#menu button{display:block;width:calc(100% - 38px);margin-left:38px;padding:10px 12px;background:none;border:0;text-align:left;font:inherit;cursor:pointer}
-#menu button:hover{background:#000080;color:#fff}
-.msg{border-bottom:1px dotted #999;padding:7px 2px}.msg b{color:#000080}.msg small{color:#777}
-#count{font-size:24px;font-weight:bold;text-align:center;color:#000080}
-.eq{display:flex;gap:3px;align-items:flex-end;height:54px;margin:10px 0}.eq i{flex:1;background:linear-gradient(#ff2eaa,#00e5ff);height:12%;transition:height .18s}
-@media(max-width:640px){#desktop{flex-direction:row}.icon{width:72px}.win{left:3vw!important}.taskbtn{display:none}.taskbtn.on{display:block}}
-</style></head><body>
-<div id="bg"><div id="sun"></div><div id="grid"></div><div id="title">JULIAN</div></div>
-<main id="desktop"></main><div id="windows"></div>
-<nav id="menu"><div class="side">Julian98</div><div id="menuItems"></div></nav>
-<footer id="taskbar"><button id="start">🪟 开始</button><div id="tasks"></div><div id="clock">--:--</div></footer>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1a1420 radial-gradient(1px 1px at 20px 30px,#fff8,transparent),radial-gradient(1px 1px at 120px 90px,#ffd7e8aa,transparent),radial-gradient(1.5px 1.5px at 220px 50px,#fff6,transparent);background-size:260px 180px;color:#2b2230;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;padding:28px 14px 40px}
+.win{max-width:860px;margin:0 auto;background:#f3e9ef;border:2px solid;border-color:#fff #6b5468 #6b5468 #fff;box-shadow:8px 8px 0 #00000055}
+.titlebar{background:linear-gradient(90deg,#8e3a63,#d77aa6);color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:14px;letter-spacing:.08em}
+.titlebar .btns span{display:inline-block;width:22px;height:20px;line-height:18px;text-align:center;background:#f3e9ef;color:#5b3a50;border:1.5px solid;border-color:#fff #6b5468 #6b5468 #fff;margin-left:4px;font-size:12px}
+.menu{display:flex;gap:20px;padding:7px 14px;font-size:13px;color:#5b3a50;border-bottom:1px solid #d8c4d2;flex-wrap:wrap}
+.menu a{color:inherit;text-decoration:none}
+.menu a:hover{text-decoration:underline}
+.body{padding:30px 30px 36px}
+@media(max-width:600px){.body{padding:22px 18px 28px}}
+h1{font-size:clamp(30px,6vw,46px);letter-spacing:.04em;color:#5b2440}
+h1 .star{color:#d77aa6}
+.clock{margin-top:8px;color:#8a6b7d;font-size:13px;letter-spacing:.14em}
+.intro{margin-top:18px;line-height:1.9;color:#4a3644;font-size:15px}
+section{margin-top:34px;border:1.5px solid;border-color:#b79aac #fff #fff #b79aac;background:#faf3f7;padding:20px}
+h2{font-size:17px;letter-spacing:.18em;color:#7c2d52;margin-bottom:12px}
+h2 small{color:#b07d99;letter-spacing:.3em;font-size:11px;margin-left:10px}
+section p{line-height:1.85;color:#4a3644;font-size:14px}
+.btn{display:inline-block;margin-top:14px;background:#f3e9ef;color:#5b2440;text-decoration:none;font-size:14px;padding:7px 18px;border:2px solid;border-color:#fff #6b5468 #6b5468 #fff;cursor:pointer;font-family:inherit}
+.btn:active{border-color:#6b5468 #fff #fff #6b5468}
+.log{list-style:none;font-size:14px;line-height:2;color:#4a3644}
+.log time{color:#a06a88;margin-right:12px;font-variant-numeric:tabular-nums}
+.links a{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px dashed #d8c4d2;color:#5b2440;text-decoration:none;font-size:14px}
+.links a:last-child{border-bottom:none}
+.links small{color:#a06a88}
+#game{display:block;width:100%;height:220px;background:#241a2e;margin-top:14px;cursor:pointer;touch-action:manipulation}
+#guitar{display:block;width:min(100%,360px);height:340px;background:#241a2e;margin:14px auto 0;cursor:pointer;touch-action:manipulation}
+.score{margin-top:10px;font-size:13px;color:#8a6b7d;letter-spacing:.1em}
+.taskbar{position:fixed;left:0;right:0;bottom:0;background:#f3e9ef;border-top:2px solid #fff;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#5b3a50;z-index:9}
+.taskbar .start{font-weight:700;padding:5px 16px;border:2px solid;border-color:#fff #6b5468 #6b5468 #fff}
+.taskbar .tray{border:1.5px solid;border-color:#b79aac #fff #fff #b79aac;padding:5px 12px;font-variant-numeric:tabular-nums}
+footer{margin-top:26px;text-align:center;color:#a06a88;font-size:12px;letter-spacing:.12em;line-height:2}
+
+/* 炫酷特效 */
+h1{background:linear-gradient(90deg,#5b2440,#d77aa6,#8e3a63,#5b2440);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+section{transition:transform .25s,box-shadow .25s}
+section:hover{transform:translateY(-3px);box-shadow:4px 4px 0 #d77aa655}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+.post{border:1.5px solid;border-color:#fff #b79aac #b79aac #fff;background:#fff8fb;padding:16px 18px;margin-top:14px;transition:transform .2s,box-shadow .2s}
+.post:hover{transform:translateY(-3px);box-shadow:3px 3px 0 #d77aa666}
+.post h3{font-size:16px;color:#5b2440}
+.post .meta{color:#a06a88;font-size:12px;margin:4px 0 8px;letter-spacing:.1em}
+.post details{margin-top:8px}
+.post summary{cursor:pointer;color:#8e3a63;font-size:13px}
+.spark{position:fixed;pointer-events:none;z-index:99;font-size:14px;animation:sparkfly .9s ease-out forwards}
+@keyframes sparkfly{to{transform:translateY(-46px) rotate(40deg);opacity:0}}
+.titlebar{background-size:200% 100%;animation:shine 6s linear infinite}
+
+/* 全站炫酷升级 */
+body{background:#120d1a}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.win{position:relative;z-index:1;background:rgba(243,233,239,.94);backdrop-filter:blur(10px);box-shadow:0 0 60px #d77aa655,8px 8px 0 #00000055;border-radius:10px;overflow:hidden}
+.titlebar{font-weight:700;text-shadow:0 1px 8px #0006}
+.menu{position:sticky;top:0;background:rgba(243,233,239,.9);backdrop-filter:blur(10px);z-index:5}
+.menu a{padding:3px 8px;border-radius:999px;transition:.2s}
+.menu a:hover{background:#d77aa6;color:#fff;text-decoration:none;box-shadow:0 0 14px #d77aa6aa}
+section{border-radius:12px;background:linear-gradient(160deg,#fff8fb,#faf3f7);box-shadow:inset 0 0 0 1px #ffffff88}
+h2{text-shadow:0 0 12px #d77aa655}
+.btn{border-radius:999px;transition:.2s;font-weight:600}
+.btn:hover{background:linear-gradient(90deg,#d77aa6,#8e3a63);color:#fff;box-shadow:0 0 18px #d77aa6aa;transform:translateY(-2px)}
+.links a{transition:.2s;border-radius:8px;padding-left:8px;padding-right:8px}
+.links a:hover{background:#ffd7e866;transform:translateX(4px)}
+#game,#guitar{border-radius:10px;box-shadow:0 0 24px #7ee78733,inset 0 0 30px #000}
+.intro{font-size:16px}
+footer{text-shadow:0 0 10px #d77aa644}
+
+#splash{position:fixed;inset:0;z-index:50;background:radial-gradient(600px 300px at 50% 30%,#d77aa633,transparent),#120d1a;color:#ffd7e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;transition:opacity .6s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .big{font-size:clamp(34px,7vw,56px);letter-spacing:.2em;text-shadow:0 0 24px #d77aa6}
+#splash button{background:transparent;color:#ffd7e8;border:1px solid #d77aa6;padding:10px 26px;border-radius:999px;cursor:pointer;font-size:15px}
+#splash button:hover{background:#d77aa6;color:#fff;box-shadow:0 0 20px #d77aa6}
+.guest input,.guest textarea{width:100%;margin-top:10px;padding:9px 12px;border:1.5px solid #d8c4d2;border-radius:8px;font-family:inherit;background:#fff}
+.msg{border-top:1px dashed #d8c4d2;padding:8px 2px;font-size:14px;color:#4a3644}
+.msg small{color:#a06a88;margin-left:8px}
+
+#glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,#d77aa633,transparent 65%);transform:translate(-50%,-50%)}
+.marquee{overflow:hidden;white-space:nowrap;color:#ffd7e8;font-size:13px;letter-spacing:.3em;padding:8px 0}
+.marquee span{display:inline-block;animation:mq 22s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{transform-style:preserve-3d;will-change:transform}
+.post{position:relative;overflow:hidden}
+.post::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s}
+.post:hover::after{transform:translateX(120%)}
+.burst{position:fixed;pointer-events:none;z-index:99;color:#ffd7e8;animation:burst .8s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+
+.hero{text-align:center;padding:18px 0 6px}
+.avatar{width:92px;height:92px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;color:#fff;background:linear-gradient(135deg,#d77aa6,#8e3a63);box-shadow:0 0 40px #d77aa6aa;animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.tags span{border:1px solid #d77aa6;color:#8e3a63;border-radius:999px;padding:3px 12px;font-size:12px;background:#fff8}
+.wall{background:linear-gradient(160deg,#241a2e,#3a2440);color:#ffd7e8;border-radius:12px;padding:22px;line-height:2;font-size:14px;box-shadow:inset 0 0 40px #0008}
+
+/* Win98 超级炫酷 */
+.win{border-radius:0;box-shadow:12px 12px 0 #0009,0 0 70px #d77aa677}
+.titlebar{padding:10px 14px;font-size:15px}
+.titlebar .btns span{box-shadow:inset -1px -1px #6b5468,inset 1px 1px #fff}
+section{border-radius:0;box-shadow:inset -2px -2px #fff,inset 2px 2px #b79aac,5px 5px 0 #d77aa633}
+h2{display:inline-block;background:linear-gradient(90deg,#8e3a63,#d77aa6);color:#fff;padding:4px 14px;box-shadow:3px 3px 0 #5b2440}
+h2 small{color:#ffd7e8}
+.btn{border-radius:0;box-shadow:3px 3px 0 #5b244055}
+.menu{font-family:"SimSun",serif}
+body{cursor:crosshair}
+
+/* 像素复古 */
+body{font-family:"Courier New",monospace;background:#1a1420}
+.win{border:4px solid #000;box-shadow:8px 8px 0 #000}
+section{border:3px solid #000;box-shadow:5px 5px 0 #000}
+h1,h2{text-shadow:3px 3px 0 #ffd7e8}
+.btn{border:3px solid #000;box-shadow:4px 4px 0 #000}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.post{border:3px solid #000;box-shadow:4px 4px 0 #000}
+canvas{image-rendering:pixelated}
+h1{background:none;-webkit-background-clip:initial;color:#5b2440;animation:none;text-shadow:2px 2px 0 #ffd7e8}
+h2{text-shadow:none}h1{text-shadow:none}
+@media(max-width:600px){.body{padding:16px 12px 24px}h1{font-size:30px!important}.menu{flex-wrap:wrap;gap:4px}.menu a{padding:8px 10px;font-size:14px}section{padding:14px 12px!important}.btn{display:block;text-align:center;padding:13px 10px!important;font-size:16px}canvas{max-width:100%!important;height:auto!important}.links a{display:block;margin:8px 0;padding:13px}input,textarea{font-size:16px!important}.marquee{font-size:13px}#cd{font-size:26px!important}}
+*{font-family:Tahoma,"MS Sans Serif","SimSun","宋体",sans-serif!important}h1,h2,h3{font-family:Tahoma,"SimSun","宋体",sans-serif!important;letter-spacing:1px}</style>
+</head>
+<body>
+<canvas id="stars"></canvas><div id="glow"></div>
+<div id="splash"><div>✦ ✦ ✦ ✦ ✦</div><div class="big">xo ☆</div><p>欢迎来到 Julian 的小站</p><p id="visitor"></p><button id="enter">[ 我已知晓 请让我进入 ]</button></div>
+<div class="win">
+  <div class="titlebar"><span>✦ xo.gyouz.com — Julian 的主页</span><span class="btns"><span>_</span><span>□</span><span>×</span></span></div>
+  <nav class="menu"><a href="#guitar-sec">吉他小游戏</a><a href="#blog">博客</a><a href="#updates">更新日志(U)</a><a href="#links">友情链接(L)</a><a href="#about">关于</a><a href="#guestbook">留言板(B)</a></nav>
+  <div class="body"><div class="marquee"><span>✦ xo.gyouz.com ✦ Julian ✦ 小游戏 ✦ 吉他 ✦ 博客 ✦ 欢迎观光 ✦ xo.gyouz.com ✦ Julian ✦ 小游戏 ✦ 吉他 ✦ 博客 ✦ 欢迎观光 ✦&nbsp;</span></div>
+    <h1><span id="hm">--:--</span> <span class="star">☆</span> 欢迎观光</h1>
+    <p class="clock" id="date"></p>
+    <p class="intro" style="text-align:center">这里是 Julian 的个人主页。兰州，xo.gyouz.com，2026 年开张。随便逛逛。</p>
+    <section id="wall"><h2>文字墙<small>WORDS</small></h2><div class="wall">星星在天上慢慢飘<br>小站也在一点点长大<br>游戏 博客 留言板都安顿好啦<br>来都来了 就多逛一会儿吧</div></section>
+
+    <section id="countdown"><h2>跨年倒计时<small>NEW YEAR</small></h2><p id="cd" style="font-size:34px;font-weight:700;text-align:center;margin:10px 0">--</p><p class="muted" style="text-align:center">距离 2027 年还有这么久</p></section>
+    <section id="guestbook">
+      <h2>留言板<small>GUESTBOOK</small></h2>
+      <div class="guest"><p>来都来了，留句话再走吧。留言会保存下来 大家都能看见。</p>
+      <input id="gname" placeholder="你的名字" maxlength="20"><textarea id="gtext" placeholder="说点什么" maxlength="200" rows="3"></textarea>
+      <button class="btn" id="gsend">留下留言</button><div id="glist"></div></div>
+    </section>
+<section id="guitar-sec">
+      <h2>吉他小游戏<small>GUITAR</small></h2>
+      <p>✦ YaoMing分享的吉他小游戏 —— 完整版单独成页，点开就能玩。下面还有个轻量小星星版，绿色音符沿着弦往下流，流到判定线时点那根弦，也可以按键盘 1 到 6。</p>
+      <a class="btn" href="guitar.html" target="_blank" rel="noopener">→ 打开吉他小游戏完整版</a>
+      <canvas id="guitar"></canvas>
+      <p class="score" id="gscore">点画面开始弹《小星星》</p>
+    </section>
+
+
+    <section id="sign-sec"><h2>粉丝签名小游戏<small>SIGN</small></h2><p>✦ YaoMing分享的粉丝签名小游戏，完整版单独成页。</p><a class="btn" href="sign.html" target="_blank" rel="noopener">→ 打开粉丝签名小游戏</a></section>
+    <section id="sun-sec"><h2>孙燕姿三秒猜歌 SUN</h2><p class="muted">只听3秒猜歌名 共10题</p><p><a class="btn" href="sun.html" target="_blank" rel="noopener">→ 打开三秒猜歌挑战</a></p></section>
+    <section id="piano-sec"><h2>弹钢琴小游戏 PIANO</h2><p class="muted">YaoMing分享的小游戏 点开单独玩 主页不预加载</p><p><a class="btn" href="piano.html" target="_blank" rel="noopener">→ 打开弹钢琴小游戏</a></p></section>
+<section id="run-sec"><h2>维娅跑酷 RUN</h2><p class="muted">DragonMa和维娅分享的朋友榜跑酷 点开单独玩</p><p><a class="btn" href="run.html" target="_blank" rel="noopener">→ 打开维娅跑酷</a></p></section>
+<section id="fish-sec"><h2>切不到的鱼 FISH</h2><p class="muted">DragonMa和维娅分享的新游戏</p><p><a class="btn" href="fish.html" target="_blank" rel="noopener">→ 打开切不到的鱼</a></p></section>
+<section id="blog">
+      <h2>博客<small>BLOG</small></h2>
+      <p>✦ Julian 的小站日志，点开就能看全文。</p>
+      <article class="post"><h3>吉他小游戏上站啦</h3><p class="meta">2026-12-28 · 小站</p><p>YaoMing分享的吉他小游戏完整版已经挂到主页，青花瓷也能弹。</p><details><summary>展开全文</summary><p>完整版单独成页，六根弦绿色音符往下流，点弦或者键盘都能玩。主页下面还留了轻量小星星版，随手就能弹一首。</p></details></article>
+      <article class="post"><h3>xo.gyouz.com 开张</h3><p class="meta">2026-12-28 · 小站</p><p>咱们自己的域名上线啦，主页选区器都有了自己的门牌。</p><details><summary>展开全文</summary><p>域名由 rokiko 友情提供，DNS 自己托管，主页和选区器都挂在 GitHub Pages 上，轻量静态加载快。</p></details></article>
+    </section>
+
+    <section id="updates">
+      <h2>更新日志<small>UPDATES &amp; NEWS</small></h2>
+      <ul class="log">
+        <li><time>2026-12-29</time>加入DragonMa和维娅分享的维娅跑酷朋友榜</li>
+        <li><time>2026-12-29</time>维娅跑酷排行榜搬到DragonMa备用机，成绩自动上传修好</li>
+        <li><time>2026-12-28</time>加入博客区和炫酷特效</li>
+        <li><time>2026-12-28</time>加入YaoMing分享的吉他小游戏</li>
+        <li><time>2026-12-28</time>主页改成粉色 Win98 风，去掉照片加载更快</li>
+        <li><time>2026-12-28</time>选区器挂上 survey.xo.gyouz.com</li>
+        <li><time>2026-12-28</time>xo.gyouz.com 正式上线</li>
+        <li><time>2026-12-26</time>小站开始筹备</li>
+      </ul>
+    </section>
+
+    <section id="links" class="links">
+      <h2>友情链接<small>LINKS</small></h2>
+      <a href="https://rokiko.dpdns.org/home" target="_blank" rel="noopener">rokiko · Yukino<small>友链</small></a>
+      <a href="https://xm.viyaqwq.com/" target="_blank" rel="noopener">YaoMing · 小满<small>友链</small></a>
+      <a href="https://viyaqwq.com" target="_blank" rel="noopener">DragonMa · 维娅<small>友链</small></a>
+      <a href="https://github.com/co1ton7427Official" target="_blank" rel="noopener">GitHub<small>co1ton7427Official</small></a>
+      <a href="https://survey.xo.gyouz.com" target="_blank" rel="noopener">工程测量选区器<small>survey</small></a>
+    </section>
+
+    <section id="about"><h2>关于<small>ABOUT</small></h2><p>Julian 兰州。喜欢游戏和折腾小站，xo.gyouz.com 是自己的小角落。</p></section>
+    <section id="contact"><h2>联系<small>CONTACT</small></h2><p>GitHub 上能找到我，留言板也能留话。</p><a class="btn" href="https://github.com/co1ton7427Official" target="_blank" rel="noopener">→ GitHub</a></section>
+
+    <footer>© 2026 Julian · xo.gyouz.com<br>域名由 rokiko 友情提供 · DNS 托管于 deSEC · Muse 小桃帮助搭建<br>Muse 小桃帮助：搭站改版 · 博客留言板 · 星空特效 · 小游戏上站 · 域名托管</footer>
+  </div>
+</div>
 <script>
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-for(let i=0;i<90;i++){let s=document.createElement('i');s.className='star';s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*55}%;opacity:${.3+Math.random()*.7}`;$('#bg').appendChild(s)}
-const APPS=[
-{id:'about',icon:'🖥️',name:'我的电脑',html:`<h2>欢迎来到 Julian 的小站</h2><div class="inset">像素复古 Win98 × 合成波桌面<br>双击桌面图标打开窗口 标题栏可以拖动</div><p><a class="btn" href="https://github.com/co1ton7427Official" target="_blank" rel="noopener">GitHub</a></p><p class="muted">Muse 小桃帮助搭建与维护</p>`},
-{id:'games',icon:'🎮',name:'小游戏',html:`<h2>小游戏合集</h2>${[['guitar.html','🎸 吉他小游戏'],['sign.html','✍️ 粉丝签名'],['piano.html','🎹 弹钢琴'],['run.html','🏃 维娅跑酷'],['fish.html','🐟 切不到的鱼'],['sun.html','🎤 孙燕姿猜歌']].map(x=>`<a class="btn" href="${x[0]}" target="_blank" rel="noopener">${x[1]}</a>`).join('')}`},
-{id:'guest',icon:'📖',name:'留言板',html:`<h2>留言板</h2><div id="glist" class="inset">加载中…</div><input id="gname" maxlength="16" placeholder="你的名字"><textarea id="gtext" maxlength="200" rows="3" placeholder="写点什么"></textarea><button class="btn" onclick="postGuest()">留言</button><span id="gmsg" class="muted"></span>`},
-{id:'music',icon:'🎵',name:'合成波',html:`<h2>Synthwave Player</h2><div class="eq" id="eq">${'<i></i>'.repeat(24)}</div><button class="btn" id="playBtn" onclick="toggleMusic()">▶ 播放</button><p class="muted">WebAudio 现场合成 无音频文件</p>`},
-{id:'note',icon:'📝',name:'记事本',html:`<h2>记事本</h2><textarea id="note" rows="10" placeholder="写了自动保存在本机"></textarea><p class="muted">本地保存 刷新不丢</p>`},
-{id:'links',icon:'🌐',name:'友情链接',html:`<h2>朋友们的小窝</h2><p><a class="btn" href="https://rokiko.dpdns.org/home" target="_blank" rel="noopener">rokiko · Yukino</a></p><p><a class="btn" href="https://xm.viyaqwq.com/" target="_blank" rel="noopener">YaoMing · 小满</a></p><p><a class="btn" href="https://viyaqwq.com/" target="_blank" rel="noopener">DragonMa · 维娅</a></p>`},
-{id:'count',icon:'🎆',name:'跨年倒计时',html:`<h2>距离 2027 年</h2><div id="count">…</div><p style="text-align:center">平安喜乐 万事顺遂</p>`},
-{id:'search',icon:'🔎',name:'搜索',html:`<h2>搜索桌面</h2><input placeholder="输入关键词" oninput="filterIcons(this.value)"><p class="muted">桌面图标会按关键词过滤</p>`},
-{id:'theme',icon:'🎨',name:'主题',html:`<h2>主题</h2><button class="btn" onclick="setTheme('blue')">经典蓝</button><button class="btn" onclick="setTheme('pink')">粉桃粉</button>`}];
-let z=10;const wins={};
-APPS.forEach((a,i)=>{
- const b=document.createElement('button');b.className='icon';b.dataset.name=a.name;b.innerHTML=`<b>${a.icon}</b>${a.name}`;
- b.ondblclick=()=>openWin(a.id);b.onclick=()=>{if(matchMedia('(pointer:coarse)').matches)openWin(a.id)};$('#desktop').appendChild(b);
- const w=document.createElement('section');w.className='win';w.style.left=(120+i*36)+'px';w.style.top=(70+i*28)+'px';
- w.innerHTML=`<div class="bar"><span>${a.icon} ${a.name}</span><button onclick="minWin('${a.id}')">_</button><button onclick="maxWin('${a.id}')">□</button><button onclick="closeWin('${a.id}')">×</button></div><div class="body">${a.html}</div>`;
- w.onpointerdown=()=>focusWin(a.id);$('#windows').appendChild(w);wins[a.id]=w;drag(w);
- const m=document.createElement('button');m.textContent=a.icon+' '+a.name;m.onclick=()=>{openWin(a.id);$('#menu').classList.remove('open')};$('#menuItems').appendChild(m)});
-function taskBtn(id){let t=document.querySelector(`[data-task="${id}"]`);if(!t){const a=APPS.find(x=>x.id===id);t=document.createElement('button');t.className='taskbtn';t.dataset.task=id;t.textContent=a.icon+' '+a.name;t.onclick=()=>wins[id].classList.contains('open')?minWin(id):openWin(id);$('#tasks').appendChild(t)}return t}
-function focusWin(id){wins[id].style.zIndex=++z;document.querySelectorAll('.taskbtn').forEach(t=>t.classList.toggle('on',t.dataset.task===id))}
-function openWin(id){wins[id].classList.add('open');taskBtn(id);focusWin(id);if(id==='guest')loadGuest()}
-function minWin(id){wins[id].classList.remove('open');taskBtn(id).classList.remove('on')}
-function closeWin(id){minWin(id);wins[id].classList.remove('max');const t=document.querySelector(`[data-task="${id}"]`);if(t)t.remove()}
-function maxWin(id){wins[id].classList.toggle('max');focusWin(id)}
-function drag(w){w.querySelector('.bar').onpointerdown=e=>{if(e.target.tagName==='BUTTON'||w.classList.contains('max'))return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;function mv(ev){w.style.left=Math.max(0,Math.min(innerWidth-80,ev.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-90,ev.clientY-dy))+'px'}function up(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up)}addEventListener('pointermove',mv);addEventListener('pointerup',up)}}
-$('#start').onclick=e=>{e.stopPropagation();$('#menu').classList.toggle('open')};
-document.onclick=e=>{if(!$('#menu').contains(e.target))$('#menu').classList.remove('open')};
-addEventListener('keydown',e=>{if(e.key==='Escape')$('#menu').classList.remove('open')});
-function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+' '+(d.getMonth()+1)+'/'+d.getDate();
- let diff=new Date('2027-01-01T00:00:00+08:00')-d,c=$('#count');if(c&&diff>0){let s=Math.floor(diff/1e3);c.textContent=Math.floor(s/86400)+'天 '+Math.floor(s%86400/3600)+'时 '+Math.floor(s%3600/60)+'分 '+(s%60)+'秒'}}
-tick();setInterval(tick,1000);
-const note=$('#note');note.value=localStorage.getItem('xo-note')||'';note.oninput=()=>localStorage.setItem('xo-note',note.value);
-function setTheme(t){document.body.classList.toggle('pink',t==='pink');localStorage.setItem('xo-theme',t)}
-setTheme(localStorage.getItem('xo-theme')||'blue');
-function filterIcons(q){document.querySelectorAll('.icon').forEach(i=>i.style.display=i.dataset.name.includes(q)?'':'none')}
-const API='https://xo-guestbook.co1ton7427.workers.dev/guest';
-function renderGuest(list){$('#glist').innerHTML=list.length?list.map(m=>`<div class="msg"><b>${esc(m.name)}</b> <small>${new Date(m.t).toLocaleString('zh-CN')}</small><br>${esc(m.text)}</div>`).join(''):'还没有留言 来写第一条吧'}
-async function loadGuest(){try{renderGuest(await(await fetch(API)).json())}catch(e){$('#glist').textContent='留言加载失败 稍后再试'}}
-async function postGuest(){const text=$('#gtext').value.trim();if(!text){$('#gmsg').textContent='先写点什么';return}$('#gmsg').textContent='发送中…';
- try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#gname').value.trim()||'路过的朋友',text})});renderGuest(await r.json());$('#gtext').value='';$('#gmsg').textContent='留言成功'}catch(e){$('#gmsg').textContent='发送失败 稍后再试'}}
-let AC,playing=false,step=0,timer;
-function toggleMusic(){playing?stopMusic():startMusic()}
-function startMusic(){AC=AC||new(window.AudioContext||webkitAudioContext)();AC.resume();playing=true;$('#playBtn').textContent='⏸ 停止';
- const bass=[55,55,65.4,49],arp=[220,261.6,329.6,440,329.6,261.6];
- timer=setInterval(()=>{const t=AC.currentTime;
-  [[bass[step>>2&3],'sawtooth',.16,.5],[arp[step%6],'square',.05,.22]].forEach(([f,type,g,d])=>{const o=AC.createOscillator(),v=AC.createGain(),fl=AC.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=900;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(fl).connect(v).connect(AC.destination);o.start(t);o.stop(t+d)});
-  document.querySelectorAll('#eq i').forEach(i=>i.style.height=(15+Math.random()*85)+'%');step++},240)}
-function stopMusic(){playing=false;clearInterval(timer);$('#playBtn').textContent='▶ 播放';document.querySelectorAll('#eq i').forEach(i=>i.style.height='12%')}
-openWin('about');
-</script></body></html>
+function tick(){const d=new Date(),p=n=>String(n).padStart(2,'0'),hm=p(d.getHours())+':'+p(d.getMinutes());
+document.getElementById('hm').textContent=hm;
+document.getElementById('date').textContent=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · 兰州';}
+tick();setInterval(tick,10000);
+// 吉他小游戏轻量版：音符沿弦下落到判定线点弦，WebAudio 合成琴声
+const gc=document.getElementById('guitar'),gx=gc.getContext('2d'),gs=document.getElementById('gscore');
+const SONG=[[1,1],[1,1],[5,1],[5,1],[6,1],[6,1],[5,2],[4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2],
+[5,1],[5,1],[4,1],[4,1],[3,1],[3,1],[2,2],[5,1],[5,1],[4,1],[4,1],[3,1],[3,1],[2,2],
+[1,1],[1,1],[5,1],[5,1],[6,1],[6,1],[5,2],[4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2]];
+const FREQ={1:261.63,2:293.66,3:329.63,4:349.23,5:392,6:440};
+const LANE={1:5,2:4,3:3,4:2,5:1,6:0}; // 音高越高弦越靠左
+let GW,GH,gnotes=[],gplay=false,gstart=0,gscore=0,gcombo=0,ghit=0,gdone=0,ac=null,held=null;
+function gsize(){GW=gc.width=gc.clientWidth*devicePixelRatio;GH=gc.height=340*devicePixelRatio;}
+gsize();addEventListener('resize',gsize);
+function pluck(f,long){ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+const t=ac.currentTime,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
+o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;
+const g2=ac.createGain();g2.gain.value=.25;
+g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+(long?1.6:.9));
+o.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+1.7);o2.stop(t+1.7);}
+const BEAT=620,FALL=1900;
+function gbegin(){gnotes=[];let at=0;SONG.forEach(([d,len])=>{gnotes.push({d,len,at,state:0});at+=len*BEAT;});
+gplay=true;gscore=0;gcombo=0;ghit=0;gdone=0;gstart=performance.now()+FALL;}
+function gstat(){const acc=gdone?Math.round(ghit/gdone*100)+'%':'—';
+gs.textContent='得分 '+gscore+' · 连击 '+gcombo+' · 准确率 '+acc+' · 进度 '+gdone+'/'+SONG.length;}
+function gdraw(){gx.clearRect(0,0,GW,GH);const laneW=GW/6,lineY=GH-46*devicePixelRatio,now=performance.now();
+for(let i=0;i<6;i++){gx.strokeStyle='rgba(255,215,232,.55)';gx.lineWidth=(1+i*.35)*devicePixelRatio;
+gx.beginPath();gx.moveTo(laneW*(i+.5),0);gx.lineTo(laneW*(i+.5),GH);gx.stroke();
+gx.fillStyle='#7ee787';gx.beginPath();gx.arc(laneW*(i+.5),lineY,9*devicePixelRatio,0,7);gx.fill();
+gx.fillStyle='#241a2e';gx.font='bold '+(11*devicePixelRatio)+'px sans-serif';gx.textAlign='center';
+gx.fillText(i+1,laneW*(i+.5),lineY+4*devicePixelRatio);}
+gx.strokeStyle='#7ee787';gx.lineWidth=2*devicePixelRatio;
+gx.beginPath();gx.moveTo(0,lineY);gx.lineTo(GW,lineY);gx.stroke();
+if(gplay){let alive=false;
+gnotes.forEach(n=>{const tHit=gstart+n.at,y=lineY-(tHit-now)/FALL*lineY;
+if(n.state===0&&now>tHit+260){n.state=2;gcombo=0;gdone++;gstat();}
+if(n.state!==0||y<-30)return;alive=true;
+const x=laneW*(LANE[n.d]+.5);
+if(n.len>1){gx.fillStyle='rgba(126,231,135,.45)';
+gx.fillRect(x-7*devicePixelRatio,y-BEAT/FALL*lineY,14*devicePixelRatio,BEAT/FALL*lineY);}
+gx.fillStyle='#7ee787';gx.beginPath();gx.arc(x,y,15*devicePixelRatio,0,7);gx.fill();
+gx.fillStyle='#12351a';gx.font='bold '+(14*devicePixelRatio)+'px sans-serif';
+gx.fillText(n.d,x,y+5*devicePixelRatio);});
+if(!alive&&gdone>=SONG.length){gplay=false;
+gs.textContent='弹完啦 得分 '+gscore+' · 准确率 '+Math.round(ghit/SONG.length*100)+'% · 点画面再来';}}
+else{gx.fillStyle='#ffd7e8';gx.font=(16*devicePixelRatio)+'px sans-serif';
+gx.fillText('点画面开始',GW/2,GH/2);}
+requestAnimationFrame(gdraw);}
+requestAnimationFrame(gdraw);
+function gpress(lane){if(!gplay){gbegin();gstat();return;}
+const now=performance.now();let best=null,bd=1e9;
+gnotes.forEach(n=>{if(n.state!==0||LANE[n.d]!==lane)return;
+const d=Math.abs(gstart+n.at-now);if(d<bd){bd=d;best=n;}});
+if(best&&bd<300){best.state=1;ghit++;gdone++;gcombo++;
+gscore+=bd<130?100:60;if(best.len>1){held={n:best,at:now};gscore+=20;}
+pluck(FREQ[best.d],best.len>1);}
+else{gcombo=0;pluck(164.81,false);}
+gstat();}
+gc.addEventListener('pointerdown',e=>{const r=gc.getBoundingClientRect();
+gpress(Math.min(5,Math.floor((e.clientX-r.left)/r.width*6)));});
+addEventListener('pointerup',()=>{if(held&&performance.now()-held.at>350){gscore+=40;gstat();}held=null;});
+addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='6')gpress(+e.key-1);});
+
+// 滚动浮现 + 鼠标星星拖尾
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.12});
+document.querySelectorAll('section').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+let lastSpark=0;
+addEventListener('pointermove',e=>{const now=performance.now();if(now-lastSpark<90)return;lastSpark=now;
+const sp=document.createElement('span');sp.className='spark';sp.textContent='✦';
+sp.style.left=e.clientX+'px';sp.style.top=e.clientY+'px';sp.style.color=['#d77aa6','#ffd7e8','#fff'][Math.floor(Math.random()*3)];
+document.body.appendChild(sp);setTimeout(()=>sp.remove(),950);});
+
+// 星空背景
+const st=document.getElementById('stars'),sx=st.getContext('2d');let stars=[];
+function sresize(){st.width=innerWidth;st.height=innerHeight;
+stars=Array.from({length:160},()=>({x:Math.random()*st.width,y:Math.random()*st.height,r:Math.random()*1.6+.4,v:Math.random()*.25+.05,tw:Math.random()*6.28}));}
+sresize();addEventListener('resize',sresize);
+(function sdraw(t){sx.clearRect(0,0,st.width,st.height);
+const g=sx.createRadialGradient(st.width*.7,-100,50,st.width*.7,-100,700);
+g.addColorStop(0,'rgba(215,122,166,.28)');g.addColorStop(1,'transparent');
+sx.fillStyle=g;sx.fillRect(0,0,st.width,st.height);
+stars.forEach(o=>{o.y+=o.v;if(o.y>st.height)o.y=-2;
+sx.globalAlpha=.45+.55*Math.abs(Math.sin(t/900+o.tw));
+sx.fillStyle=Math.random()<.02?'#ffd7e8':'#fff';
+sx.beginPath();sx.arc(o.x,o.y,o.r,0,7);sx.fill();});
+sx.globalAlpha=1;requestAnimationFrame(sdraw)})(0);
+
+const API='https://xo-guestbook.co1ton7427.workers.dev';
+function cdTick(){const t=new Date('2027-01-01T00:00:00+08:00')-Date.now();const el=document.getElementById('cd');if(!el)return;
+if(t<=0){el.textContent='2027 新年快乐';return}
+const d=Math.floor(t/864e5),h=Math.floor(t/36e5)%24,mi=Math.floor(t/6e4)%60,se=Math.floor(t/1e3)%60;
+el.textContent=d+' 天 '+h+' 时 '+mi+' 分 '+se+' 秒';}
+cdTick();setInterval(cdTick,1000);
+// 入口页 + 访客计数 + 本地留言板
+const visits=(+localStorage.getItem('xo-visits')||0)+1;localStorage.setItem('xo-visits',visits);
+document.getElementById('visitor').textContent='这是你第 '+visits+' 次抵达小站';
+if(sessionStorage.getItem('xo-entered'))document.getElementById('splash').classList.add('hide');
+document.getElementById('enter').onclick=()=>{sessionStorage.setItem('xo-entered','1');
+document.getElementById('splash').classList.add('hide');};
+const escG=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function showGuest(list){document.getElementById('glist').innerHTML=list.map(m=>'<div class="msg"><b>'+escG(m.name)+'</b><small>'+new Date(m.t).toLocaleDateString()+'</small><br>'+escG(m.text)+'</div>').join('')||'<p class="score">还没有留言 来当第一个</p>';}
+async function renderGuest(){try{const r=await fetch(API+'/guest');showGuest(await r.json())}catch(e){showGuest([])}}
+renderGuest();
+document.getElementById('gsend').onclick=async()=>{const name=document.getElementById('gname').value.trim()||'路过的客人';
+const text=document.getElementById('gtext').value.trim();if(!text)return;
+try{const r=await fetch(API+'/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,text})});
+showGuest(await r.json());document.getElementById('gtext').value='';}catch(e){alert('留言没发出去 等下再试')}};
+
+// 光标光晕 卡片倾斜 点击星爆
+const glow=document.getElementById('glow');
+addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
+document.querySelectorAll('section').forEach(el=>{
+el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();
+const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+el.style.transform='perspective(900px) rotateY('+(x*3)+'deg) rotateX('+(-y*3)+'deg) translateY(-3px)';});
+el.addEventListener('pointerleave',()=>el.style.transform='');});
+addEventListener('pointerdown',e=>{for(let i=0;i<10;i++){const b=document.createElement('span');
+b.className='burst';b.textContent='✦';b.style.left=e.clientX+'px';b.style.top=e.clientY+'px';
+const a=i/10*6.28;b.style.setProperty('--dx',Math.cos(a)*70+'px');b.style.setProperty('--dy',Math.sin(a)*70+'px');
+document.body.appendChild(b);setTimeout(()=>b.remove(),850);}});
+</script>
+</body>
+</html>
