@@ -20,7 +20,7 @@
   var mainWindow = document.getElementById('mainWindow');
   var taskbar = document.getElementById('taskbar');
 
-  var bootMessages = ['Loading Julian homepage...','Loading games...','Loading friends and guestbook...','Waking pixel Xiaotao...','Rendering Win98 desktop...','Welcome to Emu 98!'];
+  var bootMessages = ['正在加载 Julian 的主页…','正在加载游戏…','正在加载友链和留言板…','正在绘制 Win98 桌面…','欢迎来到视窗 98！'];
 
   var bootStep = 0;
   var afterReveal = [];
@@ -202,8 +202,8 @@
 
   function updateClock() {
     if (!clockEl) return;
-    var parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/Los_Angeles',
+    var parts = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai',
       month: 'numeric', day: 'numeric', year: 'numeric',
       hour: 'numeric', minute: '2-digit', hour12: true,
       timeZoneName: 'short'
@@ -589,7 +589,7 @@
 
   function updateThemeLabel() {
     if (themeLabel) {
-      themeLabel.textContent = isDark() ? 'Light Mode' : 'Dark Mode';
+      themeLabel.textContent = isDark() ? '浅色模式' : '深色模式';
     }
   }
 

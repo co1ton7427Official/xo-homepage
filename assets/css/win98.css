@@ -44,7 +44,7 @@
 html { height: 100%; }
 
 body {
-  font-family: 'Microsoft Sans Serif', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: Tahoma, "MS Sans Serif", "Microsoft Sans Serif", SimSun, "宋体", sans-serif; -webkit-font-smoothing: none; text-rendering: optimizeSpeed; image-rendering: pixelated;
   font-size: 16px;
   background: var(--win-bg);
   color: var(--win-text);
@@ -294,7 +294,7 @@ em { font-style: italic; }
   background: var(--win-blue);
   color: #ffff00;
   font-weight: bold;
-  font-family: 'VT323', monospace;
+  font-family: Tahoma, "MS Sans Serif", "Microsoft Sans Serif", SimSun, "宋体", sans-serif;
   font-size: 18px;
   padding: 5px 10px;
   text-align: center;
