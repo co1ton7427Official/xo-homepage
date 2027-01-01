@@ -15,7 +15,9 @@ Win98 像素复古风格个人主页 部署在 GitHub Pages
 ## 结构
 
 - index.html 主页单文件 内联样式脚本 无构建
-- guitar.html sign.html piano.html run.html fish.html newyear.html 小游戏页
+- games/ guitar.html piano.html sign.html run.html fish.html
+- tools/ survey.html
+- newyear.html
 - CNAME 自定义域名 home.xo.gyouz.com
 
 ## 部署
