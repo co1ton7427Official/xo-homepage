@@ -16,8 +16,8 @@ async function ensureTable(db) {
 const toMessage = (row) => ({
   id: row.id,
   name: row.name,
-  message: row.message,
-  createdAt: row.created_at,
+  message: row.message, text: row.message,
+  createdAt: row.created_at, t: row.created_at,
 });
 
 export async function onRequestGet({ env }) {
@@ -38,7 +38,7 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'Invalid JSON' }, 400);
   }
   const name = String(body?.name || '').trim().slice(0, 40) || '匿名访客';
-  const message = String(body?.message || '').trim().slice(0, 500);
+  const message = String(body?.message || body?.text || '').trim().slice(0, 500);
   if (!message) return json({ error: 'Message is required' }, 400);
   await ensureTable(env.DB);
   const createdAt = Date.now();
