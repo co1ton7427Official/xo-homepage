@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <title>Julian 的个人主页</title>
+
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Julian 的个人主页。">
+    
+    <meta name="keywords" content="Julian, 个人主页">
+    
+    
+    <link rel="canonical" href="https://home.xo.gyouz.com/"/>
+    
+
+    <link rel="icon" media="(prefers-color-scheme:dark)" href="./assets/img/favicon-dark.png" type="image/png" />
+    <link rel="icon" media="(prefers-color-scheme:light)" href="./assets/img/favicon.png" type="image/png" />
+    
+
+    
+    <link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css integrity="sha256-uFVgMKfistnJAfoCUQigIl+JfUaP47GrRKjf6CTPVmw=" crossorigin=anonymous>
+    
+
+    <script>
+      // Apply saved theme immediately to prevent flash
+      (function() {
+        var saved = 'light';
+        if (saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.remove('dark-theme');
+        }
+      })();
+    </script>
+    <style>/* ============================================================
+   Windows 98 Theme Stylesheet
+   ============================================================ */
+
+:root {
+  --win-bg: #008080;
+  --win-gray: #c0c0c0;
+  --win-dark: #808080;
+  --win-light: #dfdfdf;
+  --win-white: #ffffff;
+  --win-black: #000000;
+  --win-blue: #000080;
+  --win-title: linear-gradient(90deg, #000080, #1084d0);
+  --win-content-bg: #ffffff;
+  --win-text: #000000;
+}
+
+/* Dark theme variables — applied by JS class or OS preference */
+:root.dark-theme {
+  --win-bg: #004040;
+  --win-gray: #3a3a3a;
+  --win-dark: #111111;
+  --win-light: #555555;
+  --win-white: #4a4a4a;
+  --win-black: #000000;
+  --win-blue: #000060;
+  --win-title: linear-gradient(90deg, #000060, #0a5a90);
+  --win-content-bg: #1e1e1e;
+  --win-text: #e0e0e0;
+}
+
+:root.dark-theme a { color: #6699ff; }
+:root.dark-theme a:visited { color: #b080d0; }
+:root.dark-theme a:hover { color: #88bbff; }
+:root.dark-theme h1, :root.dark-theme h2, :root.dark-theme h3,
+:root.dark-theme h4, :root.dark-theme h5, :root.dark-theme h6 { color: #7ab8e0; }
+:root.dark-theme .profile-info h1 { color: #7ab8e0; }
+:root.dark-theme .marquee-container { background: #000040; }
+:root.dark-theme .boot-screen { background: #000040; }
+
+/* --- Reset --- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { height: 100%; }
+
+body {
+  font-family: Tahoma, "MS Sans Serif", "Microsoft Sans Serif", SimSun, "宋体", sans-serif; -webkit-font-smoothing: none; text-rendering: optimizeSpeed; image-rendering: pixelated;
+  font-size: 16px;
+  background: var(--win-bg);
+  color: var(--win-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+  padding: 10px;
+  padding-bottom: 40px;
+}
+
+a { color: #0000ff; text-decoration: underline; cursor: pointer; }
+a:visited { color: #800080; }
+a:hover { color: #ff0000; }
+
+h1, h2, h3, h4, h5, h6 { color: var(--win-blue); font-weight: bold; }
+h1, h2, h3 { line-height: 1.1; }
+h2 { font-size: 1.57em; margin: 14px 0 8px; }
+h3 { font-size: 1.17em; margin: 10px 0 6px; }
+h4 { font-size: 1em; margin: 8px 0 4px; font-weight: 600; }
+h5, h6 { font-size: 0.95em; font-weight: 600; }
+p { margin: 6px 0; line-height: 1.5; }
+ul, ol { margin: 6px 0 6px 20px; }
+li { margin: 4px 0; line-height: 1.5; }
+img { max-width: 100%; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+
+/* --- Window --- */
+.window {
+  background: var(--win-gray);
+  border: 2px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white), inset -1px -1px 0 var(--win-dark);
+}
+
+.main-window {
+  width: 850px;
+  max-width: calc(100vw - 20px);
+  margin: 10px auto;
+  position: relative;
+}
+
+.main-window.windowed {
+  position: fixed;
+  margin: 0;
+  z-index: 100;
+}
+
+.main-window.windowed .window {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-window.windowed .window-body {
+  flex: 1;
+  max-height: none;
+  overflow-y: auto;
+}
+
+
+
+/* 最大化d: fill entire screen above taskbar */
+.main-window.maximized {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw !important;
+  max-width: none;
+  height: calc(100vh - 40px);
+  margin: 0;
+  z-index: 100;
+}
+
+.main-window.maximized .window {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: none;
+  box-shadow: none;
+}
+
+.main-window.maximized .window-body {
+  flex: 1;
+  max-height: none;
+}
+
+/* --- Title Bar --- */
+.window-titlebar {
+  background: var(--win-title);
+  padding: 3px 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: grab;
+  user-select: none;
+  height: 30px;
+}
+
+.titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.titlebar-emoji { font-size: 18px; flex-shrink: 0; }
+
+.window-title {
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titlebar-buttons { display: flex; gap: 3px; flex-shrink: 0; }
+
+.title-btn {
+  width: 20px;
+  height: 18px;
+  background: var(--win-gray);
+  border: 1px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white), inset -1px -1px 0 var(--win-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  color: var(--win-text);
+}
+
+.title-btn:active {
+  border-color: var(--win-black) var(--win-light) var(--win-light) var(--win-black);
+  box-shadow: inset 1px 1px 0 var(--win-dark);
+}
+
+/* --- Menu Bar --- */
+.window-menubar {
+  background: var(--win-gray);
+  padding: 1px 0;
+  border-bottom: 1px solid var(--win-dark);
+  display: flex;
+}
+
+.menu-item {
+  padding: 3px 10px;
+  font-size: 15px;
+  cursor: pointer;
+  color: var(--win-text);
+}
+
+.menu-item:hover {
+  background: var(--win-blue);
+  color: white;
+}
+
+/* --- Address Bar --- */
+.address-bar {
+  background: var(--win-gray);
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--win-dark);
+}
+
+.address-label {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--win-text);
+  flex-shrink: 0;
+}
+
+.address-field {
+  flex: 1;
+  border: 2px solid;
+  border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark);
+  background: var(--win-content-bg);
+  padding: 2px 6px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.address-url {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--win-text);
+}
+
+.address-go-btn {
+  padding: 3px 10px;
+  font-size: 14px;
+}
+
+/* --- Window Body --- */
+.window-body {
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
+  background: var(--win-content-bg);
+}
+
+.window-content {
+  padding: 10px;
+}
+
+/* --- Win98 Button --- */
+.win-btn {
+  background: var(--win-gray);
+  border: 2px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white), inset -1px -1px 0 var(--win-dark);
+  padding: 4px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--win-text);
+}
+
+.win-btn:active {
+  border-color: var(--win-black) var(--win-light) var(--win-light) var(--win-black);
+  box-shadow: inset 1px 1px 0 var(--win-dark);
+  padding: 4px 11px 2px 13px;
+}
+
+/* --- Inset / Raised panels --- */
+.inset {
+  border: 2px solid;
+  border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark);
+  box-shadow: inset 1px 1px 0 var(--win-black);
+  background: var(--win-content-bg);
+  padding: 8px;
+}
+
+/* --- Marquee --- */
+.marquee-container {
+  background: var(--win-blue);
+  color: #ffff00;
+  font-weight: bold;
+  font-family: Tahoma, "MS Sans Serif", "Microsoft Sans Serif", SimSun, "宋体", sans-serif;
+  font-size: 18px;
+  padding: 5px 10px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.marquee-text {
+  display: inline-block;
+}
+
+/* --- Profile Section --- */
+.profile-section {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.profile-photo {
+  width: 130px;
+  height: 130px;
+  border: 2px solid;
+  border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark);
+  box-shadow: inset 1px 1px 0 var(--win-black);
+  background: #ddd;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.profile-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-info h1 {
+  font-size: 28px;
+  color: var(--win-blue);
+  margin-bottom: 4px;
+  font-family: 'VT323', 'MS Sans Serif', monospace;
+  letter-spacing: 1px;
+  line-height: 1.1;
+}
+
+.profile-info p {
+  margin: 4px 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.social-links {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.social-links a { text-decoration: none; }
+
+.social-btn {
+  font-size: 14px !important;
+  padding: 4px 12px;
+}
+
+/* --- Pixel Separator --- */
+.pixel-separator {
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--win-blue) 0px, var(--win-blue) 4px,
+    transparent 4px, transparent 8px
+  );
+  margin: 10px 0;
+  opacity: 0.3;
+}
+
+/* --- Tabs (floating section nav, sticky inside the window body) --- */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  margin-bottom: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--win-gray);
+  padding: 4px 4px 0;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+  padding-left: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab-bar::-webkit-scrollbar { display: none; }
+
+a.tab {
+  text-decoration: none;
+  color: var(--win-text);
+}
+a.tab:visited { color: var(--win-text); }
+a.tab:hover { color: var(--win-text); }
+:root.dark-theme a.tab, :root.dark-theme a.tab:visited, :root.dark-theme a.tab:hover { color: var(--win-text); }
+
+/* Sections scroll clear of the sticky bar */
+.content-section { scroll-margin-top: 56px; }
+
+.tab {
+  background: var(--win-dark);
+  border: 2px solid;
+  border-color: var(--win-light) var(--win-black) transparent var(--win-light);
+  box-shadow: none;
+  padding: 6px 18px;
+  font-size: 16px;
+  cursor: pointer;
+  position: relative;
+  top: 2px;
+  user-select: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--win-text);
+  z-index: 1;
+}
+
+.tab.active {
+  background: var(--win-gray);
+  border-color: var(--win-light) var(--win-black) var(--win-gray) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white);
+  padding-bottom: 8px;
+  top: 0;
+  z-index: 3;
+  font-weight: bold;
+}
+
+.tab-content {
+  border: 2px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white);
+  background: var(--win-gray);
+  padding: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.tab-panel ul { list-style-position: inside; }
+.content-section ul { list-style-position: inside; }
+
+/* --- Group Box --- */
+.group-box {
+  border: 1px solid var(--win-dark);
+  padding: 10px;
+  margin: 8px 0;
+  position: relative;
+}
+
+
+/* --- Win98 Dialog Box --- */
+.win98-dialog-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.win98-dialog {
+  background: var(--win-gray);
+  border: 2px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white), inset -1px -1px 0 var(--win-dark),
+              4px 4px 0 rgba(0, 0, 0, 0.3);
+  min-width: 340px;
+  max-width: 450px;
+  font-size: 14px;
+}
+
+.win98-dialog-titlebar {
+  background: var(--win-title);
+  padding: 3px 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+}
+
+.win98-dialog-titlebar span {
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.win98-dialog-close {
+  width: 18px;
+  height: 16px;
+  background: var(--win-gray);
+  border: 1px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white), inset -1px -1px 0 var(--win-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  color: var(--win-text);
+}
+
+.win98-dialog-body {
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.win98-dialog-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.win98-dialog-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--win-text);
+  padding-top: 4px;
+}
+
+.win98-dialog-buttons {
+  padding: 0 20px 14px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.win98-dialog-btn {
+  background: var(--win-gray);
+  border: 2px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white), inset -1px -1px 0 var(--win-dark);
+  padding: 4px 24px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  min-width: 80px;
+  color: var(--win-text);
+}
+
+.win98-dialog-btn:active {
+  border-color: var(--win-black) var(--win-light) var(--win-light) var(--win-black);
+  box-shadow: inset 1px 1px 0 var(--win-dark);
+}
+
+.win98-dialog-btn:focus {
+  outline: 1px dotted var(--win-text);
+  outline-offset: -4px;
+}
+
+/* --- Spinning Email Icon --- */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spinning-icon {
+  animation: spin 3s linear infinite;
+  display: inline-block;
+}
+
+/* --- Footer --- */
+.win98-footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--win-dark);
+  padding: 10px 0;
+  border-top: 1px solid var(--win-dark);
+  margin-top: 8px;
+}
+
+.win98-footer .footer-note {
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+/* --- Status Bar --- */
+.statusbar {
+  background: var(--win-gray);
+  border-top: 2px solid;
+  border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark);
+  padding: 3px 6px;
+  font-size: 14px;
+  display: flex;
+  gap: 4px;
+}
+
+.statusbar-section {
+  border: 1px solid;
+  border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark);
+  padding: 1px 6px;
+  flex: 1;
+}
+
+.statusbar-zone {
+  flex: 0;
+  min-width: 120px;
+}
+
+/* --- Taskbar --- */
+.taskbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: var(--win-gray);
+  border-top: 2px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 0 1px 0 var(--win-white);
+  display: flex;
+  align-items: center;
+  padding: 2px 6px;
+  z-index: 9999;
+  gap: 4px;
+}
+
+.start-btn {
+  background: var(--win-gray);
+  border: 2px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white), inset -1px -1px 0 var(--win-dark);
+  padding: 3px 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  font-family: inherit;
+  color: var(--win-text);
+}
+
+.start-btn:active,
+.start-btn.active {
+  border-color: var(--win-black) var(--win-light) var(--win-light) var(--win-black);
+  box-shadow: inset 1px 1px 0 var(--win-dark);
+}
+
+.win-logo { width: 20px; height: 20px; flex-shrink: 0; }
+
+.taskbar-items {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.taskbar-item {
+  background: var(--win-gray);
+  border: 2px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white), inset -1px -1px 0 var(--win-dark);
+  padding: 3px 10px;
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  height: 30px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--win-text);
+}
+
+.taskbar-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.taskbar-item.active {
+  border-color: var(--win-black) var(--win-light) var(--win-light) var(--win-black);
+  box-shadow: inset 1px 1px 0 var(--win-dark);
+  font-weight: bold;
+}
+
+.taskbar-clock {
+  border: 1px solid;
+  border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark);
+  padding: 3px 10px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+/* --- Start Menu --- */
+.win98-start-menu {
+  display: none;
+  position: fixed;
+  bottom: 40px;
+  left: 0;
+  width: 250px;
+  background: var(--win-gray);
+  border: 2px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white), inset -1px -1px 0 var(--win-dark);
+  z-index: 10000;
+  font-size: 15px;
+}
+
+.win98-start-menu.open { display: block; }
+
+.win98-start-menu-banner {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 28px;
+  background: linear-gradient(to top, #000080, #1084d0);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+}
+
+.win98-start-menu-banner span {
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 2px;
+}
+
+.win98-start-menu-items {
+  margin-left: 28px;
+  padding: 4px 0;
+}
+
+.win98-start-menu-items hr {
+  border: none;
+  border-top: 1px solid var(--win-dark);
+  border-bottom: 1px solid var(--win-light);
+  margin: 2px 4px;
+}
+
+.win98-start-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--win-text);
+}
+
+.win98-start-menu-item:visited { color: var(--win-text); }
+
+.win98-start-menu-item:hover {
+  background: var(--win-blue);
+  color: white;
+}
+
+.win98-start-menu-item i {
+  width: 22px;
+  text-align: center;
+  font-size: 17px;
+}
+
+/* --- Boot Screen --- */
+.boot-screen {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #000080;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-family: 'VT323', 'Courier New', monospace;
+  transition: opacity 0.5s;
+}
+
+.boot-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot-logo {
+  font-size: 48px;
+  margin-bottom: 20px;
+  letter-spacing: 4px;
+}
+
+.boot-subtitle {
+  font-size: 18px;
+  margin-bottom: 40px;
+  color: #c0c0c0;
+}
+
+.boot-progress {
+  width: 300px;
+  height: 20px;
+  border: 2px solid;
+  border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark);
+  background: var(--win-gray);
+  padding: 2px;
+}
+
+.boot-progress-fill {
+  height: 100%;
+  background: #000080;
+  width: 0%;
+  transition: width 0.1s;
+}
+
+.boot-text {
+  margin-top: 16px;
+  font-size: 14px;
+  color: #c0c0c0;
+}
+
+/* --- Win98 Scrollbar --- */
+::-webkit-scrollbar { width: 16px; height: 16px; }
+
+::-webkit-scrollbar-track {
+  background: url("data:image/svg+xml,%3Csvg width='2' height='2' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23c0c0c0'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23c0c0c0'/%3E%3Crect x='0' y='1' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%23ffffff'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--win-gray);
+  border: 2px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  box-shadow: inset 1px 1px 0 var(--win-white), inset -1px -1px 0 var(--win-dark);
+}
+
+::-webkit-scrollbar-button {
+  background: var(--win-gray);
+  border: 2px solid;
+  border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+  display: block;
+  height: 16px;
+  width: 16px;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 860px) {
+  body {
+    padding: 0;
+    padding-bottom: 40px;
+  }
+
+  .main-window {
+    width: 100% !important;
+    max-width: 100vw !important;
+    margin: 0;
+  }
+
+  /* Force maximized on mobile — no windowed dragging */
+  .main-window.maximized {
+    height: calc(100vh - 40px);
+  }
+
+  .window {
+    border: none;
+    box-shadow: none;
+  }
+
+  .window-titlebar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .window-body {
+    max-height: none;
+  }
+
+  .window-content {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+    padding-bottom: 40px;
+  }
+
+  .window-menubar { display: none; }
+
+  .address-bar .win-btn { display: none; }
+  .address-bar { font-size: 13px; padding: 3px 6px; }
+  .address-field { font-size: 13px; }
+  .address-label { font-size: 13px; }
+
+  .marquee-container { font-size: 13px; padding: 4px 0; }
+
+  .profile-section {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .profile-photo { width: 120px; height: 120px; }
+
+  .profile-info h1 { font-size: 24px; }
+  .profile-info p { font-size: 14px; }
+
+  .social-links { justify-content: center; gap: 6px; }
+  .social-btn { font-size: 12px !important; padding: 4px 10px; }
+
+  .tab { font-size: 13px; padding: 5px 12px; }
+  .tab.active { padding-bottom: 7px; }
+  .tab-content { padding: 10px; }
+  .tab-bar { padding-left: 2px; }
+
+  h2 { font-size: 1.4em; }
+  h3 { font-size: 1.1em; }
+  h4 { font-size: 0.95em; }
+  p { line-height: 1.4; }
+  li { line-height: 1.4; }
+
+  .taskbar { height: 36px; }
+  .start-btn { padding: 3px 8px; font-size: 13px; height: 28px; }
+  .start-btn .win-logo { width: 16px; height: 16px; }
+  .taskbar-item { font-size: 12px; padding: 3px 8px; height: 28px; }
+  .taskbar-clock { font-size: 12px; padding: 3px 8px; height: 28px; }
+  .clock-speaker { display: none; }
+
+  .main-window.maximized { height: calc(100vh - 36px); }
+
+  .win98-start-menu { bottom: 36px; width: 220px; font-size: 13px; }
+  .win98-start-menu-item { padding: 7px 12px; gap: 8px; }
+  .win98-start-menu-item i { font-size: 15px; width: 20px; }
+
+  .window-titlebar { height: 26px; padding: 2px 5px; }
+  .titlebar-emoji { font-size: 16px; }
+  .window-title { font-size: 12px; }
+  .title-btn { width: 18px; height: 16px; font-size: 10px; }
+
+  .statusbar { font-size: 12px; padding: 2px 6px; }
+
+  .pixel-separator { margin: 6px 0; }
+
+  .boot-logo { font-size: 32px; }
+  .boot-subtitle { font-size: 14px; }
+  .boot-progress { width: 240px; height: 16px; }
+  .boot-text { font-size: 12px; }
+
+  .win98-dialog { min-width: 280px; max-width: calc(100vw - 20px); }
+  .win98-dialog-body { padding: 12px 14px; }
+  .win98-dialog-text { font-size: 13px; }
+  .win98-dialog-btn { font-size: 13px; padding: 4px 20px; }
+
+  .win98-footer { font-size: 12px; }
+  .footer-note { font-size: 11px; }
+
+  .win-btn { font-size: 12px; padding: 3px 10px; }
+}
+
+@media (max-width: 400px) {
+  body { font-size: 13px; }
+
+  .profile-info h1 { font-size: 22px; }
+  .profile-info p { font-size: 13px; }
+  .profile-photo { width: 100px; height: 100px; }
+
+  .social-btn { font-size: 11px !important; padding: 3px 8px; }
+
+  .tab { font-size: 12px; padding: 4px 9px; }
+
+  .window-content { padding: 6px; }
+  .tab-content { padding: 8px; }
+
+  .taskbar { height: 34px; }
+  .start-btn { font-size: 12px; height: 26px; }
+  .taskbar-item { font-size: 11px; height: 26px; }
+  .taskbar-clock { font-size: 11px; height: 26px; }
+  .main-window.maximized { height: calc(100vh - 34px); }
+  .win98-start-menu { bottom: 34px; }
+}
+body{font-family:Tahoma,"MS Sans Serif",SimSun,sans-serif!important}</style>
+    
+
+    <script type="text/javascript">
+      function toggleVis(link) {
+        var div = document.getElementById('newsmore');
+        if (div.style.display === 'none') {
+          div.style.display = 'block';
+          link.textContent = '收起';
+        } else {
+          div.style.display = 'none';
+          link.textContent = '展开';
+        }
+      }
+    </script>
+
+    
+  <style>.content-section{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:2px 2px 0 #000;margin:14px;padding:0}.content-section>h2{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:5px 8px;margin:0!important;font-size:15px}.content-section>*:not(h2){margin-left:12px;margin-right:12px}</style><style>@media(min-width:769px){body{max-width:860px;margin:0 auto}}</style><style>.content-section{color:#111!important}.content-section p,.content-section li{color:#111!important}</style><style>:root{color-scheme:light}body{background:#008080!important;color:#111!important}.content-section{background:#c0c0c0!important;color:#111!important}</style><style>a,a:visited{color:#0000ee!important}</style><style>.content-section{margin:18px 10px!important}.win98-start-menu-item{display:block;padding:10px 14px;border-bottom:1px solid #808080}.menu-item{margin-right:14px}</style><style>body{background:#008080;background-image:radial-gradient(#0aa 1px,transparent 1px);background-size:24px 24px}.content-section{box-shadow:4px 4px 0 rgba(0,0,0,.45)!important;border-radius:2px}.content-section>h2{letter-spacing:1px;text-shadow:1px 1px 0 #000}.content-section li{line-height:1.9}h1{text-shadow:2px 2px 0 #fff}img{box-shadow:3px 3px 0 rgba(0,0,0,.4)}</style><style>.content-section li{background:#fff;border:1px solid #808080;margin:6px;padding:8px;list-style:none}.content-section ul{padding:0}</style></head>
+  <body>
+
+    <!-- ======== Boot Screen ======== -->
+    <div class="boot-screen" id="bootScreen">
+      <div class="boot-logo">&#8862; Julian 98</div>
+      <div class="boot-subtitle">正在打开 Julian 的个人主页</div>
+      <div class="boot-progress">
+        <div class="boot-progress-fill" id="bootProgress"></div>
+      </div>
+      <div class="boot-text" id="bootText">正在加载游戏 友链和留言板</div>
+    </div>
+
+    <!-- ======== Main Window ======== -->
+    <div class="main-window maximized" id="mainWindow" style="display:none;">
+      <div class="window">
+
+        <!-- Title Bar -->
+        <div class="window-titlebar" id="titlebar">
+          <div class="titlebar-left">
+            <span class="titlebar-emoji">&#127891;</span>
+            <span class="window-title">Julian 的个人主页</span>
+          </div>
+          <div class="titlebar-buttons">
+            <button class="title-btn" id="win98-btn-minimize" title="最小化">_</button>
+            <button class="title-btn" id="win98-btn-maximize" title="最大化">&#9723;</button>
+            <button class="title-btn" id="win98-btn-close" title="关闭">&#10005;</button>
+          </div>
+        </div>
+
+        <!-- Menu Bar -->
+        <div class="window-menubar">
+          <span class="menu-item">文件</span>
+          <span class="menu-item">编辑</span>
+          <span class="menu-item">查看</span>
+          <span class="menu-item">收藏</span>
+          <span class="menu-item">帮助</span>
+        </div>
+
+        <!-- Address Bar -->
+        <div class="address-bar">
+          <span class="address-label">地址</span>
+          <div class="address-field">
+            <span>&#128196;</span>
+            <span class="address-url">https://home.xo.gyouz.com/</span>
+          </div>
+          <button class="win-btn address-go-btn">转到</button>
+        </div>
+
+        <!-- Window Body -->
+        <div class="window-body" id="windowBody">
+          <div class="window-content">
+
+            <!-- Marquee -->
+            
+            <div class="marquee-container">
+              <span class="marquee-text">&#9733; 欢迎来到 Julian 的个人主页 &#9733; 游戏 友链 留言板都在这里 &#9733; 新年快乐 &#9733;</span>
+            </div>
+            
+
+            
+            <style>
+            .desk-icons{display:flex;flex-wrap:wrap;gap:10px;margin:14px 10px}
+            .desk-icon{width:76px;text-align:center;text-decoration:none!important;color:#111!important;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:2px 2px 0 #000;padding:10px 2px 8px;font-size:13px}
+            .desk-icon:hover{background:#dfdfdf}
+            .desk-icon .di{display:block;font-size:26px;line-height:1.2}
+            .tool-grid{display:flex;flex-wrap:wrap;gap:10px}
+            .tool-card{flex:1 1 180px;background:#fff;border:1px solid #808080;padding:10px}
+            </style>
+            <nav class="desk-icons" aria-label="桌面图标">
+              <a class="desk-icon" href="#section-about"><span class="di">&#128187;</span>我的电脑</a>
+              <a class="desk-icon" href="#游戏入口"><span class="di">&#127918;</span>游戏</a>
+              <a class="desk-icon" href="#友情链接"><span class="di">&#127760;</span>友链</a>
+              <a class="desk-icon" href="#留言板"><span class="di">&#128172;</span>留言板</a>
+              <a class="desk-icon" href="#section-news"><span class="di">&#128240;</span>最新动态</a>
+              <a class="desk-icon" href="/newyear.html"><span class="di">&#127881;</span>新年倒计时</a>
+              <a class="desk-icon" href="#section-tools"><span class="di">&#128295;</span>小工具</a>
+            </nav>
+            <!-- Profile Section -->
+            <div class="profile-section">
+              
+              <div class="profile-info">
+                <img src="https://github.com/co1ton7427Official.png" width="96" height="96" style="border:2px solid #000"><h1>Julian</h1>
+                
+                <p><strong>个人主页</strong></p><p>这里放 Julian 的近况 游戏入口 朋友们的链接和留言板</p>
+                
+                
+                
+                <div class="social-links">
+                  
+                  
+                  <a href="https://github.com/co1ton7427Official" target="_blank" rel="noopener"><button class="win-btn social-btn">&#128190; GitHub</button></a>
+                  
+                  
+                  
+                </div>
+              </div>
+            </div>
+
+            <div class="pixel-separator"></div>
+
+            <!-- Floating Section Navigation (sticky inside the browser window) -->
+            <nav class="tab-bar" id="sectionNav" aria-label="页面板块">
+              <a class="tab active" href="#section-about">&#128203; 关于我</a>
+              <a class="tab" href="#section-news">&#128240; 最新动态</a>
+              
+              <a class="tab" href="#section-services">&#128295; Julian</a>
+            </nav>
+
+            <div class="tab-content">
+              <!-- 关于我 -->
+              <section class="content-section" id="section-about">
+                <h2 id="julian-个人主页">Julian 个人主页</h2>
+
+<p>欢迎来到 Julian 的个人主页。</p>
+
+<p>这里将用于分享 Julian 的个人介绍、近况与相关链接。</p>
+
+<h2 id="游戏入口">游戏入口</h2>
+
+<ul>
+  <li><a href="/guitar.html">吉他小游戏</a> — YaoMing 分享的吉他小游戏，点开就能玩。</li>
+  <li><a href="/sign.html">粉丝签名小游戏</a> — YaoMing 分享的粉丝签名小游戏，点开单独成页。</li>
+  <li><a href="/piano.html">弹钢琴小游戏</a> — YaoMing 分享的小游戏，点开单独玩。</li>
+  <li><a href="/run.html">维娅跑酷</a> — DragonMa 和维娅分享的跑酷小游戏。</li>
+  <li><a href="/fish.html">切不到的鱼</a> — DragonMa 和维娅分享的新游戏。</li>
+</ul>
+
+<h2 id="友情链接">友情链接</h2>
+
+<ul>
+  <li><a href="https://rokiko.dpdns.org/home">rokiko · Yukino</a></li>
+  <li><a href="https://xm.viyaqwq.com/">YaoMing · 小满</a></li>
+  <li><a href="https://viyaqwq.com/">DragonMa · 维娅</a></li>
+</ul>
+
+<h2 id="留言板">留言板</h2>
+
+<div class="guest">
+<p>来都来了，留句话再走吧。留言会保存下来，大家都能看见。</p>
+<p><input id="gname" placeholder="你的名字" maxlength="20" /></p>
+<p><textarea id="gtext" placeholder="说点什么" maxlength="200" rows="3"></textarea></p>
+<p><button class="btn" id="gsend">留下留言</button></p>
+<div id="glist"></div>
+</div>
+
+<script>
+(function () {
+  var API = 'https://xo-guestbook.co1ton7427.workers.dev';
+  function escG(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function showG(list) {
+    var box = document.getElementById('glist');
+    if (!box) return;
+    if (!list || !list.length) { box.innerHTML = '<p>还没有留言，来当第一个</p>'; return; }
+    box.innerHTML = list.map(function (m) {
+      return '<div class="gmsg"><b>' + escG(m.name) + '</b> <small>' + escG(m.t ? new Date(m.t).toLocaleDateString() : '') + '</small><br>' + escG(m.text) + '</div>';
+    }).join('');
+  }
+  function loadG() {
+    fetch(API + '/guest').then(function (r) { return r.json(); }).then(showG).catch(function () { showG([]); });
+  }
+  var btn = document.getElementById('gsend');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      var name = document.getElementById('gname').value.trim() || '路人';
+      var text = document.getElementById('gtext').value.trim();
+      if (!text) { alert('先写点什么吧'); return; }
+      btn.disabled = true;
+      fetch(API + '/guest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, text: text }) })
+        .then(function (r) { return r.json(); })
+        .then(function (list) { document.getElementById('gtext').value = ''; showG(list); })
+        .catch(function () { alert('留言没发出去，等下再试'); })
+        .then(function () { btn.disabled = false; });
+    });
+  }
+  loadG();
+})();
+</script>
+
+
+              </section>
+
+              <!-- 最新动态 -->
+              <section class="content-section" id="section-news">
+                <h2 style="margin: 2px 0px 8px;">最新动态</h2>
+<ul>
+<li><strong>[2027年1月1日]</strong> 主页焕新完成 Win98 桌面图标和各个窗口都齐啦 界面也全换成中文</li>
+<li><strong>[2027年1月1日]</strong> Julian 的主页挂上 xm小窝朋友传送门啦 和朋友们的小窝互相串门更方便</li>
+<li><strong>[2026年12月]</strong> 游戏入口集齐 吉他小游戏 粉丝签名小游戏 弹钢琴小游戏 维娅跑酷 切不到的鱼</li>
+<li><strong>[2026年12月]</strong> 友情链接上线 rokiko 和 Yukino YaoMing 和小满 DragonMa 和维娅</li>
+<li><strong>[2026]</strong> Julian 在这里记录学习 折腾与日常 欢迎来留言板打个招呼</li>
+</ul>
+
+              </section>
+
+              <!-- Julian -->
+              <section class="content-section" id="section-services">
+                <h2 id="julian" style="margin: 2px 0px 8px;">Julian</h2>
+<p>这里是 Julian 的个人主页，保留 Win98 主题、游戏、友链与留言板。</p>
+<ul>
+<li>🎮 游戏与折腾记录见首页 关于我</li>
+<li>🔗 友链与留言板在首页底部，欢迎来访</li>
+
+</ul>
+
+              </section>
+
+              <section class="content-section" id="section-tools">
+                <h2 style="margin: 2px 0px 8px;">小工具</h2>
+                <div class="tool-grid">
+                  <div class="tool-card"><strong>&#128197; 今天</strong><p id="tool-date">正在看日历</p></div>
+                  <div class="tool-card"><strong>&#128064; 你来过几次</strong><p id="tool-visits">正在数</p><p><small>只记在这台设备的浏览器里</small></p></div>
+                  <div class="tool-card"><strong>&#127881; 新年倒计时</strong><p>跨年那页还留着 点开能看烟花</p><p><a href="/newyear.html">打开新年页</a></p></div>
+                </div>
+                <script>
+                (function(){
+                  var d=new Date();
+                  var wk=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
+                  document.getElementById('tool-date').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+wk;
+                  try{
+                    var n=parseInt(localStorage.getItem('xo-visits')||'0',10)+1;
+                    localStorage.setItem('xo-visits',String(n));
+                    document.getElementById('tool-visits').textContent='这是你第 '+n+' 次打开这个主页';
+                  }catch(e){document.getElementById('tool-visits').textContent='这个浏览器不让记次数';}
+                })();
+                </script>
+              </section>
+            </div>
+
+            <div class="pixel-separator"></div>
+
+            <!-- Footer -->
+            <div class="win98-footer">
+              <p>
+                <span class="spinning-icon">&#128231;</span>
+                
+                <span class="spinning-icon">&#128231;</span>
+              </p>
+              
+              <p class="footer-note">用电脑和手机打开都可以慢慢逛</p>
+              <p class="footer-note">Muse 小桃帮助搭建了这个主页的窗口 游戏入口 友链和留言板</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="statusbar">
+          <div class="statusbar-section">&#9989; 已完成</div>
+          <div class="statusbar-section statusbar-zone">&#127760; 互联网</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ======== Start Menu ======== -->
+    <div class="win98-start-menu" id="win98-start-menu">
+      <div class="win98-start-menu-banner">
+        <span>Julian98</span>
+      </div>
+      <div class="win98-start-menu-items">
+        
+        
+        <a class="win98-start-menu-item" href="#section-about">&#128203; 关于我</a>
+        <hr>
+        <a class="win98-start-menu-item" href="#游戏入口">&#127918; 游戏入口</a>
+        <hr>
+        <a class="win98-start-menu-item" href="#友情链接">&#127760; 友情链接</a>
+        <hr>
+        <a class="win98-start-menu-item" href="#留言板">&#128172; 留言板</a>
+        <hr>
+        <a class="win98-start-menu-item" href="#section-news">&#128240; 最新动态</a>
+        <hr>
+        <a class="win98-start-menu-item" href="/newyear.html">&#127881; 新年倒计时</a>
+        <hr>
+        <a class="win98-start-menu-item" href="https://github.com/co1ton7427Official" target="_blank" rel="noopener">
+          <i class="fab fa-github"></i> GitHub
+        </a>
+        <hr>
+        
+      </div>
+    </div>
+
+    <!-- ======== Taskbar ======== -->
+    <div class="taskbar" id="taskbar" style="display:none;">
+      <button class="start-btn" id="win98-start-btn">
+        <svg class="win-logo" viewBox="0 0 16 16" width="16" height="16">
+          <rect x="0" y="0" width="7" height="7" fill="#FF0000"/>
+          <rect x="8" y="0" width="7" height="7" fill="#00FF00"/>
+          <rect x="0" y="8" width="7" height="7" fill="#0000FF"/>
+          <rect x="8" y="8" width="7" height="7" fill="#FFFF00"/>
+        </svg>
+        <span>开始</span>
+      </button>
+
+      <div class="taskbar-items">
+        <button class="taskbar-item active" id="win98-task-btn">
+          <span>&#127891;</span>
+          <span>Julian 的个人主页</span>
+        </button>
+      </div>
+
+      <div class="taskbar-clock">
+        <span class="clock-speaker">&#128266;</span>
+        <span id="win98-clock"></span>
+      </div>
+    </div>
+
+    <script>/* ============================================================
+   Windows 98 Theme — JavaScript
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  // --- Always open at the top of the page ---
+  // Content scrolls inside #windowBody and the section nav writes #section-*
+  // hashes into the URL, so on revisit/reload the browser would otherwise
+  // restore the old scroll position (e.g. Services) or jump to the stale hash.
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+
+  // --- Boot Sequence ---
+  var bootScreen = document.getElementById('bootScreen');
+  var bootProgress = document.getElementById('bootProgress');
+  var bootText = document.getElementById('bootText');
+  var mainWindow = document.getElementById('mainWindow');
+  var taskbar = document.getElementById('taskbar');
+
+  var bootMessages = ['正在加载 Julian 的主页…','正在加载游戏…','正在加载友链和留言板…','正在绘制 Win98 桌面…','欢迎来到视窗 98！'];
+
+  var bootStep = 0;
+  var afterReveal = [];
+  var bootInterval = setInterval(function () {
+    bootStep++;
+    var progress = (bootStep / bootMessages.length) * 100;
+    if (bootProgress) bootProgress.style.width = progress + '%';
+    if (bootText) bootText.textContent = bootMessages[Math.min(bootStep, bootMessages.length - 1)];
+
+    if (bootStep >= bootMessages.length) {
+      clearInterval(bootInterval);
+      setTimeout(function () {
+        if (bootScreen) bootScreen.classList.add('hidden');
+        if (mainWindow) mainWindow.style.display = 'block';
+        if (taskbar) taskbar.style.display = 'flex';
+        // Start at the top of the page, even if the browser restored a
+        // scroll position; afterReveal handlers then consume any incoming
+        // #section-* deep link.
+        if (scrollBox) scrollBox.scrollTop = 0;
+        window.scrollTo(0, 0);
+        // Re-run section sync now that the window is visible and at the top.
+        afterReveal.forEach(function (fn) { fn(); });
+      }, 100);
+    }
+  }, 45);
+
+  // --- Floating Section Nav: scroll-spy + smooth scroll ---
+  var navBar = document.getElementById('sectionNav');
+  var scrollBox = document.getElementById('windowBody');
+
+  if (navBar && scrollBox) {
+    var navTabs = Array.prototype.slice.call(navBar.querySelectorAll('.tab'));
+    var navSections = navTabs.map(function (a) {
+      return document.getElementById(a.getAttribute('href').slice(1));
+    }).filter(Boolean);
+    var navClickUntil = 0;
+
+    function activateSection(id) {
+      navTabs.forEach(function (a) {
+        var active = a.getAttribute('href') === '#' + id;
+        a.classList.toggle('active', active);
+        if (active) {
+          a.setAttribute('aria-current', 'location');
+          // Keep the active tab visible in the horizontal strip only.
+          var wanted = a.offsetLeft - (navBar.clientWidth - a.offsetWidth) / 2;
+          if (Math.abs(navBar.scrollLeft - wanted) > 30) {
+            navBar.scrollTo({ left: wanted, behavior: 'smooth' });
+          }
+        } else {
+          a.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function syncActiveNav() {
+      if (Date.now() < navClickUntil) return;
+      var boxTop = scrollBox.getBoundingClientRect().top;
+      var threshold = boxTop + 70;
+      var active = navSections[0];
+      navSections.forEach(function (section) {
+        if (section.getBoundingClientRect().top <= threshold) active = section;
+      });
+      if (scrollBox.scrollTop + scrollBox.clientHeight >= scrollBox.scrollHeight - 5) {
+        active = navSections[navSections.length - 1];
+      }
+      if (active) activateSection(active.id);
+    }
+
+    var navScheduled = false;
+    scrollBox.addEventListener('scroll', function () {
+      if (!navScheduled) {
+        navScheduled = true;
+        requestAnimationFrame(function () { syncActiveNav(); navScheduled = false; });
+      }
+    }, { passive: true });
+    window.addEventListener('resize', syncActiveNav);
+
+    navTabs.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var id = a.getAttribute('href').slice(1);
+        var section = document.getElementById(id);
+        if (!section) return;
+        navClickUntil = Date.now() + 850;
+        activateSection(id);
+        section.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          block: 'start'
+        });
+      });
+    });
+
+    // Deep links: honor #section-* only when it arrives with the URL (typed,
+    // shared, or bookmarked). The hash is consumed on load and tab clicks no
+    // longer write one, so reloads and revisits start at the top again.
+    afterReveal.push(function () {
+      if (!location.hash) return;
+      var id = decodeURIComponent(location.hash.slice(1));
+      var target = document.getElementById(id);
+      history.replaceState(null, '', location.pathname + location.search);
+      if (target && target.classList.contains('content-section')) {
+        activateSection(id);
+        target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      }
+    });
+
+    syncActiveNav();
+    // The first pass runs while the window is still hidden (all rects are 0,
+    // so the last section wins). Re-sync after the boot reveal puts us at top.
+    afterReveal.push(syncActiveNav);
+  }
+
+  // --- Publication search + tag filter ---
+  var pubSearch = document.getElementById('pubSearch');
+  var chipBar = document.getElementById('filterChips');
+  var pubCount = document.getElementById('pubCount');
+  var filterable = Array.prototype.slice.call(
+    document.querySelectorAll('#section-pubs .bibliography > li[data-tags]')
+  );
+
+  if (filterable.length) {
+    var activeTag = 'All';
+
+    function applyFilter() {
+      var q = pubSearch ? pubSearch.value.toLowerCase().trim() : '';
+      var shownPubs = 0, totalPubs = 0, shownReports = 0, totalReports = 0;
+      filterable.forEach(function (li) {
+        var inPubs = !li.closest('#reports-block');
+        if (inPubs) totalPubs++; else totalReports++;
+        var tags = (li.getAttribute('data-tags') || '').split('|');
+        var text = (li.getAttribute('data-search') || '').toLowerCase();
+        var ok = (activeTag === 'All' || tags.indexOf(activeTag) !== -1) &&
+                 (!q || text.indexOf(q) !== -1);
+        li.hidden = !ok;
+        if (ok) { if (inPubs) shownPubs++; else shownReports++; }
+      });
+      if (pubCount) {
+        pubCount.textContent = 'Showing ' + shownPubs + ' of ' + totalPubs +
+          ' publications \u00B7 ' + shownReports + ' of ' + totalReports + ' technical reports';
+      }
+    }
+
+    if (chipBar) {
+      chipBar.addEventListener('click', function (e) {
+        var chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        activeTag = chip.getAttribute('data-tag');
+        chipBar.querySelectorAll('.filter-chip').forEach(function (c) {
+          c.classList.toggle('selected', c === chip);
+        });
+        applyFilter();
+      });
+    }
+    if (pubSearch) pubSearch.addEventListener('input', applyFilter);
+    applyFilter();
+  }
+
+  // --- Start Menu Toggle ---
+  var startBtn = document.getElementById('win98-start-btn');
+  var startMenu = document.getElementById('win98-start-menu');
+
+  if (startBtn && startMenu) {
+    startBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      startMenu.classList.toggle('open');
+      startBtn.classList.toggle('active');
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!startMenu.contains(e.target) && !startBtn.contains(e.target)) {
+        startMenu.classList.remove('open');
+        startBtn.classList.remove('active');
+      }
+    });
+  }
+
+  // --- Taskbar Clock (always Pacific Time, the site owner's timezone) ---
+  var clockEl = document.getElementById('win98-clock');
+
+  function updateClock() {
+    if (!clockEl) return;
+    var parts = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai',
+      month: 'numeric', day: 'numeric', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true
+    }).formatToParts(new Date());
+    var v = {};
+    parts.forEach(function (p) { v[p.type] = p.value; });
+    clockEl.textContent = v.month + '/' + v.day + '/' + v.year + ' ' +
+      v.hour + ':' + v.minute + ' ' + (v.dayPeriod || '');
+  }
+
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  // --- Window Buttons ---
+  var minimizeBtn = document.getElementById('win98-btn-minimize');
+  var maximizeBtn = document.getElementById('win98-btn-maximize');
+  var closeBtn = document.getElementById('win98-btn-close');
+  var taskBtn = document.getElementById('win98-task-btn');
+  var animating = false;
+  var ANIM_MS = 200;
+
+  // Compute translate + scale to shrink window onto taskbar button
+  function get最小化Transform() {
+    if (!mainWindow || !taskBtn) return { tx: 0, ty: 0, sx: 0.1, sy: 0.05 };
+    var wr = mainWindow.getBoundingClientRect();
+    var tr = taskBtn.getBoundingClientRect();
+    return {
+      tx: (tr.left + tr.width / 2) - (wr.left + wr.width / 2),
+      ty: (tr.top + tr.height / 2) - (wr.top + wr.height / 2),
+      sx: tr.width / wr.width,
+      sy: tr.height / wr.height
+    };
+  }
+
+  function animate最小化(callback) {
+    if (!mainWindow || animating) return;
+    animating = true;
+    var t = get最小化Transform();
+    var anim = mainWindow.animate([
+      { transform: 'translate(0, 0) scale(1, 1)', opacity: 1 },
+      { transform: 'translate(' + t.tx + 'px, ' + t.ty + 'px) scale(' + t.sx + ', ' + t.sy + ')', opacity: 0.2 }
+    ], { duration: ANIM_MS, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+    anim.onfinish = function () {
+      anim.cancel();
+      mainWindow.style.display = 'none';
+      animating = false;
+      if (taskBtn) taskBtn.classList.remove('active');
+      if (callback) callback();
+    };
+  }
+
+  function animateRestore(callback) {
+    if (!mainWindow || animating) return;
+    animating = true;
+    mainWindow.style.visibility = 'hidden';
+    mainWindow.style.display = 'block';
+    mainWindow.offsetHeight;
+    var t = get最小化Transform();
+    mainWindow.style.visibility = '';
+    if (taskBtn) taskBtn.classList.add('active');
+    var anim = mainWindow.animate([
+      { transform: 'translate(' + t.tx + 'px, ' + t.ty + 'px) scale(' + t.sx + ', ' + t.sy + ')', opacity: 0.2 },
+      { transform: 'translate(0, 0) scale(1, 1)', opacity: 1 }
+    ], { duration: ANIM_MS, easing: 'cubic-bezier(0, 0, 0.2, 1)', fill: 'forwards' });
+    anim.onfinish = function () {
+      anim.cancel();
+      animating = false;
+      if (callback) callback();
+    };
+  }
+
+  // Saved windowed geometry
+  var savedWin = { left: null, top: null, width: null, height: null };
+
+  function animate最大化() {
+    if (!mainWindow || animating) return;
+    animating = true;
+    // Save windowed position/size before maximizing
+    if (mainWindow.classList.contains('windowed')) {
+      savedWin.left = mainWindow.style.left;
+      savedWin.top = mainWindow.style.top;
+      savedWin.width = mainWindow.style.width;
+      savedWin.height = mainWindow.style.height;
+    }
+    var before = mainWindow.getBoundingClientRect();
+    mainWindow.classList.remove('windowed');
+    mainWindow.classList.add('maximized');
+    mainWindow.style.left = '';
+    mainWindow.style.top = '';
+    mainWindow.style.width = '';
+    mainWindow.style.height = '';
+    mainWindow.offsetHeight;
+    var after = mainWindow.getBoundingClientRect();
+    var sx = before.width / after.width;
+    var sy = before.height / after.height;
+    var tx = (before.left + before.width / 2) - (after.left + after.width / 2);
+    var ty = (before.top + before.height / 2) - (after.top + after.height / 2);
+    var anim = mainWindow.animate([
+      { transform: 'translate(' + tx + 'px, ' + ty + 'px) scale(' + sx + ', ' + sy + ')' },
+      { transform: 'translate(0, 0) scale(1, 1)' }
+    ], { duration: 150, easing: 'ease-out', fill: 'forwards' });
+    anim.onfinish = function () { anim.cancel(); animating = false; };
+  }
+
+  function animateUnmaximize() {
+    if (!mainWindow || animating) return;
+    animating = true;
+    var before = mainWindow.getBoundingClientRect();
+    mainWindow.classList.remove('maximized');
+    mainWindow.classList.add('windowed');
+    // Restore saved or set sensible defaults
+    var dw = Math.min(850, window.innerWidth - 40);
+    var dh = Math.min(600, window.innerHeight - 80);
+    mainWindow.style.left = savedWin.left || ((window.innerWidth - dw) / 2) + 'px';
+    mainWindow.style.top = savedWin.top || '20px';
+    mainWindow.style.width = savedWin.width || dw + 'px';
+    mainWindow.style.height = savedWin.height || dh + 'px';
+    mainWindow.offsetHeight;
+    var after = mainWindow.getBoundingClientRect();
+    var sx = before.width / after.width;
+    var sy = before.height / after.height;
+    var tx = (before.left + before.width / 2) - (after.left + after.width / 2);
+    var ty = (before.top + before.height / 2) - (after.top + after.height / 2);
+    var anim = mainWindow.animate([
+      { transform: 'translate(' + tx + 'px, ' + ty + 'px) scale(' + sx + ', ' + sy + ')' },
+      { transform: 'translate(0, 0) scale(1, 1)' }
+    ], { duration: 150, easing: 'ease-out', fill: 'forwards' });
+    anim.onfinish = function () { anim.cancel(); animating = false; };
+  }
+
+  if (minimizeBtn) {
+    minimizeBtn.addEventListener('click', function () {
+      animate最小化();
+    });
+  }
+
+  function isMobile() {
+    // Check for touch-only device (no fine pointer like mouse)
+    var touch = window.matchMedia('(pointer: coarse)').matches;
+    var small = window.innerWidth <= 600 || window.innerHeight <= 600;
+    return touch || small;
+  }
+
+  if (maximizeBtn) {
+    maximizeBtn.addEventListener('click', function () {
+      if (isMobile()) {
+        showDialog('Julian 的个人主页', '&#128187;', '屏幕太小啦 没法窗口模式');
+        return;
+      }
+      if (mainWindow.classList.contains('maximized')) {
+        animateUnmaximize();
+      } else {
+        animate最大化();
+      }
+    });
+  }
+
+  function showDialog(title, icon, message, btnText) {
+    var overlay = document.createElement('div');
+    overlay.className = 'win98-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="win98-dialog">' +
+        '<div class="win98-dialog-titlebar">' +
+          '<span>' + title + '</span>' +
+          '<button class="win98-dialog-close">&#10005;</button>' +
+        '</div>' +
+        '<div class="win98-dialog-body">' +
+          '<div class="win98-dialog-icon">' + icon + '</div>' +
+          '<div class="win98-dialog-text">' + message + '</div>' +
+        '</div>' +
+        '<div class="win98-dialog-buttons">' +
+          '<button class="win98-dialog-btn">' + (btnText || '确定') + '</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    var close = function () { overlay.remove(); };
+    overlay.querySelector('.win98-dialog-close').addEventListener('click', close);
+    overlay.querySelector('.win98-dialog-btn').addEventListener('click', close);
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) close();
+    });
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function () {
+      showDialog(
+        'Julian 的个人主页',
+        '&#9888;',
+        '这不是真的浏览器 关不掉哦<br>好好逛逛这个网站吧'
+      );
+    });
+  }
+
+  if (taskBtn) {
+    taskBtn.addEventListener('click', function () {
+      var isHidden = mainWindow && mainWindow.style.display === 'none';
+      if (isHidden) {
+        animateRestore();
+      } else {
+        animate最小化();
+      }
+    });
+  }
+
+  // --- Drag & Resize (only when not maximized) ---
+  var titlebar = document.getElementById('titlebar');
+  var dragging = false;
+  var dragOffX = 0, dragOffY = 0;
+  var MIN_W = 400, MIN_H = 300;
+  var EDGE = 6; // resize hit zone in px
+
+  // Resize state
+  var resizeDir = null; // e.g. 'n','s','e','w','ne','nw','se','sw'
+  var rsStartX = 0, rsStartY = 0;
+  var rsStartRect = null;
+
+  function isWindowed() {
+    return mainWindow && mainWindow.classList.contains('windowed');
+  }
+
+  // Detect which edge/corner the mouse is on
+  function hitTest(e) {
+    if (!mainWindow || !mainWindow.classList.contains('windowed')) return null;
+    var r = mainWindow.getBoundingClientRect();
+    var x = e.clientX, y = e.clientY;
+    // Must be near the window bounds
+    if (x < r.left - EDGE || x > r.right + EDGE ||
+        y < r.top - EDGE || y > r.bottom + EDGE) return null;
+    var onL = x >= r.left - EDGE && x <= r.left + EDGE;
+    var onR = x >= r.right - EDGE && x <= r.right + EDGE;
+    var onT = y >= r.top - EDGE && y <= r.top + EDGE;
+    var onB = y >= r.bottom - EDGE && y <= r.bottom + EDGE;
+    if (onT && onL) return 'nw';
+    if (onT && onR) return 'ne';
+    if (onB && onL) return 'sw';
+    if (onB && onR) return 'se';
+    if (onT) return 'n';
+    if (onB) return 's';
+    if (onL) return 'w';
+    if (onR) return 'e';
+    return null;
+  }
+
+  var CURSORS = {
+    n: 'ns-resize', s: 'ns-resize',
+    e: 'ew-resize', w: 'ew-resize',
+    nw: 'nwse-resize', se: 'nwse-resize',
+    ne: 'nesw-resize', sw: 'nesw-resize'
+  };
+
+  // --- Drag ---
+  if (titlebar) {
+    titlebar.addEventListener('mousedown', function (e) {
+      if (animating || isMobile()) return;
+      if (e.target.closest('.titlebar-buttons')) return;
+      dragging = true;
+      if (mainWindow.classList.contains('maximized')) {
+        dragging = 'pending-unmax';
+      }
+      var r = mainWindow.getBoundingClientRect();
+      dragOffX = e.clientX - r.left;
+      dragOffY = e.clientY - r.top;
+      titlebar.style.cursor = 'grabbing';
+      e.preventDefault();
+    });
+  }
+
+  // --- Edge/corner resize start ---
+  document.addEventListener('mousedown', function (e) {
+    if (!mainWindow || !mainWindow.classList.contains('windowed') || animating) return;
+    var dir = hitTest(e);
+    if (!dir) return;
+    resizeDir = dir;
+    rsStartX = e.clientX;
+    rsStartY = e.clientY;
+    rsStartRect = {
+      l: mainWindow.offsetLeft,
+      t: mainWindow.offsetTop,
+      w: mainWindow.offsetWidth,
+      h: mainWindow.offsetHeight
+    };
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', function (e) {
+    // --- Drag ---
+    if (dragging && mainWindow) {
+      if (dragging === 'pending-unmax') {
+        dragging = true;
+        var dw = Math.min(850, window.innerWidth - 40);
+        var dh = Math.min(600, window.innerHeight - 80);
+        mainWindow.classList.remove('maximized');
+        mainWindow.classList.add('windowed');
+        mainWindow.style.width = (savedWin.width ? parseInt(savedWin.width) : dw) + 'px';
+        mainWindow.style.height = (savedWin.height ? parseInt(savedWin.height) : dh) + 'px';
+        dragOffX = mainWindow.offsetWidth * (e.clientX / window.innerWidth);
+        dragOffY = 15;
+      }
+      if (!mainWindow.classList.contains('windowed')) {
+        var r = mainWindow.getBoundingClientRect();
+        savedWin.width = r.width + 'px';
+        savedWin.height = r.height + 'px';
+        mainWindow.classList.add('windowed');
+        mainWindow.style.width = r.width + 'px';
+        mainWindow.style.height = r.height + 'px';
+      }
+      var x = e.clientX - dragOffX;
+      var y = e.clientY - dragOffY;
+      x = Math.max(-mainWindow.offsetWidth + 100, Math.min(x, window.innerWidth - 100));
+      y = Math.max(0, Math.min(y, window.innerHeight - 40));
+      mainWindow.style.left = x + 'px';
+      mainWindow.style.top = y + 'px';
+      return;
+    }
+
+    // --- Edge/corner resize ---
+    if (resizeDir && mainWindow) {
+      var dx = e.clientX - rsStartX;
+      var dy = e.clientY - rsStartY;
+      var s = rsStartRect;
+      var newL = s.l, newT = s.t, newW = s.w, newH = s.h;
+
+      if (resizeDir.indexOf('e') !== -1) { newW = s.w + dx; }
+      if (resizeDir.indexOf('s') !== -1) { newH = s.h + dy; }
+      if (resizeDir.indexOf('w') !== -1) { newW = s.w - dx; newL = s.l + dx; }
+      if (resizeDir.indexOf('n') !== -1) { newH = s.h - dy; newT = s.t + dy; }
+
+      // Enforce minimums (clamp and adjust position for left/top edges)
+      if (newW < MIN_W) {
+        if (resizeDir.indexOf('w') !== -1) newL = s.l + s.w - MIN_W;
+        newW = MIN_W;
+      }
+      if (newH < MIN_H) {
+        if (resizeDir.indexOf('n') !== -1) newT = s.t + s.h - MIN_H;
+        newH = MIN_H;
+      }
+
+      mainWindow.style.left = newL + 'px';
+      mainWindow.style.top = newT + 'px';
+      mainWindow.style.width = newW + 'px';
+      mainWindow.style.height = newH + 'px';
+      return;
+    }
+
+    // --- Hover cursor for edges/corners ---
+    var dir = hitTest(e);
+    if (dir) {
+      document.body.style.cursor = CURSORS[dir];
+    } else if (!dragging && !resizeDir) {
+      document.body.style.cursor = '';
+    }
+  });
+
+  document.addEventListener('mouseup', function () {
+    if (dragging && titlebar) titlebar.style.cursor = 'grab';
+    dragging = false;
+    if (resizeDir) {
+      resizeDir = null;
+      document.body.style.cursor = '';
+    }
+  });
+
+  // Double-click title bar to maximize/unmaximize
+  if (titlebar) {
+    titlebar.addEventListener('dblclick', function (e) {
+      if (isMobile()) return;
+      if (e.target.closest('.titlebar-buttons')) return;
+      if (mainWindow.classList.contains('maximized')) {
+        animateUnmaximize();
+      } else {
+        animate最大化();
+      }
+    });
+  }
+
+  // --- Theme Toggle ---
+  var themeToggle = document.getElementById('theme-toggle');
+  var themeLabel = document.getElementById('theme-toggle-label');
+
+  function isDark() {
+    return document.documentElement.classList.contains('dark-theme');
+  }
+
+  function updateThemeLabel() {
+    if (themeLabel) {
+      themeLabel.textContent = isDark() ? '' : '';
+    }
+  }
+
+  updateThemeLabel();
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', function () {
+      if (isDark()) {
+        document.documentElement.classList.remove('dark-theme');
+        localStorage.setItem('emu98-theme', 'light');
+      } else {
+        document.documentElement.classList.remove('dark-theme');
+        localStorage.setItem('emu98-theme', 'dark');
+      }
+      updateThemeLabel();
+    });
+  }
+
+})();
+</script>
+    
+  <div style="position:fixed;left:10px;top:70px;z-index:5;color:#fff;text-align:center;font-size:12px;text-shadow:1px 1px 0 #000"><div style="margin:14px 0">🖥️<br>我的电脑</div><div style="margin:14px 0">📁<br>游戏</div><div style="margin:14px 0">🌐<br>友链</div><div style="margin:14px 0">💬<br>留言板</div></div></body>
+</html>
