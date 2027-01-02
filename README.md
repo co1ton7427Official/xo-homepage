@@ -4,7 +4,7 @@ Win98 像素复古风格个人主页 单文件 index.html 零构建
 
 在线访问 https://home.xo.gyouz.com/
 
-根域名 https://xo.gyouz.com/ 会跳转到这里 跳转由单独的 xo-redirect 仓库负责
+根域名 https://xo.gyouz.com/
 
 ## 特性
 
@@ -13,7 +13,6 @@ Win98 像素复古风格个人主页 单文件 index.html 零构建
 - 命令提示符 和 JulianAMP 迷你播放器
 - 若干隐藏彩蛋 自行探索
 - 手机适配
-- 友情链接 rokiko · Yukino / YaoMing · 小满 / DragonMa · 维娅
 
 ## 内置内容
 
@@ -25,7 +24,7 @@ Win98 像素复古风格个人主页 单文件 index.html 零构建
 
 原生 HTML CSS JavaScript 单文件主页
 
-Cloudflare Pages 托管 留言板是 Pages Functions 加 D1 数据库
+Cloudflare Pages 托管
 
 ## 目录
 
@@ -51,9 +50,3 @@ Cloudflare Pages 项目 xo-homepage 连接本仓库
 推送 main 分支自动发布 无构建命令 输出目录为仓库根目录
 
 DNS 在 deSEC home 记录指向 Cloudflare Pages
-
-## 说明
-
-主题参考 ymp5078 的 Win98 主页 已改成 Julian 的内容并整理为静态单文件
-
-Muse 小桃帮助搭建和维护
